@@ -32,7 +32,7 @@ export const CURRENT_ADDON_CHANGELOG = {
 - Download **MagguuUI** and **EllesmereUI 9.0.6+** from CurseForge, Wago, or WoWInterface, and leave them enabled.
 - Open \`/mui\` and run **Apply Magguu profiles**.
 - **WowUp starter:** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore. **Optional:** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Auctionator, Smart Reminders.
-- **WoW Forever WowUp:** Starter EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools. Optional Auctionator, HandyNotes, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber.
+- **WoW Forever WowUp:** Starter EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools. Optional Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber.
 - Works on WoW 12.1.5 and still loads on Midnight 12.0.
 - UI is available in every WoW client language MagguuUI ships.`,
 } as const

@@ -18,14 +18,14 @@
       <li>
         <h2 class="font-mono text-[11px] uppercase tracking-[0.16em] mb-2" :class="label">3. Magguu Settings on Forever</h2>
         <p :class="strong" data-testid="forever-guide-qol">
-          Forever loads the shared Magguu companion settings with Retail: Smart Tab, class-colored keybind modifiers, the Boost tab, BigWigs bar styles, and HandyNotes MapNotes (imported with HandyNotes when that addon is installed). Mythic+ timer extras, Boiling Point and similar Retail-only modules stay on Retail.
+          Forever loads the shared Magguu companion settings with Retail: Smart Tab, class-colored keybind modifiers, the Boost tab, and BigWigs bar styles. Mythic+ timer extras, Boiling Point and similar Retail-only modules stay on Retail.
         </p>
       </li>
       <li>
         <h2 class="font-mono text-[11px] uppercase tracking-[0.16em] mb-2" :class="label">4. Optional addons</h2>
         <p :class="strong">Copy the Forever WowUp Starter and Optional packs from
           <NuxtLink to="/forever/strings" class="underline underline-offset-2" :class="link">Strings</NuxtLink>
-          and paste them in WowUp with your Forever installation selected (WowUp 2.24.1 or newer). HandyNotes MapNotes is not in the Forever Optional pack yet; install it yourself if you want it.
+          and paste them in WowUp with your Forever installation selected (WowUp 2.24.1 or newer). HandyNotes is not part of the Forever Optional pack.
         </p>
       </li>
       <li>

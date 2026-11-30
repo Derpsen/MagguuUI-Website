@@ -20,10 +20,9 @@ export const FOREVER_STARTER_ADDONS = [
   'Northern Sky Raid Tools',
 ] as const
 
-/** Forever Optional pack (8), same source. */
+/** Forever Optional pack (7), same source. HandyNotes is not in the Forever pack. */
 export const FOREVER_OPTIONAL_ADDONS = [
   'Auctionator',
-  'HandyNotes',
   'Whisper Messenger',
   'Waypoint UI',
   'Talent Tree Tweaks',
@@ -32,7 +31,7 @@ export const FOREVER_OPTIONAL_ADDONS = [
   'BugGrabber',
 ] as const
 
-/** Starter then Optional (13). Shown even while a live string cannot be read. */
+/** Starter then Optional (12). Shown even while a live string cannot be read. */
 export const FOREVER_PACK_ADDONS = [
   ...FOREVER_STARTER_ADDONS,
   ...FOREVER_OPTIONAL_ADDONS,

@@ -31,19 +31,20 @@ test('release API answers null while the Forever repo lookup is off', async ({ r
   expect((await res.json()).data).toBeNull()
 })
 
-test('wowup endpoint is null offline; strings page lists 13 addons and the WowUp hint', async ({ page, request }) => {
+test('wowup endpoint is null offline; strings page lists 12 addons and the WowUp hint', async ({ page, request }) => {
   const res = await request.get('/api/v1/forever/wowup')
   expect(res.status()).toBe(200)
   expect((await res.json()).data).toBeNull()
   await page.goto('/forever/strings')
-  await expect(page.getByTestId('forever-addons').locator('li')).toHaveCount(13)
+  await expect(page.getByTestId('forever-addons').locator('li')).toHaveCount(12)
   await expect(page.getByTestId('forever-addons')).toContainText('MagguuUI')
   await expect(page.getByTestId('forever-addons')).toContainText('LittleWigs')
   await expect(page.getByTestId('forever-addons')).toContainText('Northern Sky Raid Tools')
   await expect(page.getByTestId('forever-addons')).not.toContainText(/\bWIM\b/)
+  await expect(page.getByTestId('forever-addons')).not.toContainText('HandyNotes')
   await expect(page.getByTestId('forever-wowup-hint')).toContainText('WowUp 2.24.1')
   await expect(page.getByTestId('forever-addons-starter').locator('li')).toHaveCount(5)
-  await expect(page.getByTestId('forever-addons-optional').locator('li')).toHaveCount(8)
+  await expect(page.getByTestId('forever-addons-optional').locator('li')).toHaveCount(7)
   await expect(page.getByTestId('forever-wowup-string')).toHaveCount(0)
 })
 
@@ -57,11 +58,13 @@ test('download and guide describe the one-package Camelot flavor', async ({ page
   await expect(page.getByTestId('forever-guide-qol')).toContainText('Smart Tab')
   await expect(page.getByTestId('forever-guide-qol')).toContainText('Boost')
   await expect(page.getByTestId('forever-guide-qol')).not.toContainText(/Zygor|RXP/)
+  await expect(page.getByTestId('forever-guide-qol')).not.toContainText('HandyNotes')
   await expect(page.getByTestId('forever-coming-soon')).toHaveCount(0)
   await page.goto('/forever')
   // Version-independent: the page names the current MagguuUI tag, which moves.
   await expect(page.getByTestId('forever-release-state')).toContainText(/v\d+\.\d+\.\d+/)
   await expect(page.getByTestId('forever-feature-line')).toContainText('Smart Tab')
+  await expect(page.getByTestId('forever-feature-line')).not.toContainText('HandyNotes')
   await expect(page.locator('h1')).toHaveText('MagguuUI on Forever')
 })
 

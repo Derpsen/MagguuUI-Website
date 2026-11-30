@@ -43,11 +43,13 @@ test('rejects other client types, empty addons, bad base64 and non-strings', () 
   assert.equal(parseForeverWowupLua(lua('A'.repeat(20_001))), null)
 })
 
-test('the fixed pack lists match MagguuUI Camelot v12.1.9 (5 starter + 8 optional)', () => {
+test('the fixed pack lists match Forever Starter 5 + Optional 7 (no HandyNotes)', () => {
   assert.equal(FOREVER_STARTER_ADDONS.length, 5)
-  assert.equal(FOREVER_OPTIONAL_ADDONS.length, 8)
-  assert.equal(FOREVER_PACK_ADDONS.length, 13)
+  assert.equal(FOREVER_OPTIONAL_ADDONS.length, 7)
+  assert.equal(FOREVER_PACK_ADDONS.length, 12)
   assert.deepEqual([...FOREVER_STARTER_ADDONS], ['EllesmereUI', 'MagguuUI', 'BigWigs', 'LittleWigs', 'Northern Sky Raid Tools'])
+  assert.deepEqual([...FOREVER_OPTIONAL_ADDONS], ['Auctionator', 'Whisper Messenger', 'Waypoint UI', 'Talent Tree Tweaks', 'GTFO', 'BugSack', 'BugGrabber'])
   assert.ok(FOREVER_PACK_ADDONS.includes('Whisper Messenger'))
+  assert.ok(!FOREVER_PACK_ADDONS.includes('HandyNotes' as never))
   assert.ok(!FOREVER_PACK_ADDONS.includes('WIM' as never))
 })

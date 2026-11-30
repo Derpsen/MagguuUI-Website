@@ -217,6 +217,9 @@ export const LEGACY_CONTENT_MARKERS = [
   // 2026-11-02 QA copy: only the untouched old defaults (full text) are replaced; admin edits stay.
   { page: 'guide', section: 'steps', key: 'step_1', marker: 'Install **EllesmereUI 9.0.6+** from CurseForge, Wago, or WoWInterface and keep it enabled. MagguuUI will not load without it. Ellesmere start popup is skipped; MagguuUI Setup opens on that login.' },
   { page: 'home', section: 'hero', key: 'description', marker: 'Native <strong>EllesmereUI</strong> module for WoW Retail. Designed for 4K. Download EllesmereUI and MagguuUI from CurseForge, Wago, or WoWInterface, open <code>/mui</code>, and run <strong>Apply Magguu profiles</strong>.' },
+  { page: 'home', section: 'features', key: 'feature_2_text', marker: 'Premade Groups Filter, Smart Reminders' },
+  { page: 'home', section: 'features', key: 'feature_2_text', marker: 'Premade Groups Filter, Smart Reminders', locale: 'de' },
+  { page: 'guide', section: 'steps', key: 'step_3', marker: 'and the other extras from Setup' },
 ] as const
 
 export const LEGACY_FAQ_MARKERS = [
@@ -382,6 +385,11 @@ export const LEGACY_FAQ_MARKERS = [
   { category: 'troubleshooting', sortOrder: 2, marker: 'four sibling folders' },
   { category: 'general', sortOrder: 0, marker: 'no separate options window' },
   { category: 'addons', sortOrder: 9, marker: '/mui werkzeuge` — Tools' },
+  { category: 'general', sortOrder: 2, marker: 'BugSack, Premade Groups Filter, and Smart Reminders' },
+  { category: 'installation', sortOrder: 0, marker: 'BugSack, Premade Groups Filter, and/or Smart Reminders' },
+  { category: 'addons', sortOrder: 0, marker: '**Premade Groups Filter**, and **Smart Reminders**' },
+  { category: 'addons', sortOrder: 0, marker: 'BugSack / Premade Groups Filter / Smart Reminders' },
+  { category: 'addons', sortOrder: 4, marker: 'Premade Groups Filter, Auctionator, and Smart Reminders' },
 ] as const
 
 export const BOOT_LEGACY_SETTING_VALUES = [

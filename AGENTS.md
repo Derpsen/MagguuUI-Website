@@ -199,11 +199,15 @@ Marco's order: the public site was too inconspicuous; make it clearly visible, m
 - **Screenshot script:** `~/web-redesign/shots.mjs <base> <outdir>` scrolls the whole page and waits for every `<img>` before the full-page capture (lazy images below the fold were empty boxes in the PR 1 "after" set: a capture artefact, the live site loads them; `~/web-redesign/imgcheck.mjs <base>` proves it). `SHOTS_STATIC=1` sets `reducedMotion: reduce` so the sets show the final, flattened state of the hero.
 - **Migration rules for PRs 2-5:** move a page by replacing `isDark ? 'text-white' : 'text-gray-950'` style bindings with the tokens, keep SSR, keep the Lighthouse budgets for remaining public pages (do not loosen `/`, `/changelog`, `/guide`). `ConsentBanner` and `WhatsNewBanner` still use `#0b1118` (consent buttons must stay identical to each other; restyle with care in PR 2).
 
-## WowUp packs (2026-09-15)
+## WowUp packs (2026-11-30)
 
-- **Starter:** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore.
-- **Optional:** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Premade Groups Filter, Auctionator, Smart Reminders.
-- **Whisper Messenger** is the whisper addon (Optional + Discord embeds). WIM is retired: no catalog card, no profile row, no WowUp pack. Ellesmere WIM Skin stays retired. No WindTools. HandyNotes MapNotes is on WowUp Optional; Magguu settings apply with HandyNotes via Apply Magguu profiles / Load profiles.
+Retail and Forever are kept separate. Source of truth: MagguuUI `MagguuUI_Data/AddOns/WowUp.lua` and `Game/Camelot/Modules/Data/AddOns/WowUp.lua`.
+
+- **Retail Starter (7):** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore.
+- **Retail Optional (13):** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Auctionator, Smart Reminders.
+- **Forever Starter (5):** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools. No EXBoss or EXCore.
+- **Forever Optional (8):** Auctionator, HandyNotes, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber.
+- **Whisper Messenger** is the whisper addon (Optional + Discord embeds). WIM is retired: no catalog card, no profile row, no WowUp pack. Ellesmere WIM Skin stays retired. No WindTools, KeystoneLoot, or Polestar. Premade Groups Filter was removed from the Retail Optional pack on 2026-11-19 (EllesmereUI covers group-finder filtering; no Magguu profile). HandyNotes MapNotes is on Retail WowUp Optional only; Magguu settings apply with HandyNotes via Apply Magguu profiles / Load profiles. MapNotes is not in the Forever Optional pack.
 
 ## Audit allowlist / overrides
 
@@ -253,7 +257,7 @@ For PRs / copy / pack deltas:
 - Four siblings: MagguuUI / MagguuUI_Data / MagguuUI_EUI / MagguuUI_Media
 - EllesmereUI TOC min **9.0.6+**; live / fixture **9.8.2**; Magguu bake is **dump-based**; notes track **v12.1.9**
 - WowUp Starter: EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore
-- Optional includes Whisper Messenger (WhisperMessenger), Auctionator, Smart Reminders, HandyNotes MapNotes; **no WIM / Ellesmere WIM Skin**; **no WindTools**; **no KeystoneLoot / MagguuKSL**
+- Optional includes Whisper Messenger (WhisperMessenger), Auctionator, Smart Reminders, HandyNotes MapNotes; **no Premade Groups Filter**; **no WIM / Ellesmere WIM Skin**; **no WindTools**; **no KeystoneLoot / MagguuKSL / Polestar**
 - No EXBoss name-split
 - Never MagguuUI git-tag/release without Marco's explicit yes
 - Never remove/replace third-party author names
@@ -416,7 +420,7 @@ Helper work computer is the Unraid VM `Ubuntu` (machineId `3ff4cee8-7e7c-4cc9-a2
 
 - **Copy button:** `components/StringCopyButton.vue` (plain bordered button "Copy string" / "Copied", `.string-copy-btn` in main.css) plus an always-present `role="status" aria-live="polite"` span ("Copied to clipboard"). The logic is `utils/clipboard.ts` `copyTextToClipboard`: Clipboard API, then hidden-textarea `execCommand('copy')`; it returns false when both fail and the page then shows an error toast and never flips to "Copied". No inline style attributes (CSP safe).
 - **Stamp:** `utils/stringStamp.ts` builds "Version X.Y.Z, updated YYYY-MM-DD". Date = the row's `updatedAt` (UTC day). Version = newest published `vX.Y.Z` changelog release whose UTC publish day is on or before that day (from `GET /api/v1/release-stamps`, swr 120, published rows only, never Unreleased). There is NO per-string version column, so this is a best-effort inference; with no matching release only "Updated YYYY-MM-DD" shows. Profile, layout and WowUp rows all carry `updatedAt`; admin PUT/PATCH bumps it.
-- **Guide section "Apply only one module"** (`#apply-one-module` in `pages/guide.vue`, static, not in the editable steps) was verified against the addon source: `MUE:InstallAll` (MagguuUI_Data/Profiles/Setup.lua) has no per-module selection, only the "Include Magguu Settings" toggle. Single imports live in Setup under Required/Optional (`MUE:BuildIndividualProfileOptions`, MagguuUI_EUI/Tools.lua): EllesmereUI profile, class layouts, BigWigs, Northern Sky, EXBoss, Smart Reminders, Whisper Messenger (optional ones only while the addon is installed). WaypointUI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack and PGF have no single-import button. Re-check this list when the addon's Setup page changes.
+- **Guide section "Apply only one module"** (`#apply-one-module` in `pages/guide.vue`, static, not in the editable steps) was verified against the addon source: `MUE:InstallAll` (MagguuUI_Data/Profiles/Setup.lua) has no per-module selection, only the "Include Magguu Settings" toggle. Single imports live in Setup under Required/Optional (`MUE:BuildIndividualProfileOptions`, MagguuUI_EUI/Tools.lua): EllesmereUI profile, class layouts, BigWigs, Northern Sky, EXBoss, Smart Reminders, Whisper Messenger (optional ones only while the addon is installed). WaypointUI, HandyNotes, Talent Tree Tweaks, GTFO and BugSack have no single-import button. Re-check this list when the addon's Setup page changes.
 - Tests: `tests/unit/stringStamp.test.ts`, `tests/unit/clipboard.test.ts`, `tests/strings-copy.spec.ts`.
 
 ## Full-text search (2026-10-24)
@@ -633,7 +637,7 @@ Deliberately supersedes the privacy-minimal stance for CONSENTED visitors only. 
 
 ## Two products: Retail and MagguuUI on Forever (2026-11-09)
 - **One package (MagguuUI v12.1.9+):** Curse/Wago/WoWI MagguuUI covers Retail + Forever via Camelot/`AllowLoadGameType`. No separate Forever zip. Forever WowUp Starter (5): EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools. Forever Optional (8): Auctionator, HandyNotes, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber. Strings live in MagguuUI `Game/Camelot/Modules/Data/AddOns/WowUp.lua` (`D.WowUpForever` + `D.WowUpForeverOptional`).
-- **Forever Magguu Settings / portable MagguuUI_EUI (MagguuUI main since 2026-11-09, after the v12.1.9 tag):** files marked `[AllowLoadGameType standard, camelot]` load on Forever. Public Forever feature copy may name: **Smart Tab**, **class-colored keybinds**, **Boost**, **BigWigs bar styles** (`BigWigsStyle`), and **HandyNotes MapNotes** (HandyNotes `!MUIHN!` bundle; Forever SVs `HandyNotes_MapNotesForeverDB` / `MNMiniMapButtonForeverDB`). MapNotes is **not** in the Forever WowUp Optional pack until Marco's collection includes it. Retail-only modules stay off Forever (MythicTimer, Boiling Point, DotCoverage, WildGuardian, RaiderIOTalentBuilds, EXBoss, Smart Reminders, Premade Groups Filter, …).
+- **Forever Magguu Settings / portable MagguuUI_EUI (MagguuUI main since 2026-11-09, after the v12.1.9 tag):** files marked `[AllowLoadGameType standard, camelot]` load on Forever. Public Forever feature copy may name: **Smart Tab**, **class-colored keybinds**, **Boost**, **BigWigs bar styles** (`BigWigsStyle`), and **HandyNotes MapNotes** (HandyNotes `!MUIHN!` bundle; Forever SVs `HandyNotes_MapNotesForeverDB` / `MNMiniMapButtonForeverDB`). MapNotes is **not** in the Forever WowUp Optional pack until Marco's collection includes it. Retail-only modules stay off Forever (MythicTimer, Boiling Point, DotCoverage, WildGuardian, RaiderIOTalentBuilds, EXBoss, Smart Reminders, …).
 - **HARD internal only:** Zygor / RXP Magguu Tools include sliders exist for Marco only on Forever. Never name Zygor or RXP on the website, in public copy, UI text, packs, Install All, bake, or changelog. At most an internal AGENTS/MEMORY note.
 - `utils/productNav.ts` is the one source: `productForPath` (`/forever` and `/forever/**` = Forever), `RETAIL_NAV` / `FOREVER_NAV`, `primaryActionFor` (Retail Download -> /guide; Forever none, Download is already in its nav), `isNavActive`. Header "Retail | Forever" switch unchanged.
 - Pages `pages/forever/{index,guide,download,strings}.vue` describe the Camelot one-package facts (EllesmereUI, interface 16001, `/mui`/`/muif`, CurseForge 1457810) plus the Forever Magguu Settings line above. Download uses the same `<DownloadButtons>` as Retail.

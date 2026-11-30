@@ -34,7 +34,7 @@ MIN_EUI = "9.0.6"
 STARTER = ["ellesmereui", "magguuui", "bigwigs", "littlewigs", "northernsky", "exboss", "excore"]
 OPT_REQUIRED = ["auctionator", "smartreminders", "handynotesmapnotes", "whispermessenger"]
 OPT_KNOWN = OPT_REQUIRED + ["buggrabber", "bugsack", "handynotes", "mdt", "mythicdungeontools", "raiderio",
-                            "simulationcraft", "talenttreetweaks", "waypointui", "gtfo", "premadegroupsfilter"]
+                            "simulationcraft", "talenttreetweaks", "waypointui", "gtfo"]
 LOCKED = {  # name: (max exclusive major, optional minor limit)  -> must stay BELOW
     "typescript": (7, None), "h3": (2, None),
 }

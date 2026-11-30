@@ -107,7 +107,7 @@ test.describe('full-text search (guide + changelog)', () => {
     await page.goto('/')
     await page.waitForLoadState('networkidle')
     await page.keyboard.press('Control+k')
-    await page.getByPlaceholder('Search guide, changelog, FAQ, strings…').fill('premade groups filter')
+    await page.getByPlaceholder('Search guide, changelog, FAQ, strings…').fill('Apply only one module')
     const option = page.getByRole('option', { name: /Apply only one module/ })
     await expect(option).toBeVisible()
     await option.click()

@@ -3,7 +3,7 @@
     <p class="font-mono text-[11px] uppercase tracking-[0.16em] mb-3" :class="label">WoW Forever</p>
     <h1 class="mg-h1" :class="strong">Guide</h1>
     <p class="mt-3 text-sm leading-relaxed" :class="muted">
-      Forever uses the same MagguuUI package as Retail (Camelot flavor). Retail-only addons such as EXBoss, Smart Reminders and Premade Groups Filter are not part of Forever.
+      Forever uses the same MagguuUI package as Retail (Camelot flavor). Retail-only addons such as EXBoss and Smart Reminders are not part of Forever.
     </p>
 
     <ol class="mt-10 space-y-8 text-sm leading-relaxed" :class="muted">

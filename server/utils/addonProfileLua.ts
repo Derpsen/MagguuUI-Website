@@ -25,13 +25,13 @@ export const OPTIONAL_ADDON_LUA_FILES = [
   'TalentTreeTweaks.lua',
   'GTFO.lua',
   'BugSack.lua',
-  'PremadeGroupsFilter.lua',
   'NaowhSmartReminders.lua',
 ] as const
 
 /** Still accepted in an old GitHub snapshot, never imported. */
 export const RETIRED_ADDON_LUA_FILES = [
   'WIM.lua',
+  'PremadeGroupsFilter.lua',
 ] as const
 
 const SAFE_ADDON_PATH_RE = /^MagguuUI_Data\/AddOns\/([A-Za-z][A-Za-z0-9_]*)\.lua$/

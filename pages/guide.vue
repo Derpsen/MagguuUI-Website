@@ -177,7 +177,7 @@
           <li><em>Apply Magguu Settings</em> applies only the Magguu Settings (fonts, UI scale and extras) and does not reinstall any profile.</li>
         </ul>
         <p>
-          WaypointUI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack and Premade Groups Filter have no single-import button in the Setup page. Their Magguu profiles
+          WaypointUI, HandyNotes, Talent Tree Tweaks, GTFO and BugSack have no single-import button in the Setup page. Their Magguu profiles
           come only with Apply Magguu profiles.
         </p>
         <p>

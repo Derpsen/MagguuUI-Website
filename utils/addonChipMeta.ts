@@ -21,7 +21,6 @@ export const PROFILE_KEY_BY_SLUG: Record<string, string> = {
   'talent-tree-tweaks': 'TalentTreeTweaks',
   gtfo: 'GTFO',
   bugsack: 'BugSack',
-  'premade-groups-filter': 'PremadeGroupsFilter',
   'smart-reminders': 'NaowhSmartReminders',
 }
 
@@ -52,7 +51,6 @@ export const WOWUP_OPTIONAL_SLUGS = new Set([
   'whisper-messenger',
   'waypointui',
   'gtfo',
-  'premade-groups-filter',
   'auctionator',
   'smart-reminders',
 ])

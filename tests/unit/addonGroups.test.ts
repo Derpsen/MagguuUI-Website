@@ -19,6 +19,12 @@ describe('addon groups', () => {
     assert.equal(addonGroupForSlug('gtfo', 'optional'), 'optional')
     assert.deepEqual([...WOWUP_STARTER_SLUGS].sort(), ['bigwigs', 'ellesmereui', 'exboss', 'excore', 'littlewigs', 'northern-sky-raid-tools'])
     assert.ok(WOWUP_OPTIONAL_SLUGS.has('whisper-messenger'))
+    assert.equal(WOWUP_OPTIONAL_SLUGS.size, 13)
+    assert.ok(!WOWUP_OPTIONAL_SLUGS.has('premade-groups-filter'))
+    assert.ok(!WOWUP_OPTIONAL_SLUGS.has('wim'))
+    for (const slug of ['buggrabber', 'handynotes-mapnotes', 'mdt', 'raiderio', 'simulationcraft', 'auctionator', 'smart-reminders']) {
+      assert.ok(WOWUP_OPTIONAL_SLUGS.has(slug), slug)
+    }
     assert.equal(isWowupPackSlug('wim'), false)
     assert.ok(WOWUP_STARTER_SLUGS.has('exboss'))
     assert.ok(WOWUP_STARTER_SLUGS.has('bigwigs'))

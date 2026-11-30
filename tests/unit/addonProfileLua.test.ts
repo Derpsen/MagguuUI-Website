@@ -43,7 +43,6 @@ test('accepts the current Ellesmere data files and optional WowUp', () => {
     'TalentTreeTweaks.lua',
     'GTFO.lua',
     'BugSack.lua',
-    'PremadeGroupsFilter.lua',
     'NaowhSmartReminders.lua',
   ])
   assert.throws(

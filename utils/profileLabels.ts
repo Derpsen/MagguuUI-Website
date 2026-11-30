@@ -10,7 +10,6 @@ const PROFILE_ADDON_LABELS: Record<string, string> = {
   TalentTreeTweaks: 'Talent Tree Tweaks',
   GTFO: 'GTFO',
   BugSack: 'BugSack',
-  PremadeGroupsFilter: 'Premade Groups Filter',
   NaowhSmartReminders: 'Smart Reminders',
 }
 

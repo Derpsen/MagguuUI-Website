@@ -6,7 +6,7 @@ import { CURRENT_ADDON_CHANGELOG, scrubPublishedChangelog } from '../../server/d
 import { DEFAULT_FAQS, DEFAULT_GUIDE_CONTENT, DEFAULT_HOME_CONTENT } from '../../server/database/defaultContent'
 
 const STARTER = 'EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore'
-const OPTIONAL = 'BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Premade Groups Filter, Auctionator, Smart Reminders'
+const OPTIONAL = 'BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Auctionator, Smart Reminders'
 
 describe('WowUp pack copy', () => {
   it('keeps starter membership unchanged and adds Auctionator only to Optional', () => {
@@ -24,6 +24,8 @@ describe('WowUp pack copy', () => {
 
     assert.ok(CURRENT_ADDON_CHANGELOG.content.includes('**WowUp starter:** ' + STARTER + '.'))
     assert.ok(CURRENT_ADDON_CHANGELOG.content.includes('**Optional:** ' + OPTIONAL + '.'))
+    assert.doesNotMatch(CURRENT_ADDON_CHANGELOG.content, /Premade Groups Filter/)
+    assert.doesNotMatch(guideStep3.value, /Premade Groups Filter|\bWIM\b|WindTools|KeystoneLoot|Polestar/)
     assert.equal(CURRENT_ADDON_CHANGELOG.version, 'v12.1.9')
   })
 })
@@ -78,7 +80,7 @@ describe('MagguuUI product facts copy', () => {
     assert.match(heroDe?.value || '', /Für 4K ausgelegt/)
     const feature2 = DEFAULT_HOME_CONTENT.find(e => e.key === 'feature_2_text' && e.locale === 'en')
     assert.match(feature2?.value || '', /HandyNotes/)
-    assert.match(feature2?.value || '', /Premade Groups Filter/)
+    assert.doesNotMatch(feature2?.value || '', /Premade Groups Filter/)
     assert.match(feature2?.value || '', /Smart Reminders/)
 
     const installFaq = DEFAULT_FAQS.find(f => f.question === 'What does Apply Magguu profiles configure?')
@@ -107,6 +109,16 @@ describe('MagguuUI product facts copy', () => {
     assert.equal(addonIconForName('Mythic Dungeon Tools - MDT'), '/addon-icons/mdt.png')
     assert.equal(addonIconForName('HandyNotes: MapNotes'), '/addon-icons/mapnotes.png')
     assert.equal(addonIconForName('Naowh Smart Reminders'), '/addon-icons/smart-reminders.png')
-    assert.equal(addonIconForName('BugGrabber'), undefined)
+    assert.equal(addonIconForName('BugGrabber'), '/addon-icons/buggrabber.png')
+    assert.ok(ADDON_ICONS['buggrabber'])
+    assert.ok(ADDON_ICONS['handynotes-mapnotes'])
+    assert.equal(bySlug['buggrabber'], 'https://www.curseforge.com/wow/addons/bug-grabber')
+    assert.equal(bySlug['handynotes-mapnotes'], 'https://www.curseforge.com/wow/addons/mapnotes')
+    assert.equal(bySlug.mdt, 'https://www.curseforge.com/wow/addons/mythic-dungeon-tools')
+    assert.equal(bySlug.raiderio, 'https://www.curseforge.com/wow/addons/raiderio')
+    assert.equal(bySlug.simulationcraft, 'https://www.curseforge.com/wow/addons/simulationcraft')
+    assert.equal(bySlug.auctionator, 'https://www.curseforge.com/wow/addons/auctionator')
+    assert.equal(bySlug['premade-groups-filter'], undefined)
+
   })
 })

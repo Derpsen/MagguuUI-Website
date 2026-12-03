@@ -12,7 +12,7 @@ Addon paste files live in `MagguuUI/docs/store-descriptions/`. No git tags from 
 ## Must appear
 
 - Gold button **Apply Magguu profiles** (DE: Magguu-Profile übernehmen)
-- Four sibling folders, EllesmereUI 9.0.6+ (live 9.2.9)
+- Four sibling folders, EllesmereUI 9.0.6+ (tested with 10.0.7 Retail / 9.9.6 Forever)
 - Companion profiles (Waypoint UI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack, Smart Reminders) via Apply Magguu profiles / Load profiles; Setup buttons BigWigs, Northern Sky, EXBoss, Whisper Messenger, Smart Reminders. Whisper Messenger replaced WIM.
 - Smart Tab, Quick Focus, Audio device switcher, Boiling Point, Targeted Spell Bars
 - No EXBoss split names, no KeystoneLoot, Magguu/MagguuUI naming only

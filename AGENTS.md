@@ -119,7 +119,7 @@ Style: Marco dislikes "AI slop" (cards, icon boxes, flashy buttons). Use plain s
   aligned with the current MagguuUI release. Tell players to download
   EllesmereUI and MagguuUI from CurseForge, Wago, or WoWInterface. Do not tell
   them to copy folders, and do not tell them to turn a feature off.
-  EllesmereUI TOC min **9.0.6+** (**live / fixture 9.8.2**).
+  EllesmereUI TOC min **9.0.6+** (tested with **10.0.7** Retail / **9.9.6** Forever, MagguuUI `43936d6`, 2026-12-03).
   **Targeted Spell Bars** stays a feature name without an off-switch lecture.
   MagguuUI_EUI keeps **Boiling Point** (no TopBar / Hearth-Picker / MagguuUI
   FPS-MS), AuraBuff count text **CENTER**, Magguu does not join/leave/hide Services, fresh
@@ -209,13 +209,24 @@ Retail and Forever are kept separate. Source of truth: MagguuUI `MagguuUI_Data/A
 - **Forever Optional (7):** Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber. HandyNotes is not in the Forever pack.
 - **Whisper Messenger** is the whisper addon (Optional + Discord embeds). WIM is retired: no catalog card, no profile row, no WowUp pack. Ellesmere WIM Skin stays retired. No WindTools, KeystoneLoot, or Polestar. Premade Groups Filter was removed from the Retail Optional pack on 2026-11-19 (EllesmereUI covers group-finder filtering; no Magguu profile). HandyNotes MapNotes is on Retail WowUp Optional only; Magguu settings apply with HandyNotes via Apply Magguu profiles / Load profiles. HandyNotes (and MapNotes) is not in the Forever WowUp packs.
 
+## Requirements shown on the site (2026-12-03)
+
+Single source in the site: `utils/addonRequirements.ts`. Every value comes from Derpsen/MagguuUI main (read 2026-12-03, `43936d6`); never from memory.
+
+- **EllesmereUI minimum 9.0.6:** `MagguuUI.toc` `X-EllesmereUI-Min-Version` (`tools/docs-facts.mjs` keeps docs on it).
+- **Tested EllesmereUI, Retail 10.0.7:** `tools/fixtures/addon-key-lists.json`, `EUI_BUNDLE_SOURCE` in `tools/lib/ellesmere-account.mjs`, `EUI_VERSION` in the MagguuUI `ci.yml` (MagguuUI `43936d6`, issue #94).
+- **Tested EllesmereUI, Forever 9.9.6:** `tools/fixtures/addon-key-lists-forever.json` (not 10.0.7; the Forever key-drift fixture stays on 9.9.6 per MagguuUI MEMORY).
+- **WoW Retail:** newest TOC Interface 120107 (WoW 12.1.7); the list is `120000, 120001, 120005, 120007, 120100, 120105, 16001, 120107`. WoW Forever client Interface 16001.
+- Shown in: home closing CTA, FAQ "Which WoW version does MagguuUI support?" (general #4; old text repaired through `LEGACY_FAQ_MARKERS`), `/forever` spec list. The guide intro and install steps keep "EllesmereUI 9.0.6+".
+- **Release state:** MagguuUI **v12.1.9** is tagged and published (tag 2026-11-08, GitHub release "Latest"; v12.1.8 is the one before). The site shows v12.1.9 (`utils/currentAddonVersion.ts`). A brief on 2026-12-03 said "live stays v12.1.8, 12.1.9 is dev only, no tag"; MagguuUI has tag v12.1.9 and a GitHub release marked Latest (2026-11-08), so the site stays on v12.1.9 (source wins). Never show 12.1.10 or newer before a tag exists.
+
 ## Audit allowlist / overrides
 
 `scripts/audit-prod.mjs` ALLOWLIST is **empty since 2026-11-02** (`REVIEW_BY = null`): override `node-forge` **1.4.2** (listhen wants ^1.4.0) fixed GHSA-86w9-cpqp-85rv and the five new highs (GHSA-7wch-p9px-956x, -jc66-7q78-782g, -8hrf-8g6f-7xwp, -hqq3-7jhf-c5jx, -5x38-2vff-x55p); braces/simple-git are no longer reported by `npm audit --omit=dev`. The osv-scanner.toml node-forge ignore is gone too. A new entry needs `{ pkg, reason }` plus a REVIEW_BY date.
 
 `package.json` overrides (#117; lifted to the Nuxt 4.6.3 ranges on 2026-11-02, supersedes Renovate #170): `vue` / `@vue/server-renderer` **^3.5.44**, `devalue` **^6.0.3**, `seroval` **^1.7.2** (resolves 1.7.6; fixes GHSA-f86p-h4j2-7qgj / GHSA-9wx9-5pv9-3349), `esbuild` **^0.28.2** (also lifts drizzle-kit's old esbuild),
 `shell-quote` **1.12.0**, `source-map-js` **1.2.2**,
-`js-yaml` **5.5.0** (released 2026-10-26; transitive via eslint-typegen only, dev tooling), `postcss-selector-parser` **7.1.6**, `node-forge` **1.4.2** (2026-11-02).
+`js-yaml` **5.5.0** (released 2026-10-26; transitive via eslint-typegen only, dev tooling), `postcss-selector-parser` **7.1.6**, `node-forge` **1.4.2** (2026-11-02). The `js-yaml` **5.5.0** override is deliberate (Marco released this locked major on 2026-10-26); leave it pinned while CI and the production build stay green, and do not change it as a side effect of other dependency work.
 Routine „Magguu Audit Allowlist Review“ ~2. Nov; re-check before review-by.
 
 ## Passkey / WebAuthn
@@ -255,7 +266,7 @@ Merge reports to Buddy must say which path applies:
 For PRs / copy / pack deltas:
 
 - Four siblings: MagguuUI / MagguuUI_Data / MagguuUI_EUI / MagguuUI_Media
-- EllesmereUI TOC min **9.0.6+**; live / fixture **9.8.2**; Magguu bake is **dump-based**; notes track **v12.1.9**
+- EllesmereUI TOC min **9.0.6+**; tested **10.0.7** (Retail) / **9.9.6** (Forever); Magguu bake is **dump-based**; notes track **v12.1.9**
 - WowUp Starter: EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore
 - Optional includes Whisper Messenger (WhisperMessenger), Auctionator, Smart Reminders, HandyNotes MapNotes; **no Premade Groups Filter**; **no WIM / Ellesmere WIM Skin**; **no WindTools**; **no KeystoneLoot / MagguuKSL / Polestar**
 - No EXBoss name-split

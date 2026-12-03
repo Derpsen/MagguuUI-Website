@@ -117,9 +117,9 @@ If a MagguuUI profile from a previous install is found, the import will ask befo
   {
     category: 'general',
     question: 'Which WoW version does MagguuUI support?',
-    answer: `MagguuUI targets **WoW Retail 12.1** and still loads on Midnight 12.0.
+    answer: `MagguuUI targets **WoW Retail 12.1**. The newest build in its TOC is Interface 120107 (WoW 12.1.7), and it still loads on Midnight 12.0. The same download also covers [WoW Forever](/forever).
 
-It needs **EllesmereUI 9.0.6 or newer**. Classic and other flavors are not supported.`,
+It needs **EllesmereUI 9.0.6 or newer**. The Retail profiles are currently tested with EllesmereUI 10.0.7. The Forever profiles are currently tested with EllesmereUI 9.9.6. Other Classic clients are not supported.`,
     sortOrder: 4,
   },
 

@@ -232,6 +232,7 @@ export const LEGACY_FAQ_MARKERS = [
   { category: 'general', sortOrder: 4, marker: '11 localizations' },
   { category: 'general', sortOrder: 4, marker: 'WoW Retail 12.0' },
   { category: 'general', sortOrder: 4, marker: 'TOC interfaces 120000' },
+  { category: 'general', sortOrder: 4, marker: 'Classic and other flavors are not supported' },
   { category: 'installation', sortOrder: 0, marker: 'Install **ElvUI 15.12+**' },
   { category: 'installation', sortOrder: 0, marker: 'Five steps, takes about two minutes' },
   { category: 'installation', sortOrder: 0, marker: 'click **Install All**' },

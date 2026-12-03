@@ -178,7 +178,7 @@
         <p class="mg-kicker">Free</p>
         <h2 id="home-get" class="home-band__title">Get MagguuUI</h2>
         <p class="mt-4 mg-lead max-w-xl mx-auto">
-          Needs EllesmereUI 9.0.6 or newer. Install both, open <code class="font-mono">/mui</code> and run <strong>Apply Magguu profiles</strong>.
+          Needs EllesmereUI {{ EUI_MIN_VERSION }} or newer (tested with {{ EUI_TESTED_RETAIL }}) and WoW {{ WOW_PATCH_RETAIL }} (Interface {{ WOW_INTERFACE_RETAIL }}). Install both, open <code class="font-mono">/mui</code> and run <strong>Apply Magguu profiles</strong>.
         </p>
         <div class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
           <DownloadButtons primary />
@@ -194,6 +194,7 @@
 
 <script setup lang="ts">
 import { isPrivateRepoUrl } from '~/utils/privateRepoLinks'
+import { EUI_MIN_VERSION, EUI_TESTED_RETAIL, WOW_INTERFACE_RETAIL, WOW_PATCH_RETAIL } from '~/utils/addonRequirements'
 import { buildPublicUrl } from '~/utils/publicSite'
 import {
   addonGroupForSlug,

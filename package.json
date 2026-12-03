@@ -98,6 +98,9 @@
     "source-map-js": "1.2.4",
     "vue": "^3.5.44",
     "node-forge": "1.4.4",
-    "fast-xml-parser": "5.12.1"
+    "fast-xml-parser": "5.12.1",
+    "cross-spawn": "7.1.2",
+    "tar": "8.1.1",
+    "ws": "8.23.1"
   }
 }

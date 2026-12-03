@@ -63,6 +63,7 @@ test('download and guide describe the one-package Camelot flavor', async ({ page
   await page.goto('/forever')
   // Version-independent: the page names the current MagguuUI tag, which moves.
   await expect(page.getByTestId('forever-release-state')).toContainText(/v\d+\.\d+\.\d+/)
+  await expect(page.getByTestId('forever-eui-requirement')).toContainText('9.0.6 or newer, currently tested with 9.9.6')
   await expect(page.getByTestId('forever-feature-line')).toContainText('Smart Tab')
   await expect(page.getByTestId('forever-feature-line')).not.toContainText('HandyNotes')
   await expect(page.locator('h1')).toHaveText('MagguuUI on Forever')

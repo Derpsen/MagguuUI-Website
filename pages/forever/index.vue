@@ -26,9 +26,13 @@
         <dt :class="faint">Based on</dt>
         <dd :class="strong">EllesmereUI</dd>
       </div>
+      <div class="forever-spec py-3" data-testid="forever-eui-requirement">
+        <dt :class="faint">EllesmereUI</dt>
+        <dd :class="strong">{{ EUI_MIN_VERSION }} or newer, currently tested with {{ EUI_TESTED_FOREVER }}</dd>
+      </div>
       <div class="forever-spec py-3">
         <dt :class="faint">Client interface</dt>
-        <dd :class="strong">16001</dd>
+        <dd :class="strong">{{ WOW_INTERFACE_FOREVER }}</dd>
       </div>
       <div class="forever-spec py-3">
         <dt :class="faint">In game</dt>
@@ -70,6 +74,7 @@
 
 <script setup lang="ts">
 import { CURRENT_ADDON_VERSION } from '~/utils/currentAddonVersion'
+import { EUI_MIN_VERSION, EUI_TESTED_FOREVER, WOW_INTERFACE_FOREVER } from '~/utils/addonRequirements'
 import { FOREVER_PACK_ADDONS } from '~/utils/foreverWowup'
 
 const currentAddonVersion = CURRENT_ADDON_VERSION

@@ -75,6 +75,8 @@ describe('news markdown and sources', () => {
     assert.equal(sourceNameFromUrl('https://worldofwarcraft.blizzard.com/en-us/news/1'), 'Blizzard News')
     assert.equal(sourceNameFromUrl('https://www.wowhead.com/news/1'), 'Wowhead')
     assert.equal(sourceNameFromUrl('https://www.icy-veins.com/wow/'), 'Icy Veins')
+    assert.equal(sourceNameFromUrl('https://github.com/Derpsen/MagguuUI/releases/tag/v12.1.9'), 'GitHub')
+    assert.equal(sourceNameFromUrl('https://evilgithub.com/'), 'evilgithub.com')
     assert.equal(sourceNameFromUrl('https://evilwowhead.com/news/1'), 'evilwowhead.com')
     assert.equal(sourceNameFromUrl('https://wowhead.com.evil.com/news/1'), 'wowhead.com.evil.com')
     assert.equal(sourceNameFromUrl('https://noticy-veins.com/'), 'noticy-veins.com')
@@ -231,6 +233,31 @@ describe('embedded news seed catalog', () => {
     assert.ok(unpublished)
     assert.equal(unpublished.isPublished, false)
     assert.equal(articles.filter(article => article.isPublished).length, articles.length - 1)
+  })
+
+  it('seeds the MagguuUI notes from GitHub sources, labels the client and never calls an untagged state a release', () => {
+    const slugs = [
+      'magguuui-12-1-9-release',
+      'magguuui-wow-12-1-7-interface-120107',
+      'magguuui-ellesmereui-10-0-7-check',
+      'retail-wowup-optional-drops-premade-groups-filter',
+      'forever-wowup-optional-drops-handynotes',
+    ]
+    const articles = loadNewsSeedArticles()
+    for (const slug of slugs) {
+      const article = articles.find(entry => entry.slug === slug)
+      assert.ok(article, slug)
+      assert.equal(article.isPublished, true, slug)
+      assert.equal(article.sourceName, 'GitHub', slug)
+      assert.match(article.sourceUrl ?? '', /^https:\/\/github\.com\/Derpsen\/MagguuUI\//, slug)
+      assert.ok(article.tags.includes('magguuui'), slug)
+      assert.ok(article.tags.some(tag => tag === 'retail' || tag === 'wow-forever'), slug)
+      if (slug !== 'magguuui-12-1-9-release') {
+        assert.match(article.body, /not a tagged release/i, slug)
+      }
+    }
+    assert.equal(new Set(articles.map(article => article.slug)).size, articles.length)
+    assert.equal(new Set(articles.map(article => article.title)).size, articles.length)
   })
 
   it('uses the embedded catalog when no directory is passed, even if cwd has no seed tree', () => {

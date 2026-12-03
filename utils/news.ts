@@ -76,6 +76,7 @@ export function sourceNameFromUrl(url: string): string {
     if (hostnameMatches(host, 'blizzard.com')) return 'Blizzard News'
     if (hostnameMatches(host, 'wowhead.com')) return 'Wowhead'
     if (hostnameMatches(host, 'icy-veins.com')) return 'Icy Veins'
+    if (hostnameMatches(host, 'github.com')) return 'GitHub'
     const bare = host.replace(/^www\./, '').toLowerCase()
     return bare || 'Source'
   } catch {

@@ -14,6 +14,11 @@ const PUBLISHED = [
   'talebound-twisted-tales-december-1',
   'wow-22nd-anniversary-celebration',
   'taldramir-the-whispering-wood',
+  'magguuui-12-1-9-release',
+  'retail-wowup-optional-drops-premade-groups-filter',
+  'forever-wowup-optional-drops-handynotes',
+  'magguuui-wow-12-1-7-interface-120107',
+  'magguuui-ellesmereui-10-0-7-check',
 ] as const
 const UNPUBLISHED = 'pouch-of-violet-dust-launch-celebration'
 

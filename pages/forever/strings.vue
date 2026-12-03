@@ -1,5 +1,5 @@
 <template>
-  <article class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20" data-testid="forever-strings-page">
+  <article class="mg-container mg-prose-col pt-10 pb-20" data-testid="forever-strings-page">
     <p class="font-mono text-[11px] uppercase tracking-[0.16em] mb-3" :class="label">WoW Forever</p>
     <h1 class="mg-h1" :class="strong">Strings</h1>
     <p class="mt-3 text-sm leading-relaxed" :class="muted">

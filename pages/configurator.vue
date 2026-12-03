@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20">
+  <div class="mg-container pt-8 pb-20">
     <PublicSetupNav />
 
     <header class="mb-8 max-w-2xl">

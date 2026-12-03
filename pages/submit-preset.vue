@@ -4,7 +4,7 @@
   honeypot, signed time token fetched after the page rendered, size limits, rate limits, moderation.
 -->
 <template>
-  <article class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20" data-testid="submit-preset-page">
+  <article class="mg-container mg-prose-col pt-10 pb-20" data-testid="submit-preset-page">
     <p class="font-mono text-[11px] uppercase tracking-[0.16em] mb-3" :class="isDark ? 'text-brand-300' : 'text-brand-700'">Community</p>
     <h1 class="mg-h1" :class="strong">Submit a preset</h1>
     <p class="mt-3 text-sm leading-relaxed" :class="muted">

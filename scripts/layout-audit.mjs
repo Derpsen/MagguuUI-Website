@@ -7,7 +7,7 @@
  *   npm run audit:layout -- --base http://127.0.0.1:3202 --out ./layout-audit-out
  *
  * Coverage: all public routes, every published news article from /api/v1/news,
- * a 404 URL, and /admin/login. Viewports 1280, 768, 390 × light and dark.
+ * a 404 URL, and /admin/login. Viewports 1920, 1280, 1024, 768, 390 × light and dark.
  *
  * Categories:
  *   clipping      text overflow / ellipsis truncation / descenders clipped
@@ -19,6 +19,8 @@
  *   overflowX     horizontal page overflow
  *   contrast      axe color-contrast below WCAG AA 4.5:1
  *   brokenMedia   images with naturalWidth 0, or failed image/font/icon requests
+ *   glowClipped   a gradient ::before/::after wider than an overflow-clipping ancestor that is narrower than the viewport
+ *                 (the glow would end in a hard vertical edge at that ancestor)
  *
  * CI: advisory only — this script is not a required GitHub check (do not hit
  * production from CI). Justified exclusions are listed in EXCLUSIONS below.
@@ -53,14 +55,16 @@ const STATIC_ROUTES = [
 ]
 
 const VIEWPORTS = [
+  { name: '1920', width: 1920, height: 1080 },
   { name: '1280', width: 1280, height: 800 },
+  { name: '1024', width: 1024, height: 768 },
   { name: '768', width: 768, height: 1024 },
   { name: '390', width: 390, height: 844 },
 ]
 
 const THEMES = ['dark', 'light']
 
-const CATEGORIES = ['clipping', 'alignment', 'stickyOverlap', 'overflowX', 'contrast', 'brokenMedia']
+const CATEGORIES = ['clipping', 'alignment', 'stickyOverlap', 'overflowX', 'contrast', 'brokenMedia', 'glowClipped']
 
 /**
  * Justified exclusions (the collector implements these; keep this list in
@@ -400,6 +404,26 @@ function collectLayoutFindings(vw) {
       const overlapW = Math.min(sr.right, tr.right) - Math.max(sr.left, tr.left)
       if (overlapH > 8 && overlapW > 16) {
         push('stickyOverlap', s, `fixed/sticky ${selectorOf(s)} overlaps text “${(tw.currentNode.nodeValue || '').trim().slice(0, 48)}"`, boxOf(s))
+        break
+      }
+    }
+  }
+
+  // (g) glow clipped: gradient pseudo-element wider than a clipping ancestor that is narrower than the viewport
+  for (const host of document.querySelectorAll('body *')) {
+    for (const pseudo of ['::before', '::after']) {
+      const pcs = getComputedStyle(host, pseudo)
+      if (pcs.content === 'none' || pcs.position !== 'absolute' || !/gradient/.test(pcs.backgroundImage)) continue
+      const pw = Number.parseFloat(pcs.width)
+      if (!Number.isFinite(pw) || pw < 64) continue
+      for (let anc = host.parentElement; anc && anc !== document.body; anc = anc.parentElement) {
+        const acs = getComputedStyle(anc)
+        const clips = v => v === 'hidden' || v === 'clip' || v === 'scroll' || v === 'auto'
+        if (!clips(acs.overflowX)) continue
+        const ar = anc.getBoundingClientRect()
+        if (ar.width < vw - 2 && pw > ar.width + 2) {
+          push('glowClipped', host, `${pseudo} gradient (${Math.round(pw)}px) is clipped by ${selectorOf(anc)} (${Math.round(ar.width)}px wide, viewport ${vw}px)`, boxOf(anc))
+        }
         break
       }
     }

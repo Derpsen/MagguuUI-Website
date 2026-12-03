@@ -11,7 +11,8 @@
 .mg-link { color: var(--mg-accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
 .mg-link:hover { color: var(--mg-fg); }
 
-.setup-page { overflow-x: clip; }
+/* No overflow clip here: it would cut the full-bleed head glow at the 72rem column. Horizontal overflow is clipped by .public-shell (main.css). */
+.setup-page { position: relative; }
 .setup-head { position: relative; isolation: isolate; padding-top: 0.5rem; }
 .setup-head::before {
   content: '';
@@ -78,6 +79,6 @@ html:not(.dark) .setup-shot__frame {
 .public-setup-nav__link:hover { color: var(--mg-fg); }
 .public-setup-nav__link[aria-current='page'],
 .public-setup-nav__link.is-active { color: var(--mg-fg); border-bottom-color: var(--mg-accent-text); }
-.public-setup-nav { padding-top: 0.5rem; background: color-mix(in srgb, var(--mg-bg) 72%, transparent); backdrop-filter: blur(12px); }
+.public-setup-nav { position: static; padding-top: 0.25rem; background: none; }
 @media (min-width: 640px) { .public-setup-nav__list { gap: 1.5rem; } .public-setup-nav__link { font-size: 0.9375rem; } }
 

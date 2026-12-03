@@ -16,7 +16,7 @@
 .strings-intro__body code { padding: 0.12em 0.4em; border-radius: var(--mg-r-sm); border: 1px solid var(--mg-line); background: var(--mg-surface-2); font-family: var(--font-mono); font-size: 0.9em; }
 
 .strings-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: stretch; gap: 0; margin-bottom: 2rem; padding: 0; border-bottom: 1px solid var(--mg-line-strong); }
-@media (min-width: 768px) { .strings-tabs { display: flex; flex-wrap: nowrap; justify-content: center; gap: 0 1.75rem; padding-top: 0.5rem; position: sticky; top: calc(var(--mg-header-h, 3.5rem) + 3rem); z-index: 30; overflow: visible; background: color-mix(in srgb, var(--mg-bg) 92%, transparent); backdrop-filter: blur(10px); } }
+@media (min-width: 768px) { .strings-tabs { display: flex; flex-wrap: nowrap; justify-content: center; gap: 0 1.75rem; padding-top: 0.5rem; position: sticky; top: var(--mg-header-h, 3.5rem); z-index: 30; overflow: visible; background: color-mix(in srgb, var(--mg-bg) 92%, transparent); backdrop-filter: blur(10px); } }
 .strings-tab { display: inline-flex; align-items: flex-end; justify-content: center; gap: 0.35rem; min-width: 0; min-height: 2.5rem; padding: 0 0.25rem 0.5rem; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: 0.8125rem; font-weight: 700; color: var(--mg-fg-muted); white-space: normal; text-align: center; text-wrap: balance; transition: color var(--mg-dur) var(--mg-ease), border-color var(--mg-dur) var(--mg-ease); }
 @media (min-width: 768px) { .strings-tab { align-items: center; white-space: nowrap; min-height: 2.75rem; padding: 0 0.125rem 0.625rem; font-size: 0.9375rem; text-align: start; } }
 .strings-tab:hover { color: var(--mg-fg); }

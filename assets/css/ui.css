@@ -61,6 +61,8 @@
   }
   @media (min-width: 640px) { .mg-container { --mg-gutter: 1.5rem; } }
   .mg-narrow { max-width: var(--mg-container-narrow); }
+  /* Left-aligned reading column inside .mg-container: the page edge stays on the shared grid, text keeps a measure. */
+  .mg-prose-col > * { max-width: var(--mg-container-narrow); }
   .mg-section { padding-block: 4rem; }
   @media (min-width: 768px) { .mg-section { padding-block: 6rem; } }
 

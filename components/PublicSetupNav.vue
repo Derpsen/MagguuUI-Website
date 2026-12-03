@@ -2,7 +2,7 @@
   Sticky Guide ↔ Import Strings ↔ Configurator switcher for /guide and /strings. Tokens only (assets/css/setup.css).
 -->
 <template>
-  <nav class="public-setup-nav sticky z-40 mb-8" aria-label="Setup pages">
+  <nav class="public-setup-nav mb-8" aria-label="Setup pages">
     <div class="public-setup-nav__list">
       <NuxtLink
         v-for="link in links"

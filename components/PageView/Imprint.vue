@@ -4,7 +4,7 @@
 -->
 
 <template>
-  <article class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20">
+  <article class="mg-container mg-prose-col pt-10 pb-20">
     <h1 class="text-4xl font-semibold tracking-tight" :class="isDark ? 'text-white' : 'text-gray-950'">{{ copy.header?.title }}</h1>
 
     <div class="mt-10 space-y-8">

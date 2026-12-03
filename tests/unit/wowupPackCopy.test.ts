@@ -26,7 +26,7 @@ describe('WowUp pack copy', () => {
     assert.ok(CURRENT_ADDON_CHANGELOG.content.includes('**Optional:** ' + OPTIONAL + '.'))
     assert.doesNotMatch(CURRENT_ADDON_CHANGELOG.content, /Premade Groups Filter/)
     assert.doesNotMatch(guideStep3.value, /Premade Groups Filter|\bWIM\b|WindTools|KeystoneLoot|Polestar/)
-    assert.equal(CURRENT_ADDON_CHANGELOG.version, 'v12.1.9')
+    assert.equal(CURRENT_ADDON_CHANGELOG.version, 'v12.1.10')
   })
 })
 

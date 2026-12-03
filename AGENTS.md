@@ -109,7 +109,7 @@ Style: Marco dislikes "AI slop" (cards, icon boxes, flashy buttons). Use plain s
   stay deferred; js-yaml 5 and @types/node 26 were released by Marco on 2026-10-26 (installed). @types/node 27 stays
   blocked. satori, @resvg/resvg-js and the fflate override were removed on 2026-11-02: OG images render with Takumi
   (`components/OgImage/MagguuOg.takumi.vue`, `@takumi-rs/core`); satori/resvg are only optional peers of nuxt-og-image 7.
-- As of 2026-11-08: addon live **v12.1.9**; container runs as **uid 99**;
+- As of 2026-12-03: addon live **v12.1.10**; container runs as **uid 99**;
   images are **Cosign keyless** signed; site defaults to **Dark**; **WIM is
   removed** (Whisper Messenger is the whisper chat); `engines.node >=26.12.0`,
   Node 26 since 2026-10-16 (Marco's yes); Docker base 26.12.1 since 2026-10-23 (still Current, Active LTS expected late Oct 2026).
@@ -218,7 +218,7 @@ Single source in the site: `utils/addonRequirements.ts`. Every value comes from 
 - **Tested EllesmereUI, Forever 9.9.6:** `tools/fixtures/addon-key-lists-forever.json` (not 10.0.7; the Forever key-drift fixture stays on 9.9.6 per MagguuUI MEMORY).
 - **WoW Retail:** newest TOC Interface 120107 (WoW 12.1.7); the list is `120000, 120001, 120005, 120007, 120100, 120105, 16001, 120107`. WoW Forever client Interface 16001.
 - Shown in: home closing CTA, FAQ "Which WoW version does MagguuUI support?" (general #4; old text repaired through `LEGACY_FAQ_MARKERS`), `/forever` spec list. The guide intro and install steps keep "EllesmereUI 9.0.6+".
-- **Release state:** MagguuUI **v12.1.9** is tagged and published (tag 2026-11-08, GitHub release "Latest"; v12.1.8 is the one before). The site shows v12.1.9 (`utils/currentAddonVersion.ts`). A brief on 2026-12-03 said "live stays v12.1.8, 12.1.9 is dev only, no tag"; MagguuUI has tag v12.1.9 and a GitHub release marked Latest (2026-11-08), so the site stays on v12.1.9 (source wins). Never show 12.1.10 or newer before a tag exists.
+- **Release state:** MagguuUI **v12.1.10** is tagged and published (tag 2026-12-03, GitHub release "Latest"; v12.1.9 from 2026-11-08 is the one before). The site shows v12.1.10 (`utils/currentAddonVersion.ts`); v12.1.9 moved to PREVIOUS_ADDON_CHANGELOGS. Never show a version newer than the latest tag.
 
 ## Audit allowlist / overrides
 
@@ -266,7 +266,7 @@ Merge reports to Buddy must say which path applies:
 For PRs / copy / pack deltas:
 
 - Four siblings: MagguuUI / MagguuUI_Data / MagguuUI_EUI / MagguuUI_Media
-- EllesmereUI TOC min **9.0.6+**; tested **10.0.7** (Retail) / **9.9.6** (Forever); Magguu bake is **dump-based**; notes track **v12.1.9**
+- EllesmereUI TOC min **9.0.6+**; tested **10.0.7** (Retail) / **9.9.6** (Forever); Magguu bake is **dump-based**; notes track **v12.1.10**
 - WowUp Starter: EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore
 - Optional includes Whisper Messenger (WhisperMessenger), Auctionator, Smart Reminders, HandyNotes MapNotes; **no Premade Groups Filter**; **no WIM / Ellesmere WIM Skin**; **no WindTools**; **no KeystoneLoot / MagguuKSL / Polestar**
 - No EXBoss name-split

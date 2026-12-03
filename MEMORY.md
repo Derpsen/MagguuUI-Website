@@ -99,7 +99,7 @@ Retail and Forever are kept separate. Source: MagguuUI WowUp.lua collections (Re
 
 ## MagguuUI product facts (2026-09-07)
 
-- EllesmereUI TOC min **9.0.6+**; tested **10.0.7** (Retail) / **9.9.6** (Forever); Magguu bake is **dump-based**; notes track **v12.1.9**.
+- EllesmereUI TOC min **9.0.6+**; tested **10.0.7** (Retail) / **9.9.6** (Forever); Magguu bake is **dump-based**; notes track **v12.1.10**.
 - Four siblings: MagguuUI / MagguuUI_Data / MagguuUI_EUI / MagguuUI_Media.
 - Posted Magguu export = **full bake** (2026-09-11: Ellesmere type=full, BigWigs, NSRT, EXBoss, WIM, Waypoint UI, HandyNotes, TTT, GTFO, BugSack, PGF, Smart Reminders). Magguu Settings overlay still does not reimport the bake.
 - **Targeted Spell Bars** is a public feature name. Public pages do not tell players to turn EXBoss MythicCast off.
@@ -854,3 +854,6 @@ Shipped 2026-11-09: addon chip thumbs (22ac182), configurator API swr (4474533),
 - The preview needs `NUXT_JWT_SECRET` (32+ chars) and a cwd with a `data/` dir; a fresh DB has no strings (so `/strings` after-shots show the empty state; live had data).
 - `/strings` stamp verified correct (see AGENTS.md). Five new news seeds (slugs `magguuui-12-1-9-release`, `retail-wowup-optional-drops-premade-groups-filter`, `forever-wowup-optional-drops-handynotes`, `magguuui-wow-12-1-7-interface-120107`, `magguuui-ellesmereui-10-0-7-check`); facts from MagguuUI commits `ae261f1`, `61191ee`, `93945cf`, `43936d6`, `7fcfdd2`, `3eb2a41`, issue #91, release v12.1.9.
 
+## 2026-12-03 MagguuUI v12.1.10 release
+
+- MagguuUI addon live **v12.1.10** (tagged 2026-12-03; was v12.1.9 from 2026-11-08). CURRENT_ADDON_CHANGELOG is v12.1.10 (Ready for WoW 12.1.7, EllesmereUI 10); v12.1.9 moved to PREVIOUS_ADDON_CHANGELOGS. Retail WowUp Optional without Premade Groups Filter, Forever Optional without HandyNotes.

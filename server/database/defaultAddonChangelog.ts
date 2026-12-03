@@ -2,8 +2,46 @@ import { CURRENT_ADDON_VERSION } from '~/utils/currentAddonVersion'
 
 export const CURRENT_ADDON_CHANGELOG = {
   version: CURRENT_ADDON_VERSION,
-  publishedAt: new Date('2026-11-08T00:00:00Z'),
-  content: `Ready for WoW 12.1.5 and now also on WoW Forever. MagguuUI lives inside EllesmereUI. Type \`/mui\` to open it. One changelog for both clients: entries marked **Retail** or **WoW Forever** apply only there.
+  publishedAt: new Date('2026-12-03T00:00:00Z'),
+  content: `Ready for WoW 12.1.7 and EllesmereUI 10. MagguuUI lives inside EllesmereUI. Type \`/mui\` to open it. One changelog for both clients: entries marked **Retail** or **WoW Forever** apply only there.
+
+### What's new
+
+- **Retail** - **DoT Coverage** for every DoT class: a count like 3/5 shows how many enemies have your DoT, in combat, dungeons and raids. Pick the tracked debuffs per class and spec on its own page.
+- **Retail** - **Aggro Check**: a big AGGRO warning while enemies attack you (not in tank specs), with its own page and a Preview.
+- **Retail** - Leveling guide addon settings now come with **Apply Magguu profiles**, on your main, on alts and on a second account.
+- **WoW Forever** - Polestar, LayerSwap and OneForAll settings now come with **Apply Magguu profiles**, plus a QoL tab with the same toggles as Retail where Forever supports them.
+
+### Additional features
+
+- Needs **EllesmereUI 9.0.6+** and works with EllesmereUI 10. Download MagguuUI and EllesmereUI from CurseForge, Wago, or WoWInterface.
+- **Apply Magguu profiles** brings updated Magguu profiles, a new layout for resource and buff bars and a refreshed HUD layout, and still turns on **Targeted Spell Bars**.
+- **Retail** - Cooldown Manager holds 8 icons in the top row, and Waypoint UI, HandyNotes, Talent Tree Tweaks, GTFO and BugSack each get their own button under Optional.
+- **QoL** keeps Item Level and **Boiling Point**; Item Level now detects healers more reliably.
+- **Retail** - Group finder filtering now comes from EllesmereUI, so MagguuUI and the Optional pack no longer set up a separate group finder addon. Your own settings stay as they are.
+- **WoW Forever** - Class-colored keybind modifiers, export and import of Polestar, LayerSwap and OneForAll settings, and HandyNotes is no longer part of the Forever pack.
+
+### Bug fixes
+
+- The question to load Magguu profiles on an alt now appears only once per session.
+- **Retail** - Two-tone names switch right away again, no game restart needed.
+- **WoW Forever** - Unlocked Tools stay unlocked after your next login, and Forever no longer writes settings into your Retail settings.
+
+### Install notes
+
+- Download **MagguuUI** and **EllesmereUI 9.0.6+** from CurseForge, Wago, or WoWInterface, and leave them enabled.
+- Open \`/mui\` and run **Apply Magguu profiles**.
+- **WowUp starter:** EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore. **Optional:** BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Auctionator, Smart Reminders.
+- **WoW Forever WowUp:** Starter EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools. Optional Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber.
+- Works on WoW 12.1.7 and still loads on Midnight 12.0.
+- UI is available in every WoW client language MagguuUI ships.`,
+} as const
+
+export const PREVIOUS_ADDON_CHANGELOGS = [
+  {
+    version: 'v12.1.9',
+    publishedAt: new Date('2026-11-08T00:00:00Z'),
+    content: `Ready for WoW 12.1.5 and now also on WoW Forever. MagguuUI lives inside EllesmereUI. Type \`/mui\` to open it. One changelog for both clients: entries marked **Retail** or **WoW Forever** apply only there.
 
 ### What's new
 
@@ -35,9 +73,7 @@ export const CURRENT_ADDON_CHANGELOG = {
 - **WoW Forever WowUp:** Starter EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools. Optional Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber.
 - Works on WoW 12.1.5 and still loads on Midnight 12.0.
 - UI is available in every WoW client language MagguuUI ships.`,
-} as const
-
-export const PREVIOUS_ADDON_CHANGELOGS = [
+  },
   {
     version: 'v12.1.8',
     publishedAt: new Date('2026-10-14T00:00:00Z'),

@@ -28,6 +28,11 @@ test('sitemap.xml lists the public pages, never admin, api, feeds or query varia
     '/news/talebound-twisted-tales-december-1',
     '/news/wow-22nd-anniversary-celebration',
     '/news/taldramir-the-whispering-wood',
+    '/news/magguuui-12-1-9-release',
+    '/news/retail-wowup-optional-drops-premade-groups-filter',
+    '/news/forever-wowup-optional-drops-handynotes',
+    '/news/magguuui-wow-12-1-7-interface-120107',
+    '/news/magguuui-ellesmereui-10-0-7-check',
   ]
   for (const path of publishedNewsPaths) {
     expect(locs.some(loc => loc.endsWith(path)), path).toBe(true)

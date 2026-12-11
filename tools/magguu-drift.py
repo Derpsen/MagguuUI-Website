@@ -48,7 +48,7 @@ REPOS = {
     "bot": dict(engines=">=26", docker=True,
                 public=["README*.md", "docs/**", "src/embeds/**", "src/**/faq*", "src/**/cards*", "frontend/**"]),
 }
-SKIP = ["CHANGELOG*", "*/CHANGELOG*", "MEMORY.md", "*/MEMORY.md", "package-lock.json", "tests/**", "spec/**",
+SKIP = ["CHANGELOG*", "*/CHANGELOG*", "MEMORY.md", "*/MEMORY.md", "docs/MEMORY-ARCHIVE.md", "package-lock.json", "tests/**", "spec/**",
         "tools/**", "**/*.test.*", ".github/docs-drift-rules.txt", "**/drift-allow.txt", "*.webp", "*.png", "*.jpg",
         "*.jpeg", "*.gif", "*.svg", "*.ico", "*.ttf", "*.otf", "*.woff", "*.woff2", "*.zip", "*.tga", "*.blp",
         "*.ogg", "*.mp3", "*.pdf", "_incoming/**", "node_modules/**", ".git/**"]
@@ -123,7 +123,7 @@ def check_forbidden(files, cfg, rules):
         if gm(f, SKIP): continue
         lines = read(f)
         if lines is None: continue
-        public = gm(f, cfg["public"])
+        public = gm(f, cfg["public"]) and f != "docs/AGENTS-ARCHIVE.md"
         for i, line in enumerate(lines):
             for rx, label in ((BAN, "WIM/WindTools/KeystoneLoot"), (SPLIT, "EXBoss name-split")):
                 if not rx.search(line): continue

@@ -131,19 +131,24 @@ const filter = ref<Filter>((['pending', 'approved', 'rejected', 'all'].includes(
 const items = ref<AdminPreset[]>([])
 const counts = ref<Record<Status, number>>({ pending: 0, approved: 0, rejected: 0 })
 const loading = ref(true)
+let loadTicket = 0
 
 const formatTime = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
 async function load() {
+  const ticket = ++loadTicket
+  const status = filter.value
   try {
-    const res = await apiFetch<{ items: AdminPreset[], counts: Record<Status, number> }>(`/api/v1/admin/community-presets${filter.value !== 'all' ? `?status=${filter.value}` : ''}`)
+    const res = await apiFetch<{ items: AdminPreset[], counts: Record<Status, number> }>(`/api/v1/admin/community-presets${status !== 'all' ? `?status=${status}` : ''}`)
+    if (ticket !== loadTicket) return
     items.value = res.items
     counts.value = res.counts
   } catch (error) {
+    if (ticket !== loadTicket) return
     items.value = []
     toast.add({ title: errorMessage(error, 'Could not load submissions'), color: 'error' })
   } finally {
-    loading.value = false
+    if (ticket === loadTicket) loading.value = false
   }
 }
 onMounted(load)

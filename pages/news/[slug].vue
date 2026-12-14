@@ -25,10 +25,10 @@
         <p class="mt-3 text-sm text-mg-fg-muted">
           <time :datetime="toIsoDate(article.publishedAt)">{{ formatNewsDate(article.publishedAt) }}</time>
           · {{ article.author }}
-          <template v-if="article.sourceName && article.sourceUrl">
+          <template v-if="source">
             ·
-            <a :href="article.sourceUrl" rel="noopener noreferrer" class="text-mg-fg underline underline-offset-4">
-              {{ article.sourceName }}
+            <a :href="source.href" rel="noopener noreferrer" class="text-mg-fg underline underline-offset-4">
+              {{ source.label }}
             </a>
           </template>
         </p>
@@ -41,7 +41,7 @@
           </li>
         </ul>
 
-        <SafeHtml class="news-body mt-10 block" :html="article.body" />
+        <SafeHtml class="news-body mt-10 block" :html="publicBody" />
       </div>
 
       <NewsAlsoOnThisSite />
@@ -53,6 +53,7 @@
 import type { NewsArticle } from '~/utils/news'
 import { formatNewsDate, toIsoDate } from '~/utils/newsDates'
 import { formatPublicHeading } from '~/utils/formatPublicHeading'
+import { publicNewsSource, rewriteNewsPrivateLinks } from '~/utils/news'
 import '~/assets/css/news.css'
 
 const { isLoggedIn } = useAuth()
@@ -68,6 +69,8 @@ if (error.value || !data.value?.data) {
 
 const article = computed(() => data.value?.data ?? null)
 const articleTitle = computed(() => formatPublicHeading(article.value?.title || ''))
+const source = computed(() => publicNewsSource(article.value?.sourceUrl, article.value?.sourceName))
+const publicBody = computed(() => rewriteNewsPrivateLinks(article.value?.body || ''))
 
 usePublicPageSeo({
   title: article.value?.title || 'News',

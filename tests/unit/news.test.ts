@@ -10,7 +10,9 @@ import * as schema from '../../server/database/schema'
 import { listEmbeddedNewsSeedSources, loadNewsSeedArticles, newsSeedUnpublishMarker, recordNewsSeedMarker, seedNewsArticlesIfMissing } from '../../server/utils/bootNews'
 import { NEWS_SEED_EMBEDDED } from '../../server/utils/newsSeedEmbedded'
 import { buildNewsRss, newsEntryUrl } from '../../server/utils/newsFeed'
-import { NEWS_AUTHOR, NEWS_REPLACED_SEED_SLUGS, NEWS_SUMMARY_MAX, NEWS_UNPUBLISHED_SEED_SLUG, hostnameMatches, isHttpUrl, isNewsSlug, sourceNameFromUrl } from '../../utils/news'
+import { NEWS_AUTHOR, NEWS_REPLACED_SEED_SLUGS, NEWS_SUMMARY_MAX, NEWS_UNPUBLISHED_SEED_SLUG, hostnameMatches, isHttpUrl, isNewsSlug, publicNewsSource, rewriteNewsPrivateLinks, sourceNameFromUrl } from '../../utils/news'
+import { MAGGUUUI_CURSEFORGE_URL } from '../../utils/privateRepoLinks'
+import { displayRichText } from '../../utils/richText'
 import { appendSourcesToBody, parseNewsMarkdown } from '../../utils/newsMarkdown'
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '../../server/database/news-seed')
@@ -258,6 +260,57 @@ describe('embedded news seed catalog', () => {
     }
     assert.equal(new Set(articles.map(article => article.slug)).size, articles.length)
     assert.equal(new Set(articles.map(article => article.title)).size, articles.length)
+  })
+
+  it('publishes private MagguuUI citations as anonymous-reachable links', () => {
+    const commit = 'https://github.com/Derpsen/MagguuUI/commit/43936d6'
+    const fullCommit = 'https://github.com/Derpsen/MagguuUI/commit/93945cfbb2e8ed5398f489e52abb135e435d0f54'
+    const release = 'https://github.com/Derpsen/MagguuUI/releases/tag/v12.1.9'
+    const issue = 'https://github.com/Derpsen/MagguuUI/issues/91'
+    const changelog = 'https://github.com/Derpsen/MagguuUI/blob/v12.1.9/CHANGELOG.md'
+    assert.equal(rewriteNewsPrivateLinks(commit), MAGGUUUI_CURSEFORGE_URL)
+    assert.equal(rewriteNewsPrivateLinks(fullCommit), MAGGUUUI_CURSEFORGE_URL)
+    assert.equal(rewriteNewsPrivateLinks(release), MAGGUUUI_CURSEFORGE_URL)
+    assert.equal(rewriteNewsPrivateLinks(issue), '/about#contact')
+    assert.equal(rewriteNewsPrivateLinks(changelog), '/changelog')
+    const once = [commit, fullCommit, release, issue, changelog].join('\n')
+    assert.equal(rewriteNewsPrivateLinks(rewriteNewsPrivateLinks(once)), [
+      MAGGUUUI_CURSEFORGE_URL,
+      MAGGUUUI_CURSEFORGE_URL,
+      MAGGUUUI_CURSEFORGE_URL,
+      '/about#contact',
+      '/changelog',
+    ].join('\n'))
+    const website = 'https://github.com/Derpsen/MagguuUI-Website/issues/1'
+    assert.equal(rewriteNewsPrivateLinks(website), website)
+    assert.equal(publicNewsSource(release, 'GitHub')?.label, 'CurseForge')
+    assert.equal(publicNewsSource(issue, 'GitHub')?.label, 'Contact')
+    assert.equal(publicNewsSource(changelog, 'GitHub')?.label, 'Changelog')
+    const slugs = [
+      'magguuui-12-1-9-release',
+      'magguuui-wow-12-1-7-interface-120107',
+      'magguuui-ellesmereui-10-0-7-check',
+      'retail-wowup-optional-drops-premade-groups-filter',
+      'forever-wowup-optional-drops-handynotes',
+    ]
+    for (const slug of slugs) {
+      const article = SEED_ARTICLES.find(entry => entry.slug === slug)
+      assert.ok(article, slug)
+      const html = displayRichText(rewriteNewsPrivateLinks(article.body))
+      const href = publicNewsSource(article.sourceUrl, article.sourceName)?.href ?? ''
+      assert.doesNotMatch(`${html} ${href}`, /github\.com\/Derpsen\/MagguuUI(?![\w.-])/, slug)
+      assert.doesNotMatch(`${html} ${href}`, /magguuuicommit/, slug)
+    }
+    const xml = buildNewsRss([{
+      slug: 'magguuui-12-1-9-release',
+      title: 'Release',
+      summary: 'Out.',
+      body: '[notes](https://github.com/Derpsen/MagguuUI/blob/v12.1.9/CHANGELOG.md)',
+      publishedAt: 1794355200,
+      author: NEWS_AUTHOR,
+    }])
+    assert.match(xml, /href=&quot;\/changelog&quot;/)
+    assert.doesNotMatch(xml, /github\.com\/Derpsen\/MagguuUI(?![\w.-])/)
   })
 
   it('uses the embedded catalog when no directory is passed, even if cwd has no seed tree', () => {

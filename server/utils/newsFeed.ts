@@ -3,6 +3,7 @@
  * is unit tested. Callers pass published entries only.
  */
 import { renderMarkdownToSafeHtml } from '~/utils/richText'
+import { rewriteNewsPrivateLinks } from '~/utils/news'
 import { escapeXml, FEED_SITE_URL } from './changelogFeed'
 
 export const NEWS_FEED_TITLE = 'MagguuUI news'
@@ -36,7 +37,7 @@ export function newsFeedUpdated(entries: NewsFeedEntry[]): Date {
 export function buildNewsRss(entries: NewsFeedEntry[]): string {
   const items = entries.map((entry) => {
     const date = toDate(entry.publishedAt)
-    const html = renderMarkdownToSafeHtml(entry.body)
+    const html = renderMarkdownToSafeHtml(rewriteNewsPrivateLinks(entry.body))
     return [
       '    <item>',
       `      <title>${escapeXml(entry.title)}</title>`,

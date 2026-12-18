@@ -18,7 +18,7 @@
     "preview": "nuxt preview",
     "verify:smoke": "node scripts/verify-build.mjs",
     "verify": "npm run build:clean && npm run postinstall && npm run build && npm run verify:smoke",
-    "audit:prod": "node scripts/audit-prod.mjs",
+    "audit:prod": "node scripts/check-override-lock.mjs && node scripts/audit-prod.mjs",
     "audit:layout": "node scripts/layout-audit.mjs",
     "postinstall": "nuxt prepare",
     "db:generate": "drizzle-kit generate",

@@ -20,6 +20,6 @@ export function rewritePrivateRepoLinks(text: string): string {
     .replace(/CurseForge, Wago, WoWInterface\./g, (m, offset: number, all: string) => all.slice(Math.max(0, offset - 40), offset).includes('Download **MagguuUI** from') ? 'CurseForge, Wago, or WoWInterface.' : m)
     .replace(new RegExp(String.raw`${REPO}/blob/[^\s)"'<>]*CHANGELOG\.md`, 'gi'), '/changelog')
     .replace(new RegExp(String.raw`${REPO}/issues(?:/[^\s)"'<>]*)?`, 'gi'), '/about#contact')
-    .replace(new RegExp(String.raw`${REPO}(?:/(?:releases|tags)(?:/[^\s)"'<>]*)?)?/?`, 'gi'), MAGGUUUI_CURSEFORGE_URL)
+    .replace(new RegExp(String.raw`${REPO}(?:/(?:releases|tags)(?:/[^\s)"'<>]*)?)?(?![/\w.-])`, 'gi'), MAGGUUUI_CURSEFORGE_URL)
     .replace(new RegExp(String.raw`${REPO}/[^\s)"'<>]*`, 'gi'), MAGGUUUI_CURSEFORGE_URL)
 }

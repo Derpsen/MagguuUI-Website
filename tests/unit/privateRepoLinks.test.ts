@@ -17,6 +17,9 @@ describe('private MagguuUI repo links', () => {
     assert.equal(rewritePrivateRepoLinks('https://github.com/Derpsen/MagguuUI/releases/tag/v12.1.7'), MAGGUUUI_CURSEFORGE_URL)
     assert.equal(rewritePrivateRepoLinks('see https://github.com/Derpsen/MagguuUI/issues/12 now'), 'see /about#contact now')
     assert.equal(rewritePrivateRepoLinks('https://github.com/Derpsen/MagguuUI/blob/main/CHANGELOG.md'), '/changelog')
+    assert.equal(rewritePrivateRepoLinks('https://github.com/Derpsen/MagguuUI/commit/43936d6'), MAGGUUUI_CURSEFORGE_URL)
+    assert.equal(rewritePrivateRepoLinks('https://github.com/Derpsen/MagguuUI/'), MAGGUUUI_CURSEFORGE_URL)
+    assert.doesNotMatch(rewritePrivateRepoLinks('https://github.com/Derpsen/MagguuUI/commit/43936d6'), /magguuuicommit/)
     const other = 'https://github.com/Derpsen/MagguuUI-Website/issues'
     assert.equal(rewritePrivateRepoLinks(other), other)
     assert.equal(isPrivateRepoUrl('https://github.com/Derpsen/MagguuUI/'), true)

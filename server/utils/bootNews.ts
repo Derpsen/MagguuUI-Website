@@ -12,10 +12,12 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { and, eq } from 'drizzle-orm'
-import type { WebsiteBootDb } from './websiteBootTypes'
+import type { WebsiteBootDb, WebsiteBootSqlite } from './websiteBootTypes'
 import { newsArticles, newsSeedMarkers } from '~/server/database/schema'
 import { parseNewsMarkdown } from '~/utils/newsMarkdown'
-import { NEWS_AUTHOR, NEWS_REPLACED_SEED_SLUGS, isHttpUrl } from '~/utils/news'
+import { NEWS_AUTHOR, NEWS_REPLACED_SEED_SLUGS, isHttpUrl, publicNewsSource, rewriteNewsPrivateLinks } from '~/utils/news'
+import { PUBLIC_SITE_ORIGIN } from '~/utils/siteSettingsDefaults'
+import { isPrivateRepoUrl } from '~/utils/privateRepoLinks'
 import { NEWS_SEED_EMBEDDED } from './newsSeedEmbedded'
 
 export const DEFAULT_NEWS_SEED_DIR = join(process.cwd(), 'server/database/news-seed')
@@ -121,4 +123,34 @@ export function seedNewsArticlesIfMissing(db: WebsiteBootDb, dir?: string): numb
     console.log(`[Init] Seeded ${inserted} news article${inserted === 1 ? '' : 's'}`)
   }
   return inserted
+}
+
+/**
+ * Derpsen/MagguuUI is private, so its GitHub URLs 404 for visitors. Rewrite those URLs in stored
+ * news (summary, body, source) with the same mapping the page uses at render time. Only the URLs
+ * change: titles, other text and other repos stay as written. A rewritten source gets an absolute
+ * URL (the admin form requires http/https) and the matching label. Idempotent.
+ */
+export function rewritePrivateNewsLinksInDb(sqlite: WebsiteBootSqlite): number {
+  const rows = sqlite.prepare(
+    `SELECT id, summary, body, source_url AS sourceUrl, source_name AS sourceName FROM news_articles
+     WHERE summary LIKE '%github.com/Derpsen/MagguuUI%' OR body LIKE '%github.com/Derpsen/MagguuUI%' OR source_url LIKE '%github.com/Derpsen/MagguuUI%'`,
+  ).all() as Array<{ id: number, summary: string, body: string, sourceUrl: string | null, sourceName: string | null }>
+  const update = sqlite.prepare('UPDATE news_articles SET summary = ?, body = ?, source_url = ?, source_name = ? WHERE id = ?')
+  let changed = 0
+  for (const row of rows) {
+    const summary = rewriteNewsPrivateLinks(row.summary)
+    const body = rewriteNewsPrivateLinks(row.body)
+    let { sourceUrl, sourceName } = row
+    if (isPrivateRepoUrl(sourceUrl)) {
+      const source = publicNewsSource(sourceUrl, sourceName)!
+      sourceUrl = source.href.startsWith('/') ? `${PUBLIC_SITE_ORIGIN}${source.href}` : source.href
+      sourceName = source.label
+    }
+    const fields = Number(summary !== row.summary) + Number(body !== row.body) + Number(sourceUrl !== row.sourceUrl)
+    if (fields === 0) continue
+    update.run(summary, body, sourceUrl, sourceName, row.id)
+    changed += fields
+  }
+  return changed
 }

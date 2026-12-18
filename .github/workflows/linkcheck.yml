@@ -1,16 +1,27 @@
 name: Link check (live)
 
-# Weekly broken-link check of ui.magguu.xyz. Report as artifact + job summary.
+# Broken-link check of ui.magguu.xyz: weekly, and after each deploy once the post-deploy smoke has
+# seen the new build sha on /api/health (smoke success). Report as artifact + job summary.
 on:
   schedule:
     - cron: '41 5 * * 1'
+  workflow_run:  # zizmor: ignore[dangerous-triggers] -- runs on main only, no PR code is checked out or run
+    workflows: [Post-deploy smoke]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: link-check-live
+  cancel-in-progress: true
+
 jobs:
   links:
+    # From the smoke only when it verified a deploy (its own trigger was the docker run) and passed.
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_run')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

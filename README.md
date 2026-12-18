@@ -225,7 +225,7 @@ Implemented already:
 - Nuxt ESLint via `npm run lint`
 - explicit TypeScript check via `npm run typecheck`
 - local production smoke test via `npm run verify`
-- Renovate (version updates), Dependabot security updates and CodeQL for ongoing dependency/security review
+- Renovate (version updates) and CodeQL. Dependabot opens no pull requests; security alerts stay
 
 Still worth improving further:
 

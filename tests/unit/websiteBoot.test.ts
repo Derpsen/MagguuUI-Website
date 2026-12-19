@@ -255,6 +255,30 @@ describe('website boot characterization', () => {
     assert.equal(custom.question, 'Custom admin question')
   })
 
+  it('repairs the stored five-button Setup lists in the guide step and the FAQ', () => {
+    const { sqlite, db } = fresh()
+    boot(db, sqlite)
+    sqlite.prepare("UPDATE site_content SET value = ? WHERE page = 'guide' AND section = 'steps' AND key = 'step_4' AND locale = ?")
+      .run('Intro\n- Setup import buttons: BigWigs, Northern Sky, EXBoss, Whisper Messenger, Smart Reminders\n\nOutro', DEFAULT_CONTENT_LOCALE)
+    sqlite.prepare("UPDATE faqs SET answer = ? WHERE category = 'addons' AND sort_order = 3")
+      .run('Old. Optional Setup buttons: BigWigs, Northern Sky, EXBoss, Whisper Messenger, Smart Reminders. Waypoint UI apply with Apply Magguu profiles.')
+
+    const logs = boot(db, sqlite)
+    assert.ok(logs.some(line => line === '[Init] Repaired 1 outdated default content entries'), logs.join('\n'))
+    const step = sqlite.prepare("SELECT value FROM site_content WHERE page = 'guide' AND section = 'steps' AND key = 'step_4' AND locale = ?")
+      .get(DEFAULT_CONTENT_LOCALE) as { value: string }
+    const faq = sqlite.prepare("SELECT answer FROM faqs WHERE category = 'addons' AND sort_order = 3").get() as { answer: string }
+    const expectedStep = DEFAULT_SITE_CONTENT.find(e => e.page === 'guide' && e.key === 'step_4' && e.locale === DEFAULT_CONTENT_LOCALE)!
+    assert.equal(step.value, expectedStep.value)
+    assert.equal(faq.answer, DEFAULT_FAQS.find(f => f.category === 'addons' && f.sortOrder === 3)!.answer)
+    for (const text of [step.value, faq.answer]) {
+      assert.match(text, /BigWigs, Northern Sky, EXBoss, Smart Reminders, Whisper Messenger, Waypoint UI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack/)
+    }
+
+    const again = boot(db, sqlite)
+    assert.ok(!again.some(line => line.includes('outdated default content')))
+  })
+
   it('NUXT_SYNC_SEEDED_CONTENT overwrites matching keys; without the flag unmarked copy stays', () => {
     const { sqlite, db } = fresh()
     boot(db, sqlite)

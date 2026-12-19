@@ -191,6 +191,11 @@ describe('setup pages: structure', () => {
     assert.match(guide, /<ol class="guide-steps"/)
     assert.match(guide, /<aside class="guide-toc[ "]/)
     assert.match(guide, /id="apply-one-module"/)
+    for (const name of ['BigWigs', 'Northern Sky', 'EXBoss', 'Smart Reminders', 'Whisper Messenger', 'Waypoint UI', 'HandyNotes', 'Talent Tree Tweaks', 'GTFO', 'BugSack']) {
+      assert.match(guide, new RegExp(`<em>Import ${name}`))
+    }
+    assert.match(guide, /LittleWigs uses the BigWigs settings/)
+    assert.doesNotMatch(guide, /no single-import button/)
     assert.match(guide, /^\s+eager$/m)
   })
 

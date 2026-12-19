@@ -604,7 +604,7 @@ test.describe('profile configurator (/configurator)', () => {
     await expect(bigwigs).toContainText(nameA)
     await expect(bigwigs).not.toContainText(nameB)
     await expect(bigwigs).toContainText('Single import in Setup')
-    await expect(page.getByTestId('cfg-profile-gtfo')).toContainText('No single import button')
+    await expect(page.getByTestId('cfg-profile-gtfo')).toContainText('Single import in Setup')
     await expect(page.getByTestId('cfg-pack-starter')).toContainText('BigWigs')
     await expect(page.getByTestId('cfg-pack-optional')).toContainText('GTFO')
     const ingame = page.getByTestId('cfg-ingame')

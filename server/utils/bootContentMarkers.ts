@@ -40,6 +40,7 @@ export const LEGACY_CONTENT_MARKERS = [
   { page: 'home', section: 'features', key: 'feature_2_text', marker: 'copies an Edit Mode layout' },
   { page: 'home', section: 'features', key: 'feature_2_text', marker: 'never writes Blizzard Edit Mode itself' },
   { page: 'guide', section: 'steps', key: 'step_4', marker: 'Per-addon Magguu imports live on the **Profile** tab' },
+  { page: 'guide', section: 'steps', key: 'step_4', marker: 'Setup import buttons: BigWigs, Northern Sky, EXBoss, Whisper Messenger, Smart Reminders' },
   { page: 'guide', section: 'steps', key: 'step_6', marker: 'Profile tab (import)' },
   { page: 'guide', section: 'steps', key: 'step_6', marker: 'reloads immediately so the layouts stick' },
   { page: 'home', section: 'features', key: 'feature_1_title', marker: 'One-click setup' },
@@ -223,6 +224,7 @@ export const LEGACY_CONTENT_MARKERS = [
 ] as const
 
 export const LEGACY_FAQ_MARKERS = [
+  { category: 'addons', sortOrder: 3, marker: 'Optional Setup buttons: BigWigs, Northern Sky, EXBoss, Whisper Messenger, Smart Reminders.' },
   { category: 'general', sortOrder: 0, marker: 'Instead of spending hours tweaking ElvUI' },
   { category: 'general', sortOrder: 0, marker: 'standalone World of Warcraft Retail installer' },
   { category: 'general', sortOrder: 1, marker: 'https://www.curseforge.com/wow/addons)' },

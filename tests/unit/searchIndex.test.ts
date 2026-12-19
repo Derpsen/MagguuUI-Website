@@ -51,6 +51,8 @@ describe('public search index', () => {
     const apply = index.find(e => e.id === 'guide-apply-one-module')!
     assert.equal(apply.to, '/guide#apply-one-module')
     assert.match(apply.body!, /Import class layouts/)
+    assert.match(apply.body!, /Import Waypoint UI, Import HandyNotes, Import Talent Tree Tweaks, Import GTFO and Import BugSack/)
+    assert.doesNotMatch(apply.body!, /no single-import button/)
     assert.ok(index.find(e => e.id === 'faq-1')!.body!.length <= SEARCH_BODY_MAX)
     assert.ok(index.find(e => e.id === 'changelog-v1.0.0')!.body!.length <= SEARCH_BODY_MAX)
     // Strings entries stay label-only: no body.

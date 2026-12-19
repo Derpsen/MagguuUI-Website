@@ -279,6 +279,23 @@ describe('website boot characterization', () => {
     assert.ok(!again.some(line => line.includes('outdated default content')))
   })
 
+  it('repairs a stored current changelog that still lists Northern Sky in the Forever Starter', () => {
+    const { sqlite, db } = fresh()
+    boot(db, sqlite)
+    const stale = CURRENT_ADDON_CHANGELOG.content.replace(
+      /- \*\*WoW Forever WowUp:\*\*[^\n]*/,
+      '- **WoW Forever WowUp:** Starter EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools. Optional Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber.',
+    )
+    assert.notEqual(stale, CURRENT_ADDON_CHANGELOG.content)
+    sqlite.prepare('UPDATE changelogs SET content = ?, content_en = ? WHERE version = ?').run(stale, stale, CURRENT_ADDON_CHANGELOG.version)
+
+    const logs = boot(db, sqlite)
+    assert.ok(logs.some(line => line === `[Init] Updated current addon changelog ${CURRENT_ADDON_CHANGELOG.version}`), logs.join('\n'))
+    const row = sqlite.prepare('SELECT content FROM changelogs WHERE version = ?').get(CURRENT_ADDON_CHANGELOG.version) as { content: string }
+    assert.equal(row.content, CURRENT_ADDON_CHANGELOG.content)
+    assert.match(row.content, /Starter EllesmereUI, MagguuUI, BigWigs, LittleWigs\. Optional Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever, Layer-Swap\./)
+  })
+
   it('NUXT_SYNC_SEEDED_CONTENT overwrites matching keys; without the flag unmarked copy stays', () => {
     const { sqlite, db } = fresh()
     boot(db, sqlite)

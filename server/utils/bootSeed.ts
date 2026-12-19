@@ -234,6 +234,7 @@ export function seedAndRepairChangelogs(db: WebsiteBootDb): void {
       || currentRelease.content.includes('**Tools → Exports**')
       || currentRelease.content.includes('EllesmereUI (full), BigWigs, Northern Sky, EXBoss, WIM, and Waypoint UI')
       || currentRelease.content.includes('Ellesmere WIM Skin')
+      || currentRelease.content.includes('LittleWigs, Northern Sky Raid Tools. Optional')
       || !currentRelease.content.includes('HandyNotes')
       || !currentRelease.content.includes('HandyNotes MapNotes')
       || !currentRelease.content.includes('keystone viewer')

@@ -15,6 +15,7 @@ Nuxt `^4.6.4`, Vue `^3.5.44`, TypeScript `^6.0.2` (not 7), `@nuxt/ui` `^4.11.3`,
 ## Product
 
 Retail and Forever stay separate. One Curse/Wago/WoWI package via Camelot / `AllowLoadGameType`. Pack lists, EllesmereUI **9.0.6+**, tested **10.0.7** Retail / **9.9.6** Forever, interfaces **120107** / **16001**, Wago `5NR84pK3`, WoWInterface `27061`, and the Zygor/RXP ban are binding in `AGENTS.md`. Whisper Messenger is the whisper chat. WIM is retired. Button **Apply Magguu profiles**. Public copy never says bake, dump, or recapture. 4K only in the description. Scale 0.58. Keep `Naowh 1440p`. Siblings: MagguuUI, MagguuUI_Data, MagguuUI_EUI, MagguuUI_Media. Do not delete `Derpsen/MagguuUI-Forever` without Marco's yes. A docs sync is not a git tag. `Derpsen/MagguuUI` is private.
+- Forever packs (MagguuUI 099ab09, 2026-12-19): Starter 4 (EllesmereUI, MagguuUI, BigWigs, LittleWigs; no Northern Sky), Optional 10 (+ Polestar Guides, OneForAll - Forever, Layer-Swap). Strings are read live from MagguuUI main `WowUp.lua`; `utils/foreverWowup.ts` holds only the fallback lists. Boot repairs a stored current changelog that still lists Northern Sky in the Forever Starter.
 ## Work
 
 Report only to Buddy. Direct to `main`. Never force-push. Tags and `release.yml` need Marco's explicit yes. VM `Ubuntu`, repos `~/Projekte`. His PC is only the AddOns deploy and may be off.

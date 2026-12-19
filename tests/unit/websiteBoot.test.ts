@@ -315,4 +315,34 @@ describe('website boot characterization', () => {
     const custom = sqlite.prepare("SELECT value FROM settings WHERE key = 'curseforge_url'").get() as { value: string }
     assert.equal(custom.value, 'https://example.invalid/curse')
   })
+
+  it('rewrites only private MagguuUI URLs in stored news articles', () => {
+    const { sqlite, db } = fresh()
+    boot(db, sqlite)
+    const insert = sqlite.prepare(`INSERT INTO news_articles (slug, title, summary, body, source_url, source_name, published_at, is_published)
+      VALUES (?, ?, ?, ?, ?, ?, 1800000000, 1)`)
+    const body = 'Fixed in [7fcfdd2](https://github.com/Derpsen/MagguuUI/commit/7fcfdd2), see [notes](https://github.com/Derpsen/MagguuUI/blob/v12.1.9/CHANGELOG.md) '
+      + 'and [#91](https://github.com/Derpsen/MagguuUI/issues/91). Website: https://github.com/Derpsen/MagguuUI-Website. Download from CurseForge, Wago, WoWInterface.'
+    insert.run('private-links', 'Title with github.com/Derpsen/MagguuUI kept', 'See https://github.com/Derpsen/MagguuUI/releases/tag/v12.1.9', body,
+      'https://github.com/Derpsen/MagguuUI/commit/ae261f19faba', 'GitHub')
+    insert.run('changelog-source', 'T', 'S', 'B', 'https://github.com/Derpsen/MagguuUI/blob/v12.1.9/CHANGELOG.md', 'GitHub')
+    insert.run('public-source', 'T', 'S', 'B', 'https://news.blizzard.com/en-us/article/1', 'Blizzard News')
+
+    const logs = boot(db, sqlite)
+    assert.ok(logs.some(line => line === '[Init] Rewrote 4 private MagguuUI links in news articles'), logs.join('\n'))
+    const row = (slug: string) => sqlite.prepare('SELECT title, summary, body, source_url AS sourceUrl, source_name AS sourceName FROM news_articles WHERE slug = ?').get(slug) as Record<string, string>
+    const a = row('private-links')
+    assert.equal(a.title, 'Title with github.com/Derpsen/MagguuUI kept')
+    assert.equal(a.summary, 'See https://www.curseforge.com/wow/addons/magguuui')
+    assert.equal(a.body, 'Fixed in [7fcfdd2](https://www.curseforge.com/wow/addons/magguuui), see [notes](/changelog) '
+      + 'and [#91](/about#contact). Website: https://github.com/Derpsen/MagguuUI-Website. Download from CurseForge, Wago, WoWInterface.')
+    assert.deepEqual([a.sourceUrl, a.sourceName], ['https://www.curseforge.com/wow/addons/magguuui', 'CurseForge'])
+    const c = row('changelog-source')
+    assert.deepEqual([c.sourceUrl, c.sourceName], ['https://ui.magguu.xyz/changelog', 'Changelog'])
+    const p = row('public-source')
+    assert.deepEqual([p.sourceUrl, p.sourceName], ['https://news.blizzard.com/en-us/article/1', 'Blizzard News'])
+
+    const again = boot(db, sqlite)
+    assert.ok(!again.some(line => line.includes('private MagguuUI links in news')))
+  })
 })

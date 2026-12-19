@@ -81,8 +81,7 @@ jobs:
           exit 1
 
       - name: Lighthouse (mobile)
-        # treosh/lighthouse-ci-action@12.6.2
-        uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # v13
+        uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # v13.9.0
         with:
           urls: |
             http://localhost:3124/
@@ -101,8 +100,7 @@ jobs:
 
       - name: Lighthouse (desktop)
         if: always()
-        # treosh/lighthouse-ci-action@12.6.2
-        uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # v13
+        uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # v13.9.0
         with:
           urls: |
             http://localhost:3124/

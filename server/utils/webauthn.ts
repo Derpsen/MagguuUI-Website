@@ -25,6 +25,7 @@ import { eq, and } from 'drizzle-orm'
 import { z } from 'zod'
 import { db, sqlite } from '~/server/database'
 import { passkeys, webauthnChallenges, users } from '~/server/database/schema'
+import { passkeyFailure } from '~/server/utils/passkeyError'
 
 // Authenticator transports per WebAuthn spec + simplewebauthn extensions.
 // Anything outside this list is dropped so malformed DB rows can't break
@@ -200,8 +201,7 @@ export async function verifyPasskeyRegistration(
       expectedRPID: rpId,
     })
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : String(e)
-    throw createError({ statusCode: 400, message: `Passkey verification failed: ${msg}` })
+    throw passkeyFailure(400, 'Passkey verification failed', e)
   }
 
   if (!verification.verified || !verification.registrationInfo) {
@@ -306,8 +306,7 @@ export async function verifyPasskeyAuthentication(credential: AuthenticationResp
       },
     })
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : String(e)
-    throw createError({ statusCode: 401, message: `Authentication failed: ${msg}` })
+    throw passkeyFailure(401, 'Passkey authentication failed', e)
   }
 
   if (!verification.verified) {

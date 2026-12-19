@@ -196,6 +196,11 @@ describe('setup pages: structure', () => {
     }
     assert.match(guide, /LittleWigs uses the BigWigs settings/)
     assert.doesNotMatch(guide, /no single-import button/)
+  })
+
+  it('forever guide: the SEO description does not promise MapNotes', () => {
+    const foreverGuide = readFileSync(join(process.cwd(), 'pages/forever/guide.vue'), 'utf8')
+    assert.doesNotMatch(foreverGuide, /description: '[^']*MapNotes/)
     assert.match(guide, /^\s+eager$/m)
   })
 

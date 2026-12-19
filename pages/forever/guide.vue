@@ -46,7 +46,7 @@ const isDark = useIsDark()
 
 usePublicPageSeo({
   title: 'MagguuUI Forever guide',
-  description: 'Install MagguuUI on World of Warcraft: Forever. Same package as Retail; Smart Tab, keybinds, Boost, BigWigs styles and MapNotes included.',
+  description: 'Install MagguuUI on World of Warcraft: Forever. Same package as Retail; Smart Tab, keybinds, Boost and BigWigs styles included.',
   path: '/forever/guide',
 })
 

@@ -60,6 +60,13 @@ test.beforeAll(async ({ browser, baseURL }) => {
   const probe = await browser.newContext()
   const userAgent = await (await probe.newPage()).evaluate(() => navigator.userAgent)
   await probe.close()
+  // A request that escapes UA emulation carries the native UA. It must stay in the same OS family as the login, or
+  // the server revokes this shared session (playwright.config.ts, E2E_USER_AGENT).
+  const cdp = await browser.newBrowserCDPSession()
+  const native = (await cdp.send('Browser.getVersion')).userAgent
+  await cdp.detach()
+  const osFamily = (ua: string) => ['Windows', 'Mac OS X', 'Linux'].find(os => ua.includes(os)) ?? 'other'
+  expect(osFamily(userAgent), `emulated ${userAgent} vs native ${native}`).toBe(osFamily(native))
   api = await playwrightRequest.newContext({ baseURL, userAgent })
   const res = await api.post('/api/v1/auth/login', { data: { username: ADMIN_USER, password: ADMIN_PASSWORD } })
   expect(res.ok(), `admin login → ${res.status()}`).toBe(true)

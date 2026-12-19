@@ -37,6 +37,7 @@ import argparse, base64, fnmatch, json, os, re, subprocess, sys
 MIN_EUI = "9.0.6"
 STARTER = ["ellesmereui", "magguuui", "bigwigs", "littlewigs", "northernsky", "exboss", "excore"]
 OPT_REQUIRED = ["auctionator", "smartreminders", "handynotesmapnotes", "whispermessenger"]
+OPT_REMOVED = ["premadegroupsfilter"]  # left the Retail Optional pack (v12.1.9); only historical release notes may list it
 OPT_KNOWN = OPT_REQUIRED + ["buggrabber", "bugsack", "handynotes", "mdt", "mythicdungeontools", "raiderio",
                             "simulationcraft", "talenttreetweaks", "waypointui", "gtfo"]
 LOCKED = {  # name: (max exclusive major, optional minor limit)  -> must stay BELOW
@@ -191,6 +192,10 @@ def check_forever_source(fpacks):
             add(FOREVER_SRC, 0, "ERROR", "packs",
                 f"Forever {'optional' if m.group(1) else 'starter'} list {sorted(set(names) ^ set(want))} differs from {lua}:{i + 1}")
 
+# Release notes of earlier versions describe the packs as shipped then (e.g. Premade Groups Filter up to v12.1.8).
+# They are history, not current copy: everything after this marker in the file is not pack-checked.
+HISTORY = {"server/database/defaultAddonChangelog.ts": "export const PREVIOUS_ADDON_CHANGELOGS"}
+
 MARK = re.compile(r"\b(starter|optional)(?: pack)?\s*\**:\**\s*", re.I)
 def check_packs(files, cfg):
     fpacks = forever_packs()
@@ -200,7 +205,9 @@ def check_packs(files, cfg):
         lines = read(f)
         if lines is None: continue
         text = "\n".join(lines)
+        hist = text.find(HISTORY[f]) if f in HISTORY else -1
         for m in MARK.finditer(text):
+            if hist >= 0 and m.start() > hist: continue
             seg = text[m.end():m.end() + 700]
             seg = re.split(r"\.(?=\s|\*|$)|\n\s*\n|\n\s*[-*#]|\\n|[`'\"]|\*\*\s*(?:Optional|Starter)|;", seg, maxsplit=1)[0]
             seg = re.sub(r"\s+", " ", seg)
@@ -223,7 +230,9 @@ def check_packs(files, cfg):
                 got = {canon(x) for x in its}
                 miss = [x for x in OPT_REQUIRED if x not in got]
                 if miss: add(f, ln, "ERROR", "packs", f"optional list lacks {miss}")
-                unk = sorted(x for x in got if x not in OPT_KNOWN)
+                gone = sorted(x for x in got if x in OPT_REMOVED)
+                if gone: add(f, ln, "ERROR", "packs", f"optional list still has removed addons {gone}")
+                unk = sorted(x for x in got if x not in OPT_KNOWN and x not in OPT_REMOVED)
                 if unk: add(f, ln, "WARN", "packs", f"optional list has unknown members {unk}")
 
 def check_wowup_lua():

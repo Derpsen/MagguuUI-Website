@@ -98,6 +98,17 @@ out = run_packs({"docs/retail.md": "Starter: EllesmereUI, MagguuUI, BigWigs, Lit
 check("a 4-addon starter without Forever context is still a Retail error",
       any(f[2] == "ERROR" and f[4].startswith("starter list") for f in out), out)
 
+# 7. Premade Groups Filter: an error in current Retail copy, exempt only in earlier versions' release notes.
+PGF = RETAIL_LINE.replace("Smart Reminders.", "Smart Reminders, Premade Groups Filter.")
+out = run_packs({"docs/retail.md": PGF})
+check("Premade Groups Filter in current Retail copy is an error",
+      any(f[2] == "ERROR" and "premadegroupsfilter" in f[4] for f in out), out)
+changelog = "export const CURRENT_ADDON_CHANGELOG = {\n" + RETAIL_LINE + "}\nexport const PREVIOUS_ADDON_CHANGELOGS = [\n" + PGF + "]\n"
+out = run_packs({"server/database/defaultAddonChangelog.ts": changelog})
+check("earlier release notes may list Premade Groups Filter", out == [], out)
+out = run_packs({"server/database/defaultAddonChangelog.ts": changelog.replace(RETAIL_LINE, PGF, 1)})
+check("the current release notes are still checked", any("premadegroupsfilter" in f[4] for f in out), out)
+
 # 6. With a MagguuUI checkout, utils/foreverWowup.ts is compared with the decoded Camelot WowUp.lua.
 def coll(names):
     return base64.b64encode(json.dumps({"client_type": "Forever", "addons": [{"name": n} for n in names]}).encode()).decode()

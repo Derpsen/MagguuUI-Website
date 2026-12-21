@@ -11,16 +11,18 @@ export const FOREVER_WOWUP_PATH = 'Game/Camelot/Modules/Data/AddOns/WowUp.lua'
 /** Transitional MagguuUI-Forever path kept as a read fallback. */
 export const FOREVER_WOWUP_PATH_LEGACY = 'MagguuUI_Forever/Data/WowUp.lua'
 
-/** Forever Starter pack (5), verified against MagguuUI Camelot WowUp.lua at v12.1.9. */
+/**
+ * Forever Starter pack (4), verified against MagguuUI Camelot WowUp.lua at 099ab09 (decoded `D.WowUpForever`).
+ * Northern Sky left the Starter on 2026-12-19; its Setup import stays while it is installed.
+ */
 export const FOREVER_STARTER_ADDONS = [
   'EllesmereUI',
   'MagguuUI',
   'BigWigs',
   'LittleWigs',
-  'Northern Sky Raid Tools',
 ] as const
 
-/** Forever Optional pack (7), same source. HandyNotes is not in the Forever pack. */
+/** Forever Optional pack (10), same source (`D.WowUpForeverOptional`). HandyNotes is not in the Forever pack. */
 export const FOREVER_OPTIONAL_ADDONS = [
   'Auctionator',
   'Whisper Messenger',
@@ -29,9 +31,12 @@ export const FOREVER_OPTIONAL_ADDONS = [
   'GTFO',
   'BugSack',
   'BugGrabber',
+  'Polestar Guides',
+  'OneForAll - Forever',
+  'Layer-Swap',
 ] as const
 
-/** Starter then Optional (12). Shown even while a live string cannot be read. */
+/** Starter then Optional (14). Shown even while a live string cannot be read. */
 export const FOREVER_PACK_ADDONS = [
   ...FOREVER_STARTER_ADDONS,
   ...FOREVER_OPTIONAL_ADDONS,

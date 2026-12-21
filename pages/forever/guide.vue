@@ -25,7 +25,8 @@
         <h2 class="font-mono text-[11px] uppercase tracking-[0.16em] mb-2" :class="label">4. Optional addons</h2>
         <p :class="strong">Copy the Forever WowUp Starter and Optional packs from
           <NuxtLink to="/forever/strings" class="underline underline-offset-2" :class="link">Strings</NuxtLink>
-          and paste them in WowUp with your Forever installation selected (WowUp 2.24.1 or newer). HandyNotes is not part of the Forever Optional pack.
+          and paste them in WowUp with your Forever installation selected (WowUp 2.24.1 or newer). Starter: EllesmereUI, MagguuUI, BigWigs, LittleWigs.
+          Optional: Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever, Layer-Swap.
         </p>
       </li>
       <li>
@@ -46,7 +47,7 @@ const isDark = useIsDark()
 
 usePublicPageSeo({
   title: 'MagguuUI Forever guide',
-  description: 'Install MagguuUI on World of Warcraft: Forever. Same package as Retail; Smart Tab, keybinds, Boost, BigWigs styles and MapNotes included.',
+  description: 'Install MagguuUI on World of Warcraft: Forever. Same package as Retail; Smart Tab, keybinds, Boost and BigWigs styles included.',
   path: '/forever/guide',
 })
 

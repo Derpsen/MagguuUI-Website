@@ -97,7 +97,10 @@ describe('buildOutput', () => {
     assert.deepEqual(out.noProfile, ['LittleWigs'])
   })
   it('SINGLE_IMPORT_SLUGS matches the verified Setup single-import list', () => {
-    assert.deepEqual([...SINGLE_IMPORT_SLUGS].sort(), ['bigwigs', 'ellesmereui', 'exboss', 'northern-sky-raid-tools', 'smart-reminders', 'whisper-messenger'])
+    assert.deepEqual([...SINGLE_IMPORT_SLUGS].sort(), [
+      'bigwigs', 'bugsack', 'ellesmereui', 'exboss', 'gtfo', 'handynotes', 'northern-sky-raid-tools',
+      'smart-reminders', 'talent-tree-tweaks', 'waypointui', 'whisper-messenger',
+    ])
   })
 })
 

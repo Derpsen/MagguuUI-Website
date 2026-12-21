@@ -6,6 +6,21 @@ const isCI = !!process.env.CI
 // other specs, so they start with a stored "necessary only" choice. tests/consent.spec.ts starts clean instead.
 const consentCookie = encodeURIComponent(JSON.stringify({ v: 1, stats: false, ts: Date.now() }))
 
+// Admin sessions are bound to the browser + OS family of the login user agent (server/utils/auth.ts revokes on drift).
+// devices['Desktop Chrome'] emulates a Windows UA, but Chromium sometimes sends a request with its native UA instead
+// (CI run 50463367835: an admin ContentHistory fetch arrived as "X11; Linux x86_64 ... HeadlessChrome" while the page
+// navigated). On a Linux runner that looked like a stolen cookie, the server revoked the session and every later admin
+// call in the spec got a 401. Emulate the host OS family, so a native-UA request stays inside the same family.
+const HOST_UA_PLATFORM: Partial<Record<NodeJS.Platform, string>> = {
+  linux: 'X11; Linux x86_64',
+  darwin: 'Macintosh; Intel Mac OS X 10_15_7',
+}
+const desktopChrome = devices['Desktop Chrome']
+const hostPlatform = HOST_UA_PLATFORM[process.platform]
+const E2E_USER_AGENT = hostPlatform
+  ? desktopChrome.userAgent.replace(/^Mozilla\/5\.0 \([^)]*\)/, `Mozilla/5.0 (${hostPlatform})`)
+  : desktopChrome.userAgent
+
 export default defineConfig({
   testDir: 'tests',
   // Dev-server warm-up (see tests/support/warmup.ts)
@@ -28,7 +43,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...desktopChrome, userAgent: E2E_USER_AGENT },
     },
   ],
 

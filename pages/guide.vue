@@ -171,15 +171,12 @@
         <ul>
           <li><em>Import EllesmereUI profile</em> and <em>Import class layouts</em> (your current class). Always listed.</li>
           <li>
-            <em>Import BigWigs profile</em>, <em>Import Northern Sky</em>, <em>Import EXBoss</em>, <em>Import Smart Reminders</em> and <em>Import Whisper Messenger</em>.
-            Each one is listed only while that addon is installed.
+            <em>Import BigWigs profile</em>, <em>Import Northern Sky</em>, <em>Import EXBoss</em>, <em>Import Smart Reminders</em>, <em>Import Whisper Messenger</em>,
+            <em>Import Waypoint UI</em>, <em>Import HandyNotes</em>, <em>Import Talent Tree Tweaks</em>, <em>Import GTFO</em> and <em>Import BugSack</em>.
+            Each one is listed only while that addon is installed. LittleWigs uses the BigWigs settings.
           </li>
           <li><em>Apply Magguu Settings</em> applies only the Magguu Settings (fonts, UI scale and extras) and does not reinstall any profile.</li>
         </ul>
-        <p>
-          WaypointUI, HandyNotes, Talent Tree Tweaks, GTFO and BugSack have no single-import button in the Setup page. Their Magguu profiles
-          come only with Apply Magguu profiles.
-        </p>
         <p>
           You can also import one profile by hand: copy its string on <NuxtLink to="/strings">Strings</NuxtLink>
           and paste it into that addon's own import window. None of these steps download addons: install them first (see the WowUp packages).

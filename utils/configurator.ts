@@ -43,8 +43,9 @@ export const REQUIRED_SLUG = 'ellesmereui'
 /**
  * Addons with a single-import button in MagguuUI Setup (Required/Optional
  * lists). Verified against the addon source (MUE:BuildIndividualProfileOptions,
- * MagguuUI_EUI/Tools.lua) on 2026-10-24; InstallAll itself has no per-module
- * choice. Re-check when the addon's Setup page changes.
+ * MagguuUI_EUI/Tools.lua) at MagguuUI cb50ff0; InstallAll itself has no
+ * per-module choice. LittleWigs uses the BigWigs settings. Re-check when the
+ * addon's Setup page changes.
  */
 export const SINGLE_IMPORT_SLUGS: ReadonlySet<string> = new Set([
   'ellesmereui',
@@ -53,6 +54,11 @@ export const SINGLE_IMPORT_SLUGS: ReadonlySet<string> = new Set([
   'exboss',
   'smart-reminders',
   'whisper-messenger',
+  'waypointui',
+  'handynotes',
+  'talent-tree-tweaks',
+  'gtfo',
+  'bugsack',
 ])
 
 /** Compare addon names from the catalogue with names inside a WowUp pack. */

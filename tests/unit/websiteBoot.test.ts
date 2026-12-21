@@ -255,6 +255,47 @@ describe('website boot characterization', () => {
     assert.equal(custom.question, 'Custom admin question')
   })
 
+  it('repairs the stored five-button Setup lists in the guide step and the FAQ', () => {
+    const { sqlite, db } = fresh()
+    boot(db, sqlite)
+    sqlite.prepare("UPDATE site_content SET value = ? WHERE page = 'guide' AND section = 'steps' AND key = 'step_4' AND locale = ?")
+      .run('Intro\n- Setup import buttons: BigWigs, Northern Sky, EXBoss, Whisper Messenger, Smart Reminders\n\nOutro', DEFAULT_CONTENT_LOCALE)
+    sqlite.prepare("UPDATE faqs SET answer = ? WHERE category = 'addons' AND sort_order = 3")
+      .run('Old. Optional Setup buttons: BigWigs, Northern Sky, EXBoss, Whisper Messenger, Smart Reminders. Waypoint UI apply with Apply Magguu profiles.')
+
+    const logs = boot(db, sqlite)
+    assert.ok(logs.some(line => line === '[Init] Repaired 1 outdated default content entries'), logs.join('\n'))
+    const step = sqlite.prepare("SELECT value FROM site_content WHERE page = 'guide' AND section = 'steps' AND key = 'step_4' AND locale = ?")
+      .get(DEFAULT_CONTENT_LOCALE) as { value: string }
+    const faq = sqlite.prepare("SELECT answer FROM faqs WHERE category = 'addons' AND sort_order = 3").get() as { answer: string }
+    const expectedStep = DEFAULT_SITE_CONTENT.find(e => e.page === 'guide' && e.key === 'step_4' && e.locale === DEFAULT_CONTENT_LOCALE)!
+    assert.equal(step.value, expectedStep.value)
+    assert.equal(faq.answer, DEFAULT_FAQS.find(f => f.category === 'addons' && f.sortOrder === 3)!.answer)
+    for (const text of [step.value, faq.answer]) {
+      assert.match(text, /BigWigs, Northern Sky, EXBoss, Smart Reminders, Whisper Messenger, Waypoint UI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack/)
+    }
+
+    const again = boot(db, sqlite)
+    assert.ok(!again.some(line => line.includes('outdated default content')))
+  })
+
+  it('repairs a stored current changelog that still lists Northern Sky in the Forever Starter', () => {
+    const { sqlite, db } = fresh()
+    boot(db, sqlite)
+    const stale = CURRENT_ADDON_CHANGELOG.content.replace(
+      /- \*\*WoW Forever WowUp:\*\*[^\n]*/,
+      '- **WoW Forever WowUp:** Starter EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky Raid Tools. Optional Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber.',
+    )
+    assert.notEqual(stale, CURRENT_ADDON_CHANGELOG.content)
+    sqlite.prepare('UPDATE changelogs SET content = ?, content_en = ? WHERE version = ?').run(stale, stale, CURRENT_ADDON_CHANGELOG.version)
+
+    const logs = boot(db, sqlite)
+    assert.ok(logs.some(line => line === `[Init] Updated current addon changelog ${CURRENT_ADDON_CHANGELOG.version}`), logs.join('\n'))
+    const row = sqlite.prepare('SELECT content FROM changelogs WHERE version = ?').get(CURRENT_ADDON_CHANGELOG.version) as { content: string }
+    assert.equal(row.content, CURRENT_ADDON_CHANGELOG.content)
+    assert.match(row.content, /Starter EllesmereUI, MagguuUI, BigWigs, LittleWigs\. Optional Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever, Layer-Swap\./)
+  })
+
   it('NUXT_SYNC_SEEDED_CONTENT overwrites matching keys; without the flag unmarked copy stays', () => {
     const { sqlite, db } = fresh()
     boot(db, sqlite)

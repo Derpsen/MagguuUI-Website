@@ -17,6 +17,10 @@ Checks
              SKIPPED: CHANGELOG*, MEMORY.md, lockfiles, binaries, tests/**, spec/**, tools/** (they implement the ban).
   packs      WowUp starter/optional lists in docs must equal/contain the expected sets; in MagguuUI the
              base64 collection strings in MagguuUI_Data/AddOns/WowUp.lua are decoded and compared.
+             Forever lists (pages/forever/**, or "Forever" earlier on the same line) are checked against the
+             Forever packs in utils/foreverWowup.ts (exact sets), never against the Retail sets. With a MagguuUI
+             checkout next to the repo (or MAGGUUUI_DIR), those lists are also compared with the decoded
+             D.WowUpForever / D.WowUpForeverOptional strings in its Camelot WowUp.lua.
   button     only 'Apply Magguu profiles' (deDE 'Magguu-Profile übernehmen'); legacy/wrong-case labels flagged;
              MagguuUI: enUS INSTALL_ALL label + `function MUE:InstallAll` must exist, no InstallAll4K function.
   engines    package.json engines.node == expected per repo (Bot >=26, Website >=26.12.0); Dockerfile/CI Node major.
@@ -33,6 +37,7 @@ import argparse, base64, fnmatch, json, os, re, subprocess, sys
 MIN_EUI = "9.0.6"
 STARTER = ["ellesmereui", "magguuui", "bigwigs", "littlewigs", "northernsky", "exboss", "excore"]
 OPT_REQUIRED = ["auctionator", "smartreminders", "handynotesmapnotes", "whispermessenger"]
+OPT_REMOVED = ["premadegroupsfilter"]  # left the Retail Optional pack (v12.1.9); only historical release notes may list it
 OPT_KNOWN = OPT_REQUIRED + ["buggrabber", "bugsack", "handynotes", "mdt", "mythicdungeontools", "raiderio",
                             "simulationcraft", "talenttreetweaks", "waypointui", "gtfo"]
 LOCKED = {  # name: (max exclusive major, optional minor limit)  -> must stay BELOW
@@ -150,14 +155,59 @@ def items(seg):
     seg = re.sub(r"\band\b", ",", seg)
     return [x.strip(" .") for x in seg.split(",") if x.strip(" .")]
 
+FOREVER_SRC = "utils/foreverWowup.ts"
+FOREVER_LUA = "Game/Camelot/Modules/Data/AddOns/WowUp.lua"
+
+def forever_packs():
+    """(starter, optional) canonical names from the website's Forever source, or None when the file is absent."""
+    lines = read(FOREVER_SRC)
+    if lines is None: return None
+    text = "\n".join(lines)
+    out = []
+    for name in ("FOREVER_STARTER_ADDONS", "FOREVER_OPTIONAL_ADDONS"):
+        m = re.search(r"export const %s = \[(.*?)\] as const" % name, text, re.S)
+        if not m:
+            add(FOREVER_SRC, 0, "ERROR", "packs", f"{name} not found (Forever pack source)"); return None
+        out.append([canon(x) for x in re.findall(r"'([^']+)'", m.group(1))])
+    return tuple(out)
+
+def is_forever(f, text, pos):
+    if f.startswith("pages/forever/"): return True
+    return "forever" in text[text.rfind("\n", 0, pos) + 1:pos].lower()
+
+def check_forever_source(fpacks):
+    """Compare the website Forever lists with MagguuUI's decoded WowUp.lua when a checkout is available (not in CI)."""
+    lua = os.path.join(os.environ.get("MAGGUUUI_DIR", os.path.join("..", "MagguuUI")), FOREVER_LUA)
+    lines = read(lua)
+    if lines is None or fpacks is None: return
+    for i, l in enumerate(lines):
+        m = re.match(r'\s*D\.WowUpForever(Optional)?\s*=\s*"([A-Za-z0-9+/=]+)"', l)
+        if not m: continue
+        try:
+            names = [canon(a["name"]) for a in json.loads(base64.b64decode(m.group(2)))["addons"]]
+        except Exception as e:
+            add(FOREVER_SRC, 0, "ERROR", "packs", f"cannot decode {lua}:{i + 1}: {e}"); continue
+        want = fpacks[1] if m.group(1) else fpacks[0]
+        if sorted(names) != sorted(want):
+            add(FOREVER_SRC, 0, "ERROR", "packs",
+                f"Forever {'optional' if m.group(1) else 'starter'} list {sorted(set(names) ^ set(want))} differs from {lua}:{i + 1}")
+
+# Release notes of earlier versions describe the packs as shipped then (e.g. Premade Groups Filter up to v12.1.8).
+# They are history, not current copy: everything after this marker in the file is not pack-checked.
+HISTORY = {"server/database/defaultAddonChangelog.ts": "export const PREVIOUS_ADDON_CHANGELOGS"}
+
 MARK = re.compile(r"\b(starter|optional)(?: pack)?\s*\**:\**\s*", re.I)
 def check_packs(files, cfg):
+    fpacks = forever_packs()
+    check_forever_source(fpacks)
     for f in files:
         if gm(f, SKIP) or not re.search(r"\.(md|ts|vue|lua|txt)$", f) or f.startswith("MagguuUI_Data/AddOns/"): continue
         lines = read(f)
         if lines is None: continue
         text = "\n".join(lines)
+        hist = text.find(HISTORY[f]) if f in HISTORY else -1
         for m in MARK.finditer(text):
+            if hist >= 0 and m.start() > hist: continue
             seg = text[m.end():m.end() + 700]
             seg = re.split(r"\.(?=\s|\*|$)|\n\s*\n|\n\s*[-*#]|\\n|[`'\"]|\*\*\s*(?:Optional|Starter)|;", seg, maxsplit=1)[0]
             seg = re.sub(r"\s+", " ", seg)
@@ -165,6 +215,13 @@ def check_packs(files, cfg):
             its = items(seg)
             kind = m.group(1).lower()
             ln = text.count("\n", 0, m.start()) + 1
+            if fpacks is not None and is_forever(f, text, m.start()):
+                want = fpacks[0] if kind == "starter" else fpacks[1]
+                if len(its) >= (4 if kind == "starter" else 6):
+                    got = [canon(x) for x in its]
+                    if sorted(got) != sorted(want) and not allowed(f, text.split("\n")[ln - 1]):
+                        add(f, ln, "ERROR", "packs", f"Forever {kind} list {sorted(set(got) ^ set(want))} differs from {FOREVER_SRC}")
+                continue
             if kind == "starter" and len(its) >= 4:
                 got = [canon(x) for x in its]
                 if sorted(got) != sorted(STARTER) and not allowed(f, text.split("\n")[ln - 1]):
@@ -173,7 +230,9 @@ def check_packs(files, cfg):
                 got = {canon(x) for x in its}
                 miss = [x for x in OPT_REQUIRED if x not in got]
                 if miss: add(f, ln, "ERROR", "packs", f"optional list lacks {miss}")
-                unk = sorted(x for x in got if x not in OPT_KNOWN)
+                gone = sorted(x for x in got if x in OPT_REMOVED)
+                if gone: add(f, ln, "ERROR", "packs", f"optional list still has removed addons {gone}")
+                unk = sorted(x for x in got if x not in OPT_KNOWN and x not in OPT_REMOVED)
                 if unk: add(f, ln, "WARN", "packs", f"optional list has unknown members {unk}")
 
 def check_wowup_lua():

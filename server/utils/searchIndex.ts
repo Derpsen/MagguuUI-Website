@@ -27,8 +27,10 @@ export const STATIC_GUIDE_SECTIONS = [
     text: 'Import a single profile instead of everything with Apply Magguu profiles.',
     body: 'Apply only one module. Apply Magguu profiles is the all-in-one first install and has no per-module selection. '
       + 'To take just one part open /mui, go to Setup and use the Required and Optional import buttons: Import EllesmereUI profile, Import class layouts, '
-      + 'Import BigWigs profile, Import Northern Sky, Import EXBoss, Import Smart Reminders, Import Whisper Messenger. '
-      + 'Apply Magguu Settings applies only the Magguu Settings. WaypointUI, HandyNotes, Talent Tree Tweaks, GTFO and BugSack have no single-import button. '
+      + 'Import BigWigs profile, Import Northern Sky, Import EXBoss, Import Smart Reminders, Import Whisper Messenger, '
+      + 'Import Waypoint UI, Import HandyNotes, Import Talent Tree Tweaks, Import GTFO and Import BugSack, each while that addon is installed. '
+      + 'LittleWigs uses the BigWigs settings. '
+      + 'Apply Magguu Settings applies only the Magguu Settings. '
       + 'You can also copy a single string from Strings and paste it into the addon import window.',
     to: '/guide#apply-one-module',
   },

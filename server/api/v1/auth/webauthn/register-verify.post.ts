@@ -5,6 +5,7 @@
  * Requires JWT authentication.
  */
 
+import { passkeyDeviceNameSchema, validateBody } from '~/server/utils/validation'
 import { verifyPasskeyRegistration } from '~/server/utils/webauthn'
 
 export default defineEventHandler(async (event) => {
@@ -15,7 +16,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'Missing credential data' })
   }
 
-  const deviceName = body.deviceName || 'Passkey'
+  // Checked before the one-time challenge is consumed; same limit as renaming a passkey.
+  const deviceName = validateBody(passkeyDeviceNameSchema, body.deviceName) || 'Passkey'
 
   const passkey = await verifyPasskeyRegistration(
     auth.userId,

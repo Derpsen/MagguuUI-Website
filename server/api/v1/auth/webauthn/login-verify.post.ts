@@ -7,6 +7,7 @@
  */
 
 import { completeSuccessfulLogin } from '~/server/utils/loginSuccess'
+import { passkeyLoginFailure } from '~/server/utils/passkeyError'
 import { verifyPasskeyAuthentication } from '~/server/utils/webauthn'
 import {
   logLoginAttempt,
@@ -49,10 +50,7 @@ export default defineEventHandler(async (event) => {
       failReason: 'passkey_invalid',
     })
 
-    throw createError({
-      statusCode: 401,
-      message: e instanceof Error ? e.message : 'Passkey authentication failed',
-    })
+    throw passkeyLoginFailure(e)
   }
 
   const { user } = result
@@ -73,10 +71,9 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // Success — reset both buckets so the next operator-initiated login isn't
+  // Success — reset the bucket so the next operator-initiated login isn't
   // throttled by a previous burst.
   resetRateLimit(`login:ip:${ipKey}`)
-  resetRateLimit(`login:user:${user.username.toLowerCase()}`)
 
   return completeSuccessfulLogin({
     event,

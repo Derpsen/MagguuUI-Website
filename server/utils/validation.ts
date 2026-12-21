@@ -240,6 +240,8 @@ export const passwordChangeSchema = z.object({
 
 // ─── Passkey Rename ───────────────────────────────
 
+export const passkeyDeviceNameSchema = z.string().trim().max(100, 'Passkey name must be at most 100 characters').optional().nullable()
+
 export const passkeyRenameSchema = z.object({
   deviceName: z.string().min(1).max(100),
 })

@@ -2,14 +2,13 @@
  * GET /api/v1/admin/system/db-backup
  *
  * Download a backup of the SQLite database.
- * Performs WAL checkpoint before backup for data integrity.
+ * The snapshot comes from SQLite itself, so it always includes the write-ahead log.
  */
 
-import { readFile } from 'fs/promises'
-import { join } from 'path'
 import { sqlite } from '~/server/database'
+import { snapshotDatabase } from '~/server/utils/dbSnapshot'
 
-export default defineEventHandler(async (event) => {
+export default defineEventHandler((event) => {
   // Auth already enforced by server/middleware/admin-api.ts for /api/v1/admin/*.
   // The middleware allows GET requests for the viewer role — db-backup leaks
   // the entire DB (password hashes, session tokens, passkey public keys) so
@@ -29,18 +28,11 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const dbPath = join(process.cwd(), 'data', 'magguuui.db')
-
-  // Checkpoint WAL to ensure all data is in the main DB file
-  try {
-    sqlite.pragma('wal_checkpoint(TRUNCATE)')
-  } catch { /* ok */ }
-
-  // Read the database file (async — do not block the event loop)
   let dbBuffer: Buffer
   try {
-    dbBuffer = await readFile(dbPath)
-  } catch {
+    dbBuffer = snapshotDatabase(sqlite)
+  } catch (err) {
+    console.error('[Backup] Database snapshot failed:', err)
     throw createError({ statusCode: 500, message: 'Could not read database file' })
   }
 

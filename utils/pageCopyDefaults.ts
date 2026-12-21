@@ -7,13 +7,6 @@
 
 import { retentionDays } from './settingNumber'
 
-export interface PageCopyField {
-  section: string
-  key: string
-  label: string
-  type: 'text' | 'html'
-}
-
 export type PageCopyDefaults = Record<string, Record<string, string>>
 
 /** Home heading line 2: what you get, not what it is. */

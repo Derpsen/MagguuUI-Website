@@ -79,11 +79,6 @@ export function getNewsById(id: number): NewsArticle | null {
   return row ? toNewsArticle(row) : null
 }
 
-export function getNewsBySlug(slug: string): NewsArticle | null {
-  const row = db.select().from(newsArticles).where(eq(newsArticles.slug, slug)).get()
-  return row ? toNewsArticle(row) : null
-}
-
 function isUniqueConflict(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error)
   return /UNIQUE|unique/i.test(message)

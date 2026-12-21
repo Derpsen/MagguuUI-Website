@@ -20,8 +20,6 @@ import { PUBLIC_SITE_ORIGIN } from '~/utils/siteSettingsDefaults'
 import { isPrivateRepoUrl } from '~/utils/privateRepoLinks'
 import { NEWS_SEED_EMBEDDED } from './newsSeedEmbedded'
 
-export const DEFAULT_NEWS_SEED_DIR = join(process.cwd(), 'server/database/news-seed')
-
 export type NewsSeedSource = { name: string, source: string }
 
 function isSeedMarkdownName(name: string): boolean {

@@ -1,15 +1,3 @@
-/** Chip labels/icons for Supported Addons + WowUp packs. */
-export interface AddonChip {
-  key: string
-  name: string
-  emoji: string
-  href: string
-  kind: 'required' | 'optional' | 'wowup'
-  /** Subtitle / badge: Required · Optional · WowUp */
-  badge?: 'required' | 'optional' | 'wowup' | 'import'
-  subtitle?: string
-}
-
 export const PROFILE_KEY_BY_SLUG: Record<string, string> = {
   ellesmereui: 'EllesmereUI',
   bigwigs: 'BigWigs',

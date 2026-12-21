@@ -4,8 +4,6 @@
  * Derpsen/MagguuUI-Website) are left alone. Pure and idempotent.
  */
 export const MAGGUUUI_CURSEFORGE_URL = 'https://www.curseforge.com/wow/addons/magguuui'
-export const PRIVATE_REPO_URL = 'https://github.com/Derpsen/MagguuUI'
-
 const REPO = String.raw`https?://(?:www\.)?github\.com/Derpsen/MagguuUI(?![\w.-])`
 
 export function isPrivateRepoUrl(value: string | null | undefined): boolean {

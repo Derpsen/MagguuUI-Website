@@ -3,8 +3,6 @@
  * Uses UTC getters/setters only so the next run does not depend on the container TZ.
  */
 
-export const GITHUB_NIGHTLY_CRON = '30 2 * * *'
-export const GITHUB_NIGHTLY_CRON_TZ = 'UTC'
 export const GITHUB_NIGHTLY_DISPLAY_TZ = 'Europe/Berlin'
 
 const BERLIN_FORMAT: Intl.DateTimeFormatOptions = {

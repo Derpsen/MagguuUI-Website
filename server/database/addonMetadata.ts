@@ -240,7 +240,6 @@ export const RETIRED_ADDON_SLUGS = [
   'blizzi-interrupts',
   'bli-zzi-interrupts',
   'keystoneloot',
-  'premade-groups-filter',
 ] as const
 
 export function isRetiredAddonSlug(slug: string): boolean {

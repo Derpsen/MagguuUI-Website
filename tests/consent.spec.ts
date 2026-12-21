@@ -71,6 +71,8 @@ test('first visit: the banner shows and nothing at all is set before a click', a
   const marker = newMarker()
   const { context, page, setCookieSeen } = await visitor(browser, marker)
   await page.goto('/')
+  // The banner is client-only. Hydration on a cold dev server was measured at 8.9s, past this assertion's 5s timeout.
+  await hydrated(page)
   await expect(banner(page)).toBeVisible()
   await expect(banner(page)).toHaveAttribute('role', 'region')
   await expect(banner(page).getByRole('button')).toHaveText(['Accept all', 'Necessary only', 'Settings'])
@@ -93,6 +95,7 @@ for (const [name, viewport] of [['desktop 1280x800', { width: 1280, height: 800 
   test(`first visit on / (${name}, fresh context): the banner is visible inside the viewport`, async ({ browser }) => {
     const { context, page } = await visitor(browser, newMarker(), { viewport })
     await page.goto('/')
+    await hydrated(page)
     await expect(banner(page)).toBeVisible()
     expect(await page.evaluate(() => [navigator.doNotTrack, (navigator as unknown as { globalPrivacyControl?: boolean }).globalPrivacyControl])).toEqual([null, undefined])
     const box = await banner(page).boundingBox()

@@ -3,7 +3,7 @@
 # node:26-trixie-slim multi-arch index digest (2026-11-02, Node 26.13.0, Debian 13 trixie)
 # renovate: image=node:26-trixie-slim
 ARG NODE_VERSION=26
-ARG NODE_DIGEST=sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
+ARG NODE_DIGEST=sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 FROM node:${NODE_VERSION}-trixie-slim@${NODE_DIGEST} AS build
 
 WORKDIR /app

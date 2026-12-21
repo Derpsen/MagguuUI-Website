@@ -8,6 +8,7 @@
 import { eq } from 'drizzle-orm'
 import { db, sqlite } from '~/server/database'
 import { settings } from '~/server/database/schema'
+import { retentionDays, settingNumber } from '~/utils/settingNumber'
 
 // ─── Cached Settings Reader ─────────────────────
 
@@ -34,15 +35,6 @@ function getSetting(key: string, fallback: string = ''): string {
   } catch {
     return fallback
   }
-}
-
-/**
- * Get a setting as a number.
- */
-function getSettingNumber(key: string, fallback: number): number {
-  const val = getSetting(key, String(fallback))
-  const num = Number(val)
-  return isNaN(num) ? fallback : num
 }
 
 /**
@@ -81,19 +73,19 @@ export function invalidateSettingsCache(key?: string) {
 // ─── Convenience Getters for Security Settings ──
 
 export function getSessionTimeoutHours(): number {
-  return getSettingNumber('session_timeout_hours', 24)
+  return settingNumber(getSetting('session_timeout_hours'), 24, 1, 8760)
 }
 
 export function getMaxLoginAttempts(): number {
-  return getSettingNumber('max_login_attempts', 10)
+  return settingNumber(getSetting('max_login_attempts'), 10, 1, 1000)
 }
 
 export function getLockoutDurationMinutes(): number {
-  return getSettingNumber('lockout_duration_minutes', 30)
+  return settingNumber(getSetting('lockout_duration_minutes'), 30, 1, 1440)
 }
 
 export function getDataRetentionDays(): number {
-  return getSettingNumber('data_retention_days', 90)
+  return retentionDays(getSetting('data_retention_days'))
 }
 
 export function isPageViewTrackingEnabled(): boolean {

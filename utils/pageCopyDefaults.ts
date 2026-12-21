@@ -5,6 +5,8 @@
  * Saving an empty field in admin deletes the row and restores the default.
  */
 
+import { retentionDays } from './settingNumber'
+
 export interface PageCopyField {
   section: string
   key: string
@@ -139,9 +141,7 @@ export function isHtmlCopyKey(key: string): boolean {
 export const COPY_TOKEN_RETENTION_DAYS = '{{retention_days}}'
 
 export function fillCopyTokens(html: string, values: { retention_days?: string | number | null }): string {
-  const n = Number(values.retention_days)
-  const days = Number.isInteger(n) && n >= 1 && n <= 3650 ? n : 90
-  return html.split(COPY_TOKEN_RETENTION_DAYS).join(String(days))
+  return html.split(COPY_TOKEN_RETENTION_DAYS).join(String(retentionDays(values.retention_days)))
 }
 
 /** Merge DB content (section → key → value) over defaults; empty values fall back. */

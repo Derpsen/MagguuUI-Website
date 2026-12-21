@@ -50,6 +50,9 @@ const hotlinkAssetHeaders = {
 }
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
+/** Upper bound for the in-memory SWR cache (a full set of public pages and APIs is about 5 MB). */
+const ROUTE_CACHE_MAX_BYTES = 48 * 1024 * 1024
+
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
   buildDir: '.nuxt',
@@ -243,6 +246,14 @@ export default defineNuxtConfig({
       data: {
         driver: 'fs',
         base: './data',
+      },
+      // SWR route cache. Nitro keys every query variant separately and its default memory driver never evicts, so
+      // unique queries (?utm=…, bots) grew the process without limit: about 1.2 GB after 3000 requests on `/`, more than
+      // the 1 GB container. LRU by size; an evicted page is simply rendered again. Dev keeps its own storage.
+      cache: {
+        driver: 'lru-cache',
+        max: 2000,
+        maxSize: ROUTE_CACHE_MAX_BYTES,
       },
     },
     compressPublicAssets: true,

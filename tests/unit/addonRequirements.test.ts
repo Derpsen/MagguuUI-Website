@@ -13,7 +13,7 @@ import {
   WOW_INTERFACE_RETAIL,
   WOW_PATCH_RETAIL,
 } from '../../utils/addonRequirements'
-import { ABOUT_DEFAULTS } from '../../utils/pageCopyDefaults'
+import { ABOUT_DEFAULTS, HOME_HERO_EXTRA_DEFAULTS } from '../../utils/pageCopyDefaults'
 
 describe('requirements shown on the site (values from Derpsen/MagguuUI main `d380428`, 2026-12-22)', () => {
   it('pins the values the addon repo states', () => {
@@ -57,11 +57,22 @@ describe('requirements shown on the site (values from Derpsen/MagguuUI main `d38
     assert.equal(texts.filter(text => text.includes(EUI_MIN_VERSION)).length, 3)
   })
 
+  it('gives the same way to unlock Tools everywhere: five clicks on the EllesmereUI banner', () => {
+    const how = 'Click the EllesmereUI banner at the top of the options five times to unlock the sidebar row permanently.'
+    assert.ok(ABOUT_DEFAULTS.features!.body!.includes(how))
+    assert.ok(DEFAULT_FAQS.some(f => f.answer.includes(how)))
+    const home = readFileSync(join(process.cwd(), 'pages/index.vue'), 'utf8')
+    for (const text of [home, JSON.stringify(ABOUT_DEFAULTS), ...DEFAULT_FAQS.map(f => f.answer), ...DEFAULT_GUIDE_CONTENT.map(e => e.value)]) {
+      assert.doesNotMatch(text, /(10|ten) (clicks|times)|MagguuUI header/)
+    }
+  })
+
   it('makes no license claim and names both clients', () => {
     const answer = (category: string, sortOrder: number) => DEFAULT_FAQS.find(f => f.category === category && f.sortOrder === sortOrder)!.answer
     assert.doesNotMatch(DEFAULT_FAQS.map(f => f.answer).join(' '), /GPL|open source/i)
     assert.match(answer('general', 1), /no paid tier, no premium content, and no ads/)
     assert.match(answer('general', 0), /Retail and \[WoW Forever\]/)
+    assert.equal(HOME_HERO_EXTRA_DEFAULTS.eyebrow, 'Free for WoW Retail and WoW Forever')
     assert.match(ABOUT_DEFAULTS.intro!.body!, /Retail and <a href="\/forever">WoW Forever<\/a>/)
     assert.match(answer('addons', 4), /On \*\*Retail\*\*:[\s\S]*\]\(\/forever\/strings\)/)
     assert.match(answer('addons', 7), /On \*\*Retail\*\*[\s\S]*Aggro Check[\s\S]*DoT Coverage/)

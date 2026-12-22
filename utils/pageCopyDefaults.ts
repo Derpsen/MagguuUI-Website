@@ -15,7 +15,7 @@ export const HOME_HERO_TITLE2_DEFAULT = 'One click, and your screen looks like t
 export const HOME_HERO_DESCRIPTION_DEFAULT = 'MagguuUI sets up EllesmereUI and the addons around it: frames, cooldowns, action bars and boss timers. Built for WoW Retail at 4K.'
 
 export const HOME_HERO_EXTRA_DEFAULTS = {
-  eyebrow: 'Free for WoW Retail',
+  eyebrow: 'Free for WoW Retail and WoW Forever',
   step_1: 'Install EllesmereUI and MagguuUI.',
   step_2: 'In game, type <code>/mui</code>.',
   step_3: 'Press <strong>Apply Magguu profiles</strong>. Addons you do not have are skipped.',
@@ -36,7 +36,7 @@ export const ABOUT_DEFAULTS: PageCopyDefaults = {
       + '<dt>WowUp copy popups</dt><dd>Starter pack (EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, EXCore) and optional extras (including Auctionator, Smart Reminders, and HandyNotes MapNotes) copy from Setup. Paste in WowUp. Buttons turn green when the pack addons are present. Apply Magguu profiles writes the HUD Edit Mode layout MagguuUI once.</dd>'
       + '<dt>Skinning</dt><dd>One NAMES &amp; COLORS section (two columns): two-tone unit-frame and party/raid names (default + class color) plus class-colored keybind modifiers.</dd>'
       + '<dt>Quality of life</dt><dd>Death-release protection, co-tank frame and debuffs, stealth and stance reminders, spell-alert opacity, per-spec proc-overlay hiding, party and raid item level (and 2P/4P), Smart Tab, Quick Focus, the audio device switcher, Boiling Point, and Targeted Spell Bars. Services stay untouched.</dd>'
-      + '<dt>Hidden Tools</dt><dd>Profile exports and Discord boost via <code>/mui tools</code>. Click the MagguuUI header ten times to unlock the sidebar row.</dd>'
+      + '<dt>Hidden Tools</dt><dd>Profile exports and Discord boost via <code>/mui tools</code>. Click the EllesmereUI banner at the top of the options five times to unlock the sidebar row permanently.</dd>'
       + '</dl>',
   },
   website: {

@@ -23,7 +23,7 @@ Native <strong>EllesmereUI</strong> module for WoW Retail. Designed for 4K. Down
 **text** (html-safe):
 
 ```html
-Two sidebar rows: <strong>Options</strong> (Setup, Skinning, QoL) and <strong>Changelog</strong>. Gold <strong>Apply Magguu profiles</strong>, <strong>Magguu Settings</strong> (overlay/QoL only), and <strong>Load profiles</strong> (activate only) side by side, plus required/optional imports and WowUp copy strings on Setup. Open with <code>/mui</code>. Tools via <code>/mui tools</code> or 10 clicks on the MagguuUI header.
+Two sidebar rows: <strong>Options</strong> (Setup, Skinning, QoL) and <strong>Changelog</strong>. Gold <strong>Apply Magguu profiles</strong>, <strong>Magguu Settings</strong> (overlay/QoL only), and <strong>Load profiles</strong> (activate only) side by side, plus required/optional imports and WowUp copy strings on Setup. Open with <code>/mui</code>. Tools via <code>/mui tools</code> or five clicks on the EllesmereUI banner at the top of the options.
 ```
 
 ### 2 — Current Retail layouts

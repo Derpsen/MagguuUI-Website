@@ -23,7 +23,7 @@ Natives <strong>EllesmereUI</strong>-Modul für WoW Retail. Für 4K ausgelegt. E
 **text** (html-sicher):
 
 ```html
-Zwei Sidebar-Zeilen: <strong>Optionen</strong> (Setup, Skinning, QoL) und <strong>Changelog</strong>. Goldenes <strong>Magguu-Profile übernehmen</strong>, <strong>Magguu Settings</strong> (nur Overlay/QoL) und <strong>Profile laden</strong> (nur aktivieren) nebeneinander, plus Pflicht-/optionale Imports und WowUp-Copy-Strings unter Setup. Öffnen mit <code>/mui</code>. Werkzeuge über <code>/mui tools</code> oder 10 Klicks auf den MagguuUI-Header.
+Zwei Sidebar-Zeilen: <strong>Optionen</strong> (Setup, Skinning, QoL) und <strong>Changelog</strong>. Goldenes <strong>Magguu-Profile übernehmen</strong>, <strong>Magguu Settings</strong> (nur Overlay/QoL) und <strong>Profile laden</strong> (nur aktivieren) nebeneinander, plus Pflicht-/optionale Imports und WowUp-Copy-Strings unter Setup. Öffnen mit <code>/mui</code>. Werkzeuge über <code>/mui tools</code> oder fünf Klicks auf das EllesmereUI-Banner oben in den Optionen.
 ```
 
 ### 2 — Aktuelle Retail-Layouts

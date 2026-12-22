@@ -7,6 +7,23 @@ test('hero: one H1, CurseForge is the one gold button, three steps, link to the 
   const hero = page.locator('section[aria-label="Hero"]')
   await expect(page.locator('h1')).toHaveCount(1)
   await expect(page.locator('h1')).toContainText('MagguuUI')
+  expect(await page.locator('h1').evaluate((el) => {
+    const range = document.createRange()
+    const visible = [...el.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())
+    if (!visible) return 'no text'
+    range.selectNodeContents(visible)
+    const text = range.getBoundingClientRect()
+    let node: Element | null = el
+    while (node) {
+      const style = getComputedStyle(node)
+      if (/\b(hidden|clip)\b/.test(`${style.overflowX} ${style.overflowY}`)) {
+        const box = node.getBoundingClientRect()
+        if (text.top < box.top - 0.5 || text.bottom > box.bottom + 0.5 || text.left < box.left - 0.5 || text.right > box.right + 0.5) return node.getAttribute('class') || node.tagName
+      }
+      node = node.parentElement
+    }
+    return text.height > 0 ? '' : 'empty'
+  }), 'home heading is clipped').toBe('')
   await expect(page.locator('main .mg-btn--primary')).toHaveCount(1)
   await expect(hero.getByRole('link', { name: 'Get it on CurseForge' })).toHaveAttribute('href', /curseforge\.com/)
   await expect(page.getByTestId('home-hero-steps').locator('li')).toHaveCount(3)
@@ -21,12 +38,30 @@ test('hero bar: each part comes into view, keys 1 to 5 work over the picture, Es
   await hydrated(page)
   const hero = page.locator('section[aria-label="Hero"]')
   const parts = hero.getByRole('group', { name: 'Look closer at one part' }).getByRole('button')
-  await expect(parts).toHaveCount(5)
-  for (let index = 0; index < 5; index++) {
+  const names = ['Nameplates', 'Unit frames', 'Cooldowns', 'Action bars', 'Buffs and map']
+  await expect(parts).toHaveCount(names.length)
+  for (const [index, name] of names.entries()) {
     const button = parts.nth(index)
     await button.click()
     await expect(button).toHaveAttribute('aria-pressed', 'true')
-    await expect(hero.locator('.stage__caption h2')).toHaveText((await button.innerText()).replace(/^\d\s*/, '').trim())
+    const heading = hero.locator('.stage__caption h2')
+    await expect(heading).toHaveText(name)
+    expect(await heading.evaluate((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const text = range.getBoundingClientRect()
+      if (text.width === 0 || text.height === 0) return 'empty'
+      let node: Element | null = el
+      while (node) {
+        const style = getComputedStyle(node)
+        if (/\b(hidden|clip)\b/.test(`${style.overflowX} ${style.overflowY}`)) {
+          const box = node.getBoundingClientRect()
+          if (text.top < box.top - 0.5 || text.bottom > box.bottom + 0.5 || text.left < box.left - 0.5 || text.right > box.right + 0.5) return node.getAttribute('class') || node.tagName
+        }
+        node = node.parentElement
+      }
+      return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1 ? 'scroll' : ''
+    }), `${name} heading is clipped`).toBe('')
     const inside = await hero.evaluate((el) => {
       const spot = el.querySelector('.stage__spot')!.getBoundingClientRect()
       const view = el.querySelector('.stage__view')!.getBoundingClientRect()
@@ -40,6 +75,38 @@ test('hero bar: each part comes into view, keys 1 to 5 work over the picture, Es
   await page.keyboard.press('Escape')
   await expect(parts.nth(1)).toHaveAttribute('aria-pressed', 'false')
   await expect(parts.nth(1)).toBeFocused()
+})
+
+test('caption stays off the marked part at medium widths', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await hydrated(page)
+  const hero = page.locator('section[aria-label="Hero"]')
+  const parts = hero.getByRole('group', { name: 'Look closer at one part' }).getByRole('button')
+  for (const [width, height] of [[900, 768], [1024, 768], [1100, 800]] as const) {
+    await page.setViewportSize({ width, height })
+    for (let index = 0; index < 5; index++) {
+      const button = parts.nth(index)
+      await button.click()
+      await expect(hero.locator('.stage__caption h2')).toHaveText((await button.innerText()).replace(/^\d\s*/, '').trim())
+      const overlap = await hero.evaluate((el) => {
+        const img = el.querySelector('.stage__camera img')!.getBoundingClientRect()
+        const spot = el.querySelector('.stage__spot')!.getBoundingClientRect()
+        const caption = el.querySelector('.stage__caption')!.getBoundingClientRect()
+        const padX = 8 * img.width / 2000
+        const padY = 8 * img.height / 1125
+        const left = spot.left + padX
+        const top = spot.top + padY
+        const right = spot.right - padX
+        const bottom = spot.bottom - padY
+        return [
+          Math.round(Math.max(0, Math.min(caption.right, right) - Math.max(caption.left, left))),
+          Math.round(Math.max(0, Math.min(caption.bottom, bottom) - Math.max(caption.top, top))),
+        ]
+      })
+      expect(overlap[0] * overlap[1], `${width}x${height} part ${index + 1} overlaps ${overlap.join('×')}`).toBe(0)
+    }
+  }
 })
 
 test('classes: picking one names its specs, the button copies exactly the string from the API', async ({ page, context }) => {

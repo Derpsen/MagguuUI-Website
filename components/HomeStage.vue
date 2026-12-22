@@ -200,8 +200,11 @@ onBeforeUnmount(() => {
   .stage__camera { transition: transform 900ms cubic-bezier(0.3, 0.05, 0.15, 1); }
 }
 
-@media (max-width: 1100px) and (min-width: 861px) {
+@media (max-width: 1200px) and (min-width: 861px) {
   .stage__bar button { font-size: 0.9375rem; gap: 0.6rem; }
+  /* The overlay caption crosses the marked part once the picture is this narrow, so it sits under the picture. */
+  .is-close .stage__view { height: calc(100svh - var(--mg-header-h) - var(--bar) - 12rem); }
+  .is-close .stage__caption { position: static; width: min(36rem, calc(100% - 2 * var(--mg-gutter))); margin: 0.75rem auto 0; }
 }
 /* Phone and tablet: copy, picture, bar and caption stack. */
 @media (max-width: 860px) {

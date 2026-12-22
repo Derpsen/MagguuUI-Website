@@ -75,7 +75,7 @@ describe('MagguuUI product facts copy', () => {
     assert.match(hero?.value || '', /EllesmereUI/)
     assert.match(HOME_HERO_EXTRA_DEFAULTS.step_2, /<code>\/mui<\/code>/)
     assert.match(HOME_HERO_EXTRA_DEFAULTS.step_3, /Apply Magguu profiles/)
-    assert.match(hero?.value || '', /Designed for 4K/)
+    assert.match(hero?.value || '', /at 4K/)
     assert.doesNotMatch(hero?.value || '', /Companion addons stay optional/)
     assert.doesNotMatch(hero?.value || '', /native 4K overhaul/i)
     const heroDe = DEFAULT_HOME_CONTENT.find(e => e.key === 'description' && e.locale === 'de')

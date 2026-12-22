@@ -406,19 +406,6 @@ html.light .prose-custom hr { border-top-color: rgba(8, 143, 111, 0.15); }
 
 /* ─── Guide Content (rendered HTML from TipTap) ──── */
 
-.guide-content p { margin-bottom: 0.5em; }
-.guide-content ol, .guide-content ul { margin: 0.5em 0; padding-left: 1.5em; }
-.guide-content li { margin-bottom: 0.25em; }
-.guide-content strong { color: #C0C8D4; }
-.guide-content a { color: #0CD29D; text-decoration: underline; }
-.guide-content a:hover { color: #45e0bb; }
-
-html.light .guide-content { color: #475569; }
-html.light .guide-content strong { color: #1e293b; }
-html.light .guide-content :is(h1, h2, h3, h4) { color: #0f172a; }
-html.light .guide-content a { color: #0AA882; }
-html.light .guide-content a:hover { color: #088F6F; }
-
 /* ═══════════════════════════════════════════════════
    LIGHT THEME
    ═══════════════════════════════════════════════════ */
@@ -452,28 +439,6 @@ html.dark .public-shell h1 {
 }
 
 /* Guide/Strings: force readable titles under html.light (beats leftover text-white / silver-*) */
-html.light .guide-step-title,
-html.light .guide-step h3 {
-  color: #0f172a;
-}
-html.light .strings-accordion-title {
-  color: #0f172a;
-}
-html.light .guide-toc-label {
-  color: #566579;
-}
-html.light .guide-jump {
-  color: #475569;
-}
-html.light .guide-jump:hover {
-  color: #0f172a;
-  background: rgba(12, 210, 157, 0.06);
-}
-html.light .guide-jump .guide-jump-num {
-  background: #ecfdf5;
-  color: #0AA882;
-}
-
 html.light .admin-grid-overlay::before {
   opacity: 0.14;
 }
@@ -662,11 +627,6 @@ html.light input[type="checkbox"] {
 }
 
 /* ─── Post-P1: public sticky setup nav + light-nav contrast ─── */
-
-html.light .public-setup-nav__shell {
-  background: rgba(255, 255, 255, 0.96);
-  border-color: #cbd5e1;
-}
 
 /* Theme switch: all colours change in the same frame, no half-faded text on a half-faded background. */
 html.theme-switching *,

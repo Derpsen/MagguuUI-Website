@@ -243,7 +243,6 @@ export const LEGACY_FAQ_MARKERS = [
   { category: 'installation', sortOrder: 0, marker: '**Load profiles**' },
   { category: 'installation', sortOrder: 2, marker: '**Load profiles**' },
   { category: 'addons', sortOrder: 0, marker: '**Load profiles**' },
-  { category: 'addons', sortOrder: 3, marker: '**Load profiles**' },
   { category: 'addons', sortOrder: 6, marker: 'group header ten times' },
   { category: 'troubleshooting', sortOrder: 2, marker: 'MagguuUI header ten times' },
   { category: 'general', sortOrder: 4, marker: '11 localizations' },

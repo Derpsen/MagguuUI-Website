@@ -22,6 +22,7 @@ const PAD = 8
 
 const active = ref(-1)
 const part = computed(() => PARTS[active.value] ?? null)
+const captionEnd = computed(() => part.value?.id === 'nameplates' || part.value?.id === 'frames' || part.value?.id === 'map')
 const stage = ref<HTMLElement | null>(null)
 const view = ref<HTMLElement | null>(null)
 const camera = ref<HTMLElement | null>(null)
@@ -97,7 +98,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section ref="stage" aria-label="Hero" class="stage" :class="{ 'is-close': part }" @pointerenter="hovering = true" @pointerleave="hovering = false">
+  <section ref="stage" aria-label="Hero" class="stage" :class="{ 'is-close': part, 'is-caption-end': captionEnd }" @pointerenter="hovering = true" @pointerleave="hovering = false">
     <div class="stage__copy"><slot /></div>
     <div ref="view" class="stage__view">
       <div ref="camera" class="stage__camera" :style="cameraStyle">
@@ -200,11 +201,30 @@ onBeforeUnmount(() => {
   .stage__camera { transition: transform 900ms cubic-bezier(0.3, 0.05, 0.15, 1); }
 }
 
-@media (max-width: 1200px) and (min-width: 861px) {
+@media (max-width: 1100px) and (min-width: 861px) {
   .stage__bar button { font-size: 0.9375rem; gap: 0.6rem; }
-  /* The overlay caption crosses the marked part once the picture is this narrow, so it sits under the picture. */
-  .is-close .stage__view { height: calc(100svh - var(--mg-header-h) - var(--bar) - 12rem); }
-  .is-close .stage__caption { position: static; width: min(36rem, calc(100% - 2 * var(--mg-gutter))); margin: 0.75rem auto 0; }
+}
+/* From tablet up: a short window grows the picture so the headline stays above the bar.
+   Nameplates and Buffs and map move the caption down. It is 17rem, 20rem with the sentence. */
+@media (min-width: 861px) {
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .stage__view,
+  .stage__copy { grid-area: 1 / 1; }
+  .stage__copy { position: relative; align-self: start; margin-bottom: 5rem; }
+  .stage__view {
+    height: auto;
+    min-height: clamp(max(33rem, min(42vw, 58rem)), 100svh - var(--mg-header-h) - var(--bar), min(76vw, 62rem));
+    max-height: none;
+  }
+  .stage__caption { top: clamp(0.5rem, 2vh, 1rem); width: 17rem; max-width: 17rem; }
+  .stage__caption:has(.stage__caption-text) { width: 20rem; max-width: 20rem; }
+  .is-caption-end .stage__caption {
+    position: static;
+    grid-row: 2;
+    width: min(20rem, calc(100% - 2 * var(--mg-gutter)));
+    max-width: none;
+    margin: 0.75rem var(--mg-gutter) 0;
+  }
 }
 /* Phone and tablet: copy, picture, bar and caption stack. */
 @media (max-width: 860px) {

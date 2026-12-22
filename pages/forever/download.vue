@@ -19,7 +19,7 @@
         <li>
           <div>
             <h2 class="mg-h3">EllesmereUI</h2>
-            <p class="mg-muted">Required. {{ EUI_MIN_VERSION }} or newer, currently tested on Forever with {{ EUI_TESTED_FOREVER }}.</p>
+            <p class="mg-muted">Required. Install the latest version. Tested on Forever with {{ EUI_TESTED_FOREVER }}.</p>
           </div>
           <a :href="ELLESMEREUI_URL" target="_blank" rel="noopener noreferrer" class="mg-btn mg-btn--secondary">
             CurseForge
@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { EUI_MIN_VERSION, EUI_TESTED_FOREVER } from '~/utils/addonRequirements'
+import { EUI_TESTED_FOREVER } from '~/utils/addonRequirements'
 import { CURRENT_ADDON_VERSION } from '~/utils/currentAddonVersion'
 import { ELLESMEREUI_URL } from '~/utils/downloadLinks'
 import { FOREVER_OPTIONAL_ADDONS, FOREVER_STARTER_ADDONS } from '~/utils/foreverWowup'

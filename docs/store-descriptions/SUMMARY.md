@@ -12,7 +12,7 @@ Addon paste files live in `MagguuUI/docs/store-descriptions/`. No git tags from 
 ## Must appear
 
 - Gold button **Apply Magguu profiles** (DE: Magguu-Profile übernehmen)
-- Four sibling folders, EllesmereUI 9.0.6+ (tested with 10.0.7 Retail / 9.9.6 Forever)
+- Four sibling folders, latest EllesmereUI (tested with 10.2.3 Retail / 10.2.2 Forever, technical minimum 9.0.6)
 - Retail Setup import buttons (10, each while that addon is installed): BigWigs, Northern Sky, EXBoss, Smart Reminders, Whisper Messenger, Waypoint UI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack. LittleWigs uses BigWigs. Apply Magguu profiles / Load profiles cover them too. Whisper Messenger replaced WIM.
 - Smart Tab, Quick Focus, Audio device switcher, Boiling Point, Targeted Spell Bars
 - No EXBoss split names, no KeystoneLoot, Magguu/MagguuUI naming only

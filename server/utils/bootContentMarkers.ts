@@ -229,6 +229,12 @@ export const LEGACY_CONTENT_MARKERS = [
   { page: 'home', section: 'features', key: 'feature_2_text', marker: 'Premade Groups Filter, Smart Reminders' },
   { page: 'home', section: 'features', key: 'feature_2_text', marker: 'Premade Groups Filter, Smart Reminders', locale: 'de' },
   { page: 'guide', section: 'steps', key: 'step_3', marker: 'and the other extras from Setup' },
+  // 2026-12-22 copy (latest EllesmereUI, WoW 12.1.7, Aggro Check, DoT Coverage): exact = only the untouched old default.
+  { page: 'home', section: 'hero', key: 'badge', marker: 'Ready for WoW 12.1', exact: true },
+  { page: 'home', section: 'hero', key: 'badge', marker: 'Bereit für WoW 12.1', locale: 'de', exact: true },
+  { page: 'guide', section: 'intro', key: 'text', marker: 'Download EllesmereUI 9.0.6+ and MagguuUI from CurseForge, Wago, or WoWInterface. Open /mui and run Apply Magguu profiles. Everything except EllesmereUI is optional.', exact: true },
+  { page: 'guide', section: 'steps', key: 'step_1', marker: 'Install **EllesmereUI 9.0.6+** from CurseForge, Wago, or WoWInterface and keep it enabled. MagguuUI will not load without it. MagguuUI Setup opens on that login instead of the Ellesmere start popup.', exact: true },
+  { page: 'guide', section: 'steps', key: 'step_5', marker: 'In **MagguuUI → Options**:\n\n- **Skinning** — NAMES & COLORS: two-tone unit-frame / party-raid names (default + class color), class-colored keybinds\n- **QoL** — Death Release, Co-Tank, stealth/stance, spell alerts, party/raid item level, Smart Tab, Quick Focus, audio switcher, Boiling Point, Targeted Spell Bars', exact: true },
 ] as const
 
 export const LEGACY_FAQ_MARKERS = [
@@ -277,8 +283,6 @@ export const LEGACY_FAQ_MARKERS = [
   { category: 'addons', sortOrder: 3, marker: '**4K install** — Ellesmere, then BigWigs if present' },
   { category: 'addons', sortOrder: 9, marker: 'Profile (import)' },
   { category: 'addons', sortOrder: 4, marker: 'WowUp Required / Optional' },
-  { category: 'addons', sortOrder: 4, marker: 'They are recommendations, not requirements.' },
-  { category: 'addons', sortOrder: 4, marker: 'WowUp](https://wowup.io/)' },
   { category: 'addons', sortOrder: 4, marker: 'MagguuUI no longer ships a WowUp package file' },
   { category: 'addons', sortOrder: 4, marker: 'The Strings page has two' },
   { category: 'addons', sortOrder: 3, marker: '**Magguu-Look** and a standalone **4K scale**' },
@@ -347,7 +351,6 @@ export const LEGACY_FAQ_MARKERS = [
   { category: 'addons', sortOrder: 3, marker: 'all four Skinning NAMES & COLORS toggles' },
   { category: 'addons', sortOrder: 10, marker: 'Split EXBoss names' },
   { category: 'addons', sortOrder: 10, marker: 'How do split names work?' },
-  { category: 'addons', sortOrder: 7, marker: 'Smart Tab (chat channel cycling)\n- Quick Focus' },
   { category: 'general', sortOrder: 0, marker: 'run **Install All**' },
   { category: 'installation', sortOrder: 0, marker: 'run **Install All** on Setup' },
   { category: 'addons', sortOrder: 0, marker: 'What does Install All configure?' },
@@ -381,7 +384,6 @@ export const LEGACY_FAQ_MARKERS = [
   { category: 'addons', sortOrder: 3, marker: 'Smart Reminders. WIM, Waypoint UI' },
   { category: 'addons', sortOrder: 0, marker: '- **WIM**, **Waypoint UI**, **HandyNotes**' },
   { category: 'addons', sortOrder: 3, marker: 'EXBoss / WIM / Waypoint UI' },
-  { category: 'addons', sortOrder: 3, marker: 'Northern Sky, EXBoss, Smart Reminders' },
   { category: 'addons', sortOrder: 4, marker: 'Ellesmere WIM Skin' },
   { category: 'general', sortOrder: 0, marker: 'native 4K overhaul and curated profile companion' },
   { category: 'addons', sortOrder: 11, marker: 'current **4K Ellesmere profile**' },
@@ -407,6 +409,73 @@ export const LEGACY_FAQ_MARKERS = [
   { category: 'addons', sortOrder: 0, marker: '**Premade Groups Filter**, and **Smart Reminders**' },
   { category: 'addons', sortOrder: 0, marker: 'BugSack / Premade Groups Filter / Smart Reminders' },
   { category: 'addons', sortOrder: 4, marker: 'Premade Groups Filter, Auctionator, and Smart Reminders' },
+  // 2026-12-22 copy: exact = the full old answer, so an answer edited in the admin stays.
+  { category: 'general', sortOrder: 0, exact: true, marker: `MagguuUI is a **native overhaul and curated profile companion for EllesmereUI** on World of Warcraft Retail.
+
+It has no standalone installer and no options window of its own. Everything lives in EllesmereUI under **MagguuUI → Options**, and that Setup tab is what opens on your first login.
+
+Download EllesmereUI and MagguuUI from CurseForge, Wago, or WoWInterface, open \`/mui\`, and run **Apply Magguu profiles**.` },
+  { category: 'general', sortOrder: 1, exact: true, marker: `**Yes — free and open source** under the GPL v3.0 license.
+
+You can download it from:
+- [CurseForge](https://www.curseforge.com/wow/addons/magguuui)
+- [Wago Addons](https://addons.wago.io/addons/5NR84pK3)
+- [WoWInterface](https://www.wowinterface.com/downloads/info27061)
+
+There is no paid tier, no premium content, and no ads.` },
+  { category: 'general', sortOrder: 2, exact: true, marker: `You need two things:
+
+- **EllesmereUI 9.0.6+** — required host UI
+- **MagguuUI**, from CurseForge, Wago, or WoWInterface. Leave it enabled.
+
+**BigWigs**, **LittleWigs**, and **Northern Sky Raid Tools** are optional. MagguuUI configures them when they are installed and skips them otherwise. Optional Magguu profiles also include EXBoss, Whisper Messenger, Waypoint UI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack, and Smart Reminders.` },
+  { category: 'general', sortOrder: 4, exact: true, marker: `MagguuUI targets **WoW Retail 12.1**. The newest build in its TOC is Interface 120107 (WoW 12.1.7), and it still loads on Midnight 12.0. The same download also covers [WoW Forever](/forever).
+
+It needs **EllesmereUI 9.0.6 or newer**. The Retail profiles are currently tested with EllesmereUI 10.2.3. The Forever profiles are currently tested with EllesmereUI 10.2.2. Other Classic clients are not supported.` },
+  { category: 'installation', sortOrder: 0, exact: true, marker: `Four steps:
+
+1. Install **EllesmereUI 9.0.6+** and leave it enabled
+2. Install **MagguuUI** from CurseForge, Wago, or WoWInterface and leave it enabled
+3. Optionally install the WowUp starter and optional packs (Retail and Forever lists differ), or install those addons yourself. MagguuUI skips anything that is not installed
+4. Log in, type \`/mui\`, and run **Apply Magguu profiles** on Setup. Use **Magguu Settings** (overlay/QoL only) and **Load on this character** (activate only) side by side, and copy WowUp packs from the same tab
+
+Ellesmere's start popup is skipped. MagguuUI Setup opens so you can run Apply Magguu profiles.
+
+MagguuUI skips any optional addon that is not installed.` },
+  { category: 'addons', sortOrder: 4, exact: true, marker: `No. Install EllesmereUI and MagguuUI from CurseForge, Wago, or WoWInterface.
+
+Copy the packs from Magguu **Setup** (\`/mui\`) and paste them in [WowUp](https://wowup.io/). The Strings page is a backup of the same strings. MagguuUI shows a copy popup; it does not install addons itself.
+
+- **Starter pack** — EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, and EXCore
+- **Optional pack** — BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Auctionator, and Smart Reminders
+
+WowUp copy buttons turn green when every addon in that pack is installed. They are recommendations, not requirements.` },
+  { category: 'addons', sortOrder: 7, exact: true, marker: `On the **QoL** tab:
+
+- Death-release protection
+- Co-tank frame and debuffs
+- Stealth and stance reminders
+- Spell-alert opacity
+- Per-spec proc-overlay hiding
+- Party and raid item level (and 2P/4P)
+- Smart Tab (chat channel cycling)
+- Quick Focus (modifier-click to focus)
+- Audio device switcher on the Ellesmere speaker icon
+- Boiling Point (Blood Death Knight echo bar)
+- Targeted Spell Bars
+
+Settings are stored in the MagguuUI Ellesmere profile. **Magguu Settings** also turns on MagguuUI extras such as quick loot, skip cinematics, hide talking head, and auto repair — overlay/QoL only, no Ellesmere reimport. MagguuUI_EUI keeps Boiling Point; TopBar, Hearth-Picker, and MagguuUI FPS/MS are not shipped. Tooltips stay at the MagguuUI exported position and do not follow the mouse.` },
+  { category: 'troubleshooting', sortOrder: 0, exact: true, marker: `Check these:
+
+1. **EllesmereUI 9.0.6+ is installed and enabled**
+2. **MagguuUI is installed and enabled**
+3. **You are out of combat**
+4. **Ellesmere import popups** — confirm those. MagguuUI accepts the BigWigs MagguuUI popup for you
+
+Re-open Setup with \`/mui\` and run **Apply Magguu profiles** again.` },
+  { category: 'troubleshooting', sortOrder: 1, exact: true, marker: `MagguuUI registers through Ellesmere's module API and will not load without it.
+
+Confirm EllesmereUI 9.0.6 or newer and MagguuUI are enabled, then \`/reload\`. Open with \`/mui\` rather than looking for a minimap button.` },
 ] as const
 
 export const BOOT_LEGACY_SETTING_VALUES = [

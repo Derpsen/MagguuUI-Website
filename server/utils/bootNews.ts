@@ -1,7 +1,8 @@
 /**
  * First-run seed of Buddy news fixtures. Inserts a slug only once —
  * never overwrites admin edits, and never brings back a deleted slug
- * (see news_seed_markers).
+ * (see news_seed_markers). reviseOutdatedNewsSeeds() corrects a known outdated
+ * seed text while it is still unedited.
  *
  * Production reads the build-time catalog in newsSeedEmbedded.ts, so a
  * missing /app/server/database/news-seed directory in the runtime image
@@ -9,6 +10,7 @@
  * for tests that need a custom fixture tree.
  */
 
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { and, eq } from 'drizzle-orm'
@@ -121,6 +123,51 @@ export function seedNewsArticlesIfMissing(db: WebsiteBootDb, dir?: string): numb
     console.log(`[Init] Seeded ${inserted} news article${inserted === 1 ? '' : 's'}`)
   }
   return inserted
+}
+
+/**
+ * SHA-256 of an earlier seed text (title, summary, body) that turned out wrong or outdated, per slug.
+ * Get the value with newsTextHash() from the old fixture BEFORE editing it.
+ */
+export const NEWS_REVISED_SEED_HASHES: Readonly<Record<string, readonly string[]>> = {
+  'magguuui-ellesmereui-10-0-7-check': ['0122fad88d1bf3935336bb290e14faa842ef499c6b5b72280a5d35bbba5b35f9'],
+  'magguuui-wow-12-1-7-interface-120107': ['6badb1884263a8472a77bbad7d7c8b1d8ff459cf832f7bf601a622c385d38555'],
+  'forever-wowup-optional-drops-handynotes': ['ecbbf09077c372c87a525316d812a2c6efac47f42aabeb718db49a52e108b9da'],
+  'retail-wowup-optional-drops-premade-groups-filter': ['9a7a1419e7a015041ba2cc07c5338a3a88569f403da01114aa3c9cc824ee40b4'],
+  'magguuui-12-1-9-release': ['91661e59d09e8058ad4650452ef48c9a14058e698b131b01f9f437f11ae5f708'],
+}
+
+export function newsTextHash(article: { title: string, summary: string, body: string }): string {
+  return createHash('sha256')
+    .update(JSON.stringify([article.title, rewriteNewsPrivateLinks(article.summary), rewriteNewsPrivateLinks(article.body)]))
+    .digest('hex')
+}
+
+/**
+ * Replaces an outdated seed article with the corrected fixture, but only while the stored text is still
+ * exactly the old seed. An article edited in the admin keeps its text. Date and published flag stay.
+ */
+export function reviseOutdatedNewsSeeds(db: WebsiteBootDb, dir?: string): string[] {
+  const revised: string[] = []
+  for (const article of loadNewsSeedArticles(dir)) {
+    const outdated = NEWS_REVISED_SEED_HASHES[article.slug]
+    if (!outdated) continue
+    const row = db.select().from(newsArticles).where(eq(newsArticles.slug, article.slug)).get()
+    if (!row || !outdated.includes(newsTextHash(row))) continue
+    const sourceUrl = article.sourceUrl && isHttpUrl(article.sourceUrl) ? article.sourceUrl : null
+    db.update(newsArticles).set({
+      title: article.title,
+      summary: article.summary,
+      body: article.body,
+      sourceUrl,
+      sourceName: sourceUrl ? article.sourceName : null,
+      tags: JSON.stringify(article.tags),
+      updatedAt: new Date(),
+    }).where(eq(newsArticles.id, row.id)).run()
+    revised.push(article.slug)
+  }
+  if (revised.length > 0) console.log(`[Init] Corrected news seed article${revised.length === 1 ? '' : 's'}: ${revised.join(', ')}`)
+  return revised
 }
 
 /**

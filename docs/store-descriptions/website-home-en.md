@@ -7,7 +7,7 @@ Tone: short and factual. Prefer seed keys in `defaultContent.ts` or site admin /
 **title:** MagguuUI  
 **title2:** Full UI setup in one click.  
 **subtitle:** A native overhaul for EllesmereUI.  
-**badge:** Ready for WoW 12.1  
+**badge:** Ready for WoW 12.1.7  
 
 **description** (html-safe):
 

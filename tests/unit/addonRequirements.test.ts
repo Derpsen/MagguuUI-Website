@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
-import { DEFAULT_FAQS } from '../../server/database/defaultContent'
+import { ADDON_DEFAULTS } from '../../server/database/addonMetadata'
+import { DEFAULT_FAQS, DEFAULT_GUIDE_CONTENT } from '../../server/database/defaultContent'
 import { LEGACY_FAQ_MARKERS } from '../../server/utils/bootContentMarkers'
 import {
   EUI_MIN_VERSION,
@@ -12,6 +13,7 @@ import {
   WOW_INTERFACE_RETAIL,
   WOW_PATCH_RETAIL,
 } from '../../utils/addonRequirements'
+import { ABOUT_DEFAULTS } from '../../utils/pageCopyDefaults'
 
 describe('requirements shown on the site (values from Derpsen/MagguuUI main `d380428`, 2026-12-22)', () => {
   it('pins the values the addon repo states', () => {
@@ -27,18 +29,41 @@ describe('requirements shown on the site (values from Derpsen/MagguuUI main `d38
     const faq = DEFAULT_FAQS.find(entry => entry.question === 'Which WoW version does MagguuUI support?')
     assert.ok(faq)
     assert.ok(faq.answer.includes(`Interface ${WOW_INTERFACE_RETAIL} (WoW ${WOW_PATCH_RETAIL})`))
-    assert.ok(faq.answer.includes(`**EllesmereUI ${EUI_MIN_VERSION} or newer**`))
-    assert.ok(faq.answer.includes(`EllesmereUI ${EUI_TESTED_RETAIL}`))
+    assert.ok(faq.answer.includes('Install the **latest EllesmereUI**'))
+    assert.ok(faq.answer.includes(`technical minimum is EllesmereUI ${EUI_MIN_VERSION}`))
+    assert.ok(faq.answer.includes(`Retail profiles are currently tested with EllesmereUI ${EUI_TESTED_RETAIL}`))
+    assert.ok(faq.answer.includes(`Forever profiles with EllesmereUI ${EUI_TESTED_FOREVER}`))
     assert.doesNotMatch(faq.answer, /Classic and other flavors are not supported/)
     assert.ok(LEGACY_FAQ_MARKERS.some(m => m.category === 'general' && m.sortOrder === faq.sortOrder
       && m.marker === 'Classic and other flavors are not supported'))
   })
 
   it('home and Forever pages read the constants instead of hardcoding versions', () => {
-    const home = readFileSync(join(process.cwd(), 'pages/index.vue'), 'utf8')
-    assert.match(home, /EUI_MIN_VERSION/)
-    assert.doesNotMatch(home, /EllesmereUI 9\.0\.6/)
-    const forever = readFileSync(join(process.cwd(), 'pages/forever/index.vue'), 'utf8')
-    assert.match(forever, /EUI_TESTED_FOREVER/)
+    const page = (path: string) => readFileSync(join(process.cwd(), path), 'utf8')
+    for (const path of ['pages/index.vue', 'pages/guide.vue', 'pages/forever/index.vue', 'pages/forever/guide.vue', 'pages/forever/download.vue']) {
+      assert.match(page(path), /EUI_TESTED_(RETAIL|FOREVER)/, path)
+      assert.match(page(path), /latest (EllesmereUI|version)/i, path)
+      // The minimum is a technical limit, not the recommendation: it stays in the FAQ.
+      assert.doesNotMatch(page(path), /EUI_MIN_VERSION|9\.0\.6/, path)
+    }
+  })
+
+  it('recommends the latest EllesmereUI and names the minimum only as a limit', () => {
+    const texts = [...DEFAULT_GUIDE_CONTENT.map(e => e.value), ...DEFAULT_FAQS.map(f => f.answer), JSON.stringify(ABOUT_DEFAULTS), ...ADDON_DEFAULTS.map(a => a.description ?? '')]
+    for (const text of texts) {
+      assert.doesNotMatch(text, /9\.0\.6\+|9\.0\.6 or newer/)
+      if (text.includes(EUI_MIN_VERSION)) assert.match(text, /minimum/)
+    }
+    assert.equal(texts.filter(text => text.includes(EUI_MIN_VERSION)).length, 3)
+  })
+
+  it('makes no license claim and names both clients', () => {
+    const answer = (category: string, sortOrder: number) => DEFAULT_FAQS.find(f => f.category === category && f.sortOrder === sortOrder)!.answer
+    assert.doesNotMatch(DEFAULT_FAQS.map(f => f.answer).join(' '), /GPL|open source/i)
+    assert.match(answer('general', 1), /no paid tier, no premium content, and no ads/)
+    assert.match(answer('general', 0), /Retail and \[WoW Forever\]/)
+    assert.match(ABOUT_DEFAULTS.intro!.body!, /Retail and <a href="\/forever">WoW Forever<\/a>/)
+    assert.match(answer('addons', 4), /On \*\*Retail\*\*:[\s\S]*\]\(\/forever\/strings\)/)
+    assert.match(answer('addons', 7), /On \*\*Retail\*\*[\s\S]*Aggro Check[\s\S]*DoT Coverage/)
   })
 })

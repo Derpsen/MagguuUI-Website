@@ -40,7 +40,7 @@
       <template v-if="!editMode">
         <h1 class="mg-h1">{{ visibleTitle || 'Installation Guide' }}</h1>
         <p class="mg-lead">
-          {{ visibleSubtitle || `Download EllesmereUI ${EUI_MIN_VERSION}+ and MagguuUI from CurseForge, Wago, or WoWInterface. Open /mui and run Apply Magguu profiles. Everything except EllesmereUI is optional.` }}
+          {{ visibleSubtitle || 'Download the latest EllesmereUI and MagguuUI from CurseForge, Wago, or WoWInterface. Open /mui and run Apply Magguu profiles. Everything except EllesmereUI is optional.' }}
         </p>
         <!-- Only when no step carries the download (titles are edited in the admin): the header "Download" button leads here. -->
         <DownloadButtons v-if="!stepAids.includes('magguuui')" primary class="mt-6" />
@@ -96,6 +96,7 @@
                     Get EllesmereUI
                     <UIcon name="i-heroicons-arrow-up-right" class="w-4 h-4 opacity-70" aria-hidden="true" />
                   </a>
+                  <p class="mt-3 mg-small mg-muted" data-testid="guide-eui-tested">MagguuUI is tested with EllesmereUI {{ EUI_TESTED_RETAIL }} on Retail.</p>
                 </div>
                 <DownloadButtons v-else-if="stepAids[idx] === 'magguuui'" primary class="guide-step__aid" />
                 <div v-else-if="stepAids[idx] === 'packs'" class="guide-step__aid">
@@ -188,7 +189,7 @@
 <script setup lang="ts">
 import '~/assets/css/setup-guide.css'
 import type { Component } from 'vue'
-import { EUI_MIN_VERSION } from '~/utils/addonRequirements'
+import { EUI_TESTED_RETAIL } from '~/utils/addonRequirements'
 import { ELLESMEREUI_URL } from '~/utils/downloadLinks'
 import { guideStepAid, guideStepHtml, guideStepTitle } from '~/utils/guideSteps'
 
@@ -197,7 +198,7 @@ const { apiFetch } = useApi()
 const { isLoggedIn } = useAuth()
 usePublicPageSeo({
   title: 'Installation Guide',
-  description: 'Download EllesmereUI 9.0.6+ and MagguuUI from CurseForge, Wago, or WoWInterface, open /mui, and run Apply Magguu profiles.',
+  description: 'Download the latest EllesmereUI and MagguuUI from CurseForge, Wago, or WoWInterface, open /mui, and run Apply Magguu profiles.',
   path: '/guide',
 })
 const isAdmin = computed(() => {

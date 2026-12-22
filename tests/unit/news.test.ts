@@ -237,7 +237,7 @@ describe('embedded news seed catalog', () => {
     assert.equal(articles.filter(article => article.isPublished).length, articles.length - 1)
   })
 
-  it('seeds the MagguuUI notes from GitHub sources, labels the client and never calls an untagged state a release', () => {
+  it('seeds the MagguuUI notes from GitHub sources, labels the client and names the release that contains them', () => {
     const slugs = [
       'magguuui-12-1-9-release',
       'magguuui-wow-12-1-7-interface-120107',
@@ -255,7 +255,8 @@ describe('embedded news seed catalog', () => {
       assert.ok(article.tags.includes('magguuui'), slug)
       assert.ok(article.tags.some(tag => tag === 'retail' || tag === 'wow-forever'), slug)
       if (slug !== 'magguuui-12-1-9-release') {
-        assert.match(article.body, /not a tagged release/i, slug)
+        assert.match(`${article.title} ${article.summary} ${article.body}`, /v12\.1\.10/, slug)
+        assert.doesNotMatch(`${article.title} ${article.body}`, /not a tagged release|not yet in a release|latest tagged release/i, slug)
       }
     }
     assert.equal(new Set(articles.map(article => article.slug)).size, articles.length)

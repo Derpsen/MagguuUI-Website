@@ -32,7 +32,7 @@
               <template v-if="idx === 0">
                 <div class="mg-prose guide-step__content">
                   <p>
-                    Install EllesmereUI {{ EUI_MIN_VERSION }} or newer and MagguuUI for your WoW Forever installation, for example with WowUp.
+                    Install the latest EllesmereUI and MagguuUI for your WoW Forever installation, for example with WowUp. On Forever, MagguuUI is tested with EllesmereUI {{ EUI_TESTED_FOREVER }}.
                     MagguuUI consists of four AddOns folders. Leave all of them enabled.
                   </p>
                 </div>
@@ -93,7 +93,7 @@
 
 <script setup lang="ts">
 import '~/assets/css/setup-guide.css'
-import { EUI_MIN_VERSION } from '~/utils/addonRequirements'
+import { EUI_TESTED_FOREVER } from '~/utils/addonRequirements'
 import { FOREVER_OPTIONAL_ADDONS, FOREVER_STARTER_ADDONS } from '~/utils/foreverWowup'
 
 usePublicPageSeo({

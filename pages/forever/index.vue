@@ -16,7 +16,7 @@
           <ol class="forever-steps">
             <li>
               <span class="forever-steps__n" aria-hidden="true">1</span>
-              <p>Install <a :href="ELLESMEREUI_URL" target="_blank" rel="noopener noreferrer" class="mg-link">EllesmereUI</a> and MagguuUI for your WoW Forever installation.</p>
+              <p>Install <a :href="ELLESMEREUI_URL" target="_blank" rel="noopener noreferrer" class="mg-link">the latest EllesmereUI</a> and MagguuUI for your WoW Forever installation.</p>
             </li>
             <li>
               <span class="forever-steps__n" aria-hidden="true">2</span>
@@ -72,8 +72,8 @@
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">EllesmereUI</th>
-              <td role="cell" data-testid="forever-eui-requirement">{{ EUI_MIN_VERSION }} or newer, currently tested with {{ EUI_TESTED_FOREVER }}</td>
-              <td role="cell">{{ EUI_MIN_VERSION }} or newer, currently tested with {{ EUI_TESTED_RETAIL }}</td>
+              <td role="cell" data-testid="forever-eui-requirement">Latest version, tested with {{ EUI_TESTED_FOREVER }}</td>
+              <td role="cell">Latest version, tested with {{ EUI_TESTED_RETAIL }}</td>
             </tr>
             <tr role="row">
               <th role="rowheader" scope="row">Client interface</th>
@@ -123,7 +123,7 @@
 <script setup lang="ts">
 import '~/assets/css/setup-guide.css'
 import { CURRENT_ADDON_VERSION } from '~/utils/currentAddonVersion'
-import { EUI_MIN_VERSION, EUI_TESTED_FOREVER, EUI_TESTED_RETAIL, WOW_INTERFACE_FOREVER, WOW_INTERFACE_RETAIL } from '~/utils/addonRequirements'
+import { EUI_TESTED_FOREVER, EUI_TESTED_RETAIL, WOW_INTERFACE_FOREVER, WOW_INTERFACE_RETAIL } from '~/utils/addonRequirements'
 import { ELLESMEREUI_URL } from '~/utils/downloadLinks'
 import { FOREVER_OPTIONAL_ADDONS, FOREVER_STARTER_ADDONS } from '~/utils/foreverWowup'
 

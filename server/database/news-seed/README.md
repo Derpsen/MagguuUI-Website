@@ -10,7 +10,8 @@ image copies only `.output`, so production boot reads the embedded catalog,
 not this folder. `.dockerignore`'s `*.md` matches only at the context root
 and never excluded these fixtures from the build.
 
-Boot inserts a slug at most once: it never overwrites an admin edit, and a
+Boot inserts a slug at most once (corrections: see `NEWS_REVISED_SEED_HASHES`
+in `docs/news.md`): it never overwrites an admin edit, and a
 slug recorded in `news_seed_markers` (including after an admin delete) never
 comes back.
 

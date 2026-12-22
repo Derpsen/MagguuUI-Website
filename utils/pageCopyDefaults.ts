@@ -25,7 +25,7 @@ export const ABOUT_DEFAULTS: PageCopyDefaults = {
   header: { eyebrow: 'Project', title: 'About' },
   intro: {
     title: 'What is MagguuUI?',
-    body: '<p>MagguuUI is a native overhaul for <strong>EllesmereUI</strong> on World of Warcraft Retail. Designed for 4K. It has no standalone installer and no options window of its own; Setup opens inside EllesmereUI. Everything lives in EllesmereUI under MagguuUI → Options.</p><p>Download <strong>EllesmereUI 9.0.6+</strong> and MagguuUI from CurseForge, Wago, or WoWInterface, and leave them enabled. BigWigs, Northern Sky, EXBoss, Whisper Messenger, Waypoint UI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack, and Smart Reminders are optional. MagguuUI sets them up when they are installed and skips them otherwise.</p>',
+    body: '<p>MagguuUI is a native overhaul for <strong>EllesmereUI</strong> on World of Warcraft Retail and <a href="/forever">WoW Forever</a>. Both use the same download, and their profiles stay separate. Designed for 4K. It has no standalone installer and no options window of its own; Setup opens inside EllesmereUI. Everything lives in EllesmereUI under MagguuUI → Options.</p><p>Download the latest <strong>EllesmereUI</strong> and MagguuUI from CurseForge, Wago, or WoWInterface, and leave them enabled. BigWigs, Northern Sky, EXBoss, Whisper Messenger, Waypoint UI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack, and Smart Reminders are optional. MagguuUI sets them up when they are installed and skips them otherwise.</p>',
   },
   features: {
     title: 'What it does',

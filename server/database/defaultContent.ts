@@ -1,9 +1,12 @@
+import { EUI_MIN_VERSION, EUI_TESTED_FOREVER, EUI_TESTED_RETAIL, WOW_INTERFACE_RETAIL, WOW_PATCH_RETAIL } from '../../utils/addonRequirements'
+
+// A changed default reaches an existing database only through an exact marker in bootContentMarkers.ts.
 export const DEFAULT_HOME_CONTENT = [
   { page: 'home', section: 'hero', key: 'title', value: 'MagguuUI', type: 'text', sortOrder: 0, locale: 'en' },
   { page: 'home', section: 'hero', key: 'title2', value: 'One click, and your screen looks like this.', type: 'text', sortOrder: 1, locale: 'en' },
   { page: 'home', section: 'hero', key: 'subtitle', value: 'A native overhaul for EllesmereUI.', type: 'text', sortOrder: 2, locale: 'en' },
   { page: 'home', section: 'hero', key: 'description', value: 'MagguuUI sets up EllesmereUI and the addons around it: frames, cooldowns, action bars and boss timers. Built for WoW Retail at 4K.', type: 'html', sortOrder: 3, locale: 'en' },
-  { page: 'home', section: 'hero', key: 'badge', value: 'Ready for WoW 12.1', type: 'text', sortOrder: 4, locale: 'en' },
+  { page: 'home', section: 'hero', key: 'badge', value: `Ready for WoW ${WOW_PATCH_RETAIL}`, type: 'text', sortOrder: 4, locale: 'en' },
 
   { page: 'home', section: 'features', key: 'feature_1_title', value: 'Native Ellesmere setup', type: 'text', sortOrder: 0, locale: 'en' },
   { page: 'home', section: 'features', key: 'feature_1_text', value: '<ul><li><strong>Options</strong> — Setup, Skinning, QoL</li><li><strong>Apply Magguu profiles</strong> — profile, settings, and installed companions</li><li><strong>Magguu Settings</strong> — overlay and QoL only</li><li><strong>Load on this character</strong> — activate the profiles on an alt</li><li>Open with <code>/mui</code>. Tools with <code>/mui tools</code></li></ul>', type: 'html', sortOrder: 1, locale: 'en' },
@@ -27,7 +30,7 @@ export const DEFAULT_HOME_CONTENT = [
   { page: 'home', section: 'hero', key: 'title2', value: 'Komplettes UI-Setup mit einem Klick.', type: 'text', sortOrder: 1, locale: 'de' },
   { page: 'home', section: 'hero', key: 'subtitle', value: 'Ein natives Overhaul für EllesmereUI.', type: 'text', sortOrder: 2, locale: 'de' },
   { page: 'home', section: 'hero', key: 'description', value: 'Natives <strong>EllesmereUI</strong>-Modul für WoW Retail. Für 4K ausgelegt. EllesmereUI und MagguuUI bei CurseForge, Wago oder WoWInterface laden, <code>/mui</code> öffnen und <strong>Magguu-Profile übernehmen</strong>.', type: 'html', sortOrder: 3, locale: 'de' },
-  { page: 'home', section: 'hero', key: 'badge', value: 'Bereit für WoW 12.1', type: 'text', sortOrder: 4, locale: 'de' },
+  { page: 'home', section: 'hero', key: 'badge', value: `Bereit für WoW ${WOW_PATCH_RETAIL}`, type: 'text', sortOrder: 4, locale: 'de' },
 
   { page: 'home', section: 'features', key: 'feature_1_title', value: 'Natives Ellesmere-Setup', type: 'text', sortOrder: 0, locale: 'de' },
   { page: 'home', section: 'features', key: 'feature_1_text', value: '<ul><li><strong>Optionen</strong> — Setup, Skinning, QoL</li><li><strong>Magguu-Profile übernehmen</strong> — Profil, Settings und installierte Begleiter</li><li><strong>Magguu Settings</strong> — nur Overlay und QoL</li><li><strong>Profile laden</strong> — auf diesem Charakter aktivieren</li><li>Öffnen mit <code>/mui</code>. Tools mit <code>/mui tools</code></li></ul>', type: 'html', sortOrder: 1, locale: 'de' },
@@ -50,10 +53,10 @@ export const DEFAULT_HOME_CONTENT = [
 
 export const DEFAULT_GUIDE_CONTENT = [
   { page: 'guide', section: 'intro', key: 'title', value: 'Installation Guide', locale: 'en', type: 'text', sortOrder: 0 },
-  { page: 'guide', section: 'intro', key: 'text', value: 'Download EllesmereUI 9.0.6+ and MagguuUI from CurseForge, Wago, or WoWInterface. Open /mui and run Apply Magguu profiles. Everything except EllesmereUI is optional.', locale: 'en', type: 'text', sortOrder: 1 },
+  { page: 'guide', section: 'intro', key: 'text', value: 'Download the latest EllesmereUI and MagguuUI from CurseForge, Wago, or WoWInterface. Open /mui and run Apply Magguu profiles. Everything except EllesmereUI is optional.', locale: 'en', type: 'text', sortOrder: 1 },
 
   { page: 'guide', section: 'steps', key: 'step_1_title', value: '1. Install EllesmereUI', locale: 'en', type: 'text', sortOrder: 10 },
-  { page: 'guide', section: 'steps', key: 'step_1', value: 'Install **EllesmereUI 9.0.6+** from CurseForge, Wago, or WoWInterface and keep it enabled. MagguuUI will not load without it. MagguuUI Setup opens on that login instead of the Ellesmere start popup.', locale: 'en', type: 'markdown', sortOrder: 11 },
+  { page: 'guide', section: 'steps', key: 'step_1', value: 'Install the latest **EllesmereUI** from CurseForge, Wago, or WoWInterface. Keep it enabled and up to date. MagguuUI will not load without it. MagguuUI Setup opens on that login instead of the Ellesmere start popup.', locale: 'en', type: 'markdown', sortOrder: 11 },
 
   { page: 'guide', section: 'steps', key: 'step_2_title', value: '2. Install MagguuUI', locale: 'en', type: 'text', sortOrder: 20 },
   { page: 'guide', section: 'steps', key: 'step_2', value: 'Download **MagguuUI** from CurseForge, Wago, or WoWInterface. Leave it enabled next to EllesmereUI.', locale: 'en', type: 'markdown', sortOrder: 21 },
@@ -65,7 +68,7 @@ export const DEFAULT_GUIDE_CONTENT = [
   { page: 'guide', section: 'steps', key: 'step_4', value: 'Open MagguuUI with `/mui` (or EllesmereUI → MagguuUI → Options → Setup).\n\n- **Apply Magguu profiles** (gold) — fresh install: Magguu Ellesmere profile at scale `0.58`, Magguu Settings, companions if present, class layouts, HUD layout MagguuUI once\n- **Apply Magguu Settings** — overlay/QoL only (does not re-import profiles)\n- **Load on this character** — activate Magguu profiles on this character\n- Setup import buttons (each while that addon is installed): BigWigs, Northern Sky, EXBoss, Smart Reminders, Whisper Messenger, Waypoint UI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack. LittleWigs uses the BigWigs settings\n\nWait until out of combat. Alts can load the same profiles on login.', locale: 'en', type: 'markdown', sortOrder: 41 },
 
   { page: 'guide', section: 'steps', key: 'step_5_title', value: '5. Skinning and QoL', locale: 'en', type: 'text', sortOrder: 50 },
-  { page: 'guide', section: 'steps', key: 'step_5', value: 'In **MagguuUI → Options**:\n\n- **Skinning** — NAMES & COLORS: two-tone unit-frame / party-raid names (default + class color), class-colored keybinds\n- **QoL** — Death Release, Co-Tank, stealth/stance, spell alerts, party/raid item level, Smart Tab, Quick Focus, audio switcher, Boiling Point, Targeted Spell Bars', locale: 'en', type: 'markdown', sortOrder: 51 },
+  { page: 'guide', section: 'steps', key: 'step_5', value: 'In **MagguuUI → Options**:\n\n- **Skinning** — NAMES & COLORS: two-tone unit-frame / party-raid names (default + class color), class-colored keybinds\n- **QoL** — Death Release, Co-Tank, stealth/stance, spell alerts, party/raid item level, Smart Tab, Quick Focus, audio switcher, Boiling Point, Targeted Spell Bars\n- **Aggro Check** (Retail) — a big warning while enemies attack you. It has its own page and is off until you turn it on\n- **DoT Coverage** (Retail) — counts how many enemies have your DoTs. It has its own page and is on by default', locale: 'en', type: 'markdown', sortOrder: 51 },
 
   { page: 'guide', section: 'steps', key: 'step_6_title', value: '6. Commands and tools', locale: 'en', type: 'text', sortOrder: 60 },
   { page: 'guide', section: 'steps', key: 'step_6', value: '**Commands:** `/mui` · `/mui setup` · `/mui qol` · `/mui tools` (or five clicks on the EllesmereUI banner at the top of the options).\n\nAfter a Cooldown Viewer import, confirm the Ellesmere reload when prompted.', locale: 'en', type: 'markdown', sortOrder: 61 },
@@ -75,7 +78,7 @@ export const DEFAULT_FAQS = [
   {
     category: 'general',
     question: 'What is MagguuUI?',
-    answer: `MagguuUI is a **native overhaul and curated profile companion for EllesmereUI** on World of Warcraft Retail.
+    answer: `MagguuUI is a **native overhaul and curated profile companion for EllesmereUI** on World of Warcraft Retail and [WoW Forever](/forever). Both use the same download, and their profiles stay separate.
 
 It has no standalone installer and no options window of its own. Everything lives in EllesmereUI under **MagguuUI → Options**, and that Setup tab is what opens on your first login.
 
@@ -85,7 +88,7 @@ Download EllesmereUI and MagguuUI from CurseForge, Wago, or WoWInterface, open \
   {
     category: 'general',
     question: 'Is MagguuUI free?',
-    answer: `**Yes — free and open source** under the GPL v3.0 license.
+    answer: `**Yes, MagguuUI is free.**
 
 You can download it from:
 - [CurseForge](https://www.curseforge.com/wow/addons/magguuui)
@@ -100,10 +103,10 @@ There is no paid tier, no premium content, and no ads.`,
     question: 'Which addons do I actually need?',
     answer: `You need two things:
 
-- **EllesmereUI 9.0.6+** — required host UI
+- **EllesmereUI**, the latest version — required host UI
 - **MagguuUI**, from CurseForge, Wago, or WoWInterface. Leave it enabled.
 
-**BigWigs**, **LittleWigs**, and **Northern Sky Raid Tools** are optional. MagguuUI configures them when they are installed and skips them otherwise. Optional Magguu profiles also include EXBoss, Whisper Messenger, Waypoint UI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack, and Smart Reminders.`,
+**BigWigs**, **LittleWigs**, and **Northern Sky Raid Tools** are optional. MagguuUI configures them when they are installed and skips them otherwise. On Retail, optional Magguu profiles also include EXBoss, Whisper Messenger, Waypoint UI, HandyNotes, Talent Tree Tweaks, GTFO, BugSack, and Smart Reminders.`,
     sortOrder: 2,
   },
   {
@@ -117,9 +120,9 @@ If a MagguuUI profile from a previous install is found, the import will ask befo
   {
     category: 'general',
     question: 'Which WoW version does MagguuUI support?',
-    answer: `MagguuUI targets **WoW Retail 12.1**. The newest build in its TOC is Interface 120107 (WoW 12.1.7), and it still loads on Midnight 12.0. The same download also covers [WoW Forever](/forever).
+    answer: `MagguuUI targets **WoW Retail 12.1**. The newest build in its TOC is Interface ${WOW_INTERFACE_RETAIL} (WoW ${WOW_PATCH_RETAIL}), and it still loads on Midnight 12.0. The same download also covers [WoW Forever](/forever).
 
-It needs **EllesmereUI 9.0.6 or newer**. The Retail profiles are currently tested with EllesmereUI 10.2.3. The Forever profiles are currently tested with EllesmereUI 10.2.2. Other Classic clients are not supported.`,
+Install the **latest EllesmereUI** and keep it up to date. The Retail profiles are currently tested with EllesmereUI ${EUI_TESTED_RETAIL}, the Forever profiles with EllesmereUI ${EUI_TESTED_FOREVER}. The technical minimum is EllesmereUI ${EUI_MIN_VERSION}. Other Classic clients are not supported.`,
     sortOrder: 4,
   },
 
@@ -128,7 +131,7 @@ It needs **EllesmereUI 9.0.6 or newer**. The Retail profiles are currently teste
     question: 'How do I set up MagguuUI from scratch?',
     answer: `Four steps:
 
-1. Install **EllesmereUI 9.0.6+** and leave it enabled
+1. Install the latest **EllesmereUI** and leave it enabled
 2. Install **MagguuUI** from CurseForge, Wago, or WoWInterface and leave it enabled
 3. Optionally install the WowUp starter and optional packs (Retail and Forever lists differ), or install those addons yourself. MagguuUI skips anything that is not installed
 4. Log in, type \`/mui\`, and run **Apply Magguu profiles** on Setup. Use **Magguu Settings** (overlay/QoL only) and **Load on this character** (activate only) side by side, and copy WowUp packs from the same tab
@@ -225,8 +228,12 @@ On a new character MagguuUI asks whether to load those profiles onto the alt.`,
 
 Copy the packs from Magguu **Setup** (\`/mui\`) and paste them in [WowUp](https://wowup.io/). The Strings page is a backup of the same strings. MagguuUI shows a copy popup; it does not install addons itself.
 
+On **Retail**:
+
 - **Starter pack** — EllesmereUI, MagguuUI, BigWigs, LittleWigs, Northern Sky, EXBoss, and EXCore
 - **Optional pack** — BugGrabber, BugSack, HandyNotes, HandyNotes MapNotes, MDT, Raider.IO, Simulationcraft, Talent Tree Tweaks, Whisper Messenger, Waypoint UI, GTFO, Auctionator, and Smart Reminders
+
+**WoW Forever** has its own packs. Copy them from [Forever packs](/forever/strings).
 
 WowUp copy buttons turn green when every addon in that pack is installed. They are recommendations, not requirements.`,
     sortOrder: 4,
@@ -263,6 +270,11 @@ Open them with \`/mui tools\` or \`/mui export\`. Click the EllesmereUI banner a
 - Audio device switcher on the Ellesmere speaker icon
 - Boiling Point (Blood Death Knight echo bar)
 - Targeted Spell Bars
+
+On **Retail**, two more features have their own page next to QoL:
+
+- **Aggro Check** — a big AGGRO warning while enemies attack you, not in tank specs. It is off until you turn it on, and by default it only warns in Mythic+
+- **DoT Coverage** — counts how many enemies have your DoT, for every DoT class. It is on by default, and you pick the tracked debuffs per class and spec
 
 Settings are stored in the MagguuUI Ellesmere profile. **Magguu Settings** also turns on MagguuUI extras such as quick loot, skip cinematics, hide talking head, and auto repair — overlay/QoL only, no Ellesmere reimport. MagguuUI_EUI keeps Boiling Point; TopBar, Hearth-Picker, and MagguuUI FPS/MS are not shipped. Tooltips stay at the MagguuUI exported position and do not follow the mouse.`,
     sortOrder: 7,
@@ -311,7 +323,7 @@ You can still change scale later in EllesmereUI; MagguuUI will not keep rewritin
     question: "Apply Magguu profiles didn't do anything",
     answer: `Check these:
 
-1. **EllesmereUI 9.0.6+ is installed and enabled**
+1. **EllesmereUI is installed, enabled and up to date.** Use the latest version; ${EUI_MIN_VERSION} is the minimum
 2. **MagguuUI is installed and enabled**
 3. **You are out of combat**
 4. **Ellesmere import popups** — confirm those. MagguuUI accepts the BigWigs MagguuUI popup for you
@@ -324,7 +336,7 @@ Re-open Setup with \`/mui\` and run **Apply Magguu profiles** again.`,
     question: 'MagguuUI does not appear in EllesmereUI',
     answer: `MagguuUI registers through Ellesmere's module API and will not load without it.
 
-Confirm EllesmereUI 9.0.6 or newer and MagguuUI are enabled, then \`/reload\`. Open with \`/mui\` rather than looking for a minimap button.`,
+Update EllesmereUI to the latest version (${EUI_MIN_VERSION} is the minimum), confirm that EllesmereUI and MagguuUI are enabled, then \`/reload\`. Open with \`/mui\` rather than looking for a minimap button.`,
     sortOrder: 1,
   },
   {

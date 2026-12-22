@@ -21,7 +21,7 @@ import { DEFAULT_CONTENT_LOCALE } from '../../server/utils/contentLocales'
 import { BOOT_INDEX_STATEMENTS } from '../../server/utils/bootMigrations'
 import { LEGACY_CONTENT_MARKERS, LEGACY_FAQ_MARKERS } from '../../server/utils/bootContentMarkers'
 import { runWebsiteBoot } from '../../server/utils/websiteBoot'
-import { loadNewsSeedArticles } from '../../server/utils/bootNews'
+import { NEWS_REVISED_SEED_HASHES, loadNewsSeedArticles, newsTextHash } from '../../server/utils/bootNews'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(here, '../..')
@@ -294,6 +294,96 @@ describe('website boot characterization', () => {
     const row = sqlite.prepare('SELECT content FROM changelogs WHERE version = ?').get(CURRENT_ADDON_CHANGELOG.version) as { content: string }
     assert.equal(row.content, CURRENT_ADDON_CHANGELOG.content)
     assert.match(row.content, /Starter EllesmereUI, MagguuUI, BigWigs, LittleWigs\. Optional Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever, Layer-Swap\./)
+  })
+
+  it('no substring marker matches the current default, or an admin edit would be reset on every start', () => {
+    for (const item of LEGACY_FAQ_MARKERS) {
+      if ('exact' in item && item.exact) continue
+      const now = DEFAULT_FAQS.find(f => f.category === item.category && f.sortOrder === item.sortOrder)
+      assert.ok(!`${now?.question}\n${now?.answer}`.includes(item.marker), `${item.category}:${item.sortOrder} ${item.marker}`)
+    }
+    for (const item of LEGACY_CONTENT_MARKERS) {
+      if ('exact' in item && item.exact) continue
+      const locale = 'locale' in item && item.locale ? item.locale : DEFAULT_CONTENT_LOCALE
+      const now = DEFAULT_SITE_CONTENT.find(e => e.page === item.page && e.section === item.section && e.key === item.key && e.locale === locale)
+      assert.ok(!now?.value.includes(item.marker), `${item.section}:${item.key} ${item.marker}`)
+    }
+  })
+
+  it('every exact marker replaces the untouched old default and keeps an edited one', () => {
+    const { sqlite, db } = fresh()
+    boot(db, sqlite)
+    const content = LEGACY_CONTENT_MARKERS.filter(item => 'exact' in item && item.exact)
+    const answers = LEGACY_FAQ_MARKERS.filter(item => 'exact' in item && item.exact)
+    for (const key of ['badge', 'text', 'step_1', 'step_5']) assert.ok(content.some(item => item.key === key), key)
+    assert.equal(answers.length, 9)
+    const setContent = sqlite.prepare('UPDATE site_content SET value = ? WHERE page = ? AND section = ? AND key = ? AND locale = ?')
+    const getContent = sqlite.prepare('SELECT value FROM site_content WHERE page = ? AND section = ? AND key = ? AND locale = ?')
+    const setFaq = sqlite.prepare('UPDATE faqs SET answer = ? WHERE category = ? AND sort_order = ?')
+    const getFaq = sqlite.prepare('SELECT answer FROM faqs WHERE category = ? AND sort_order = ?')
+    for (const item of content) {
+      const locale = 'locale' in item && item.locale ? item.locale : DEFAULT_CONTENT_LOCALE
+      const where = [item.page, item.section, item.key, locale] as const
+      const now = DEFAULT_SITE_CONTENT.find(e => e.page === item.page && e.section === item.section && e.key === item.key && e.locale === locale)!.value
+      assert.notEqual(now, item.marker)
+      for (const [stored, expected] of [[item.marker, now], [`${item.marker} Edited in the admin.`, `${item.marker} Edited in the admin.`]] as const) {
+        setContent.run(stored, ...where)
+        boot(db, sqlite)
+        assert.equal((getContent.get(...where) as { value: string }).value, expected, `${item.section}:${item.key}:${locale}`)
+      }
+      setContent.run(now, ...where)
+    }
+    for (const item of answers) {
+      const now = DEFAULT_FAQS.find(f => f.category === item.category && f.sortOrder === item.sortOrder)!.answer
+      assert.notEqual(now, item.marker)
+      for (const [stored, expected] of [[item.marker, now], [`${item.marker} Edited in the admin.`, `${item.marker} Edited in the admin.`]] as const) {
+        setFaq.run(stored, item.category, item.sortOrder)
+        boot(db, sqlite)
+        assert.equal((getFaq.get(item.category, item.sortOrder) as { answer: string }).answer, expected, `${item.category}:${item.sortOrder}`)
+      }
+      setFaq.run(now, item.category, item.sortOrder)
+    }
+  })
+
+  it('corrects an outdated news seed only while its text is unedited, and keeps date and published flag', () => {
+    const { sqlite, db } = fresh()
+    boot(db, sqlite)
+    const slug = 'magguuui-ellesmereui-10-0-7-check'
+    const old = JSON.parse(readFileSync(join(repoRoot, 'tests/fixtures/news-seed-before-2026-12-22.json'), 'utf8')) as { title: string, summary: string, body: string }
+    assert.ok(NEWS_REVISED_SEED_HASHES[slug]!.includes(newsTextHash(old)))
+    const set = sqlite.prepare('UPDATE news_articles SET title = ?, summary = ?, body = ?, published_at = 5, is_published = 0 WHERE slug = ?')
+    const get = () => sqlite.prepare('SELECT title, body, published_at AS publishedAt, is_published AS isPublished FROM news_articles WHERE slug = ?').get(slug) as { title: string, body: string, publishedAt: number, isPublished: number }
+
+    set.run(old.title, old.summary, `${old.body} Edited.`, slug)
+    boot(db, sqlite)
+    assert.equal(get().title, old.title)
+
+    set.run(old.title, old.summary, old.body, slug)
+    const logs = boot(db, sqlite)
+    assert.ok(logs.includes(`[Init] Corrected news seed article: ${slug}`), logs.join('\n'))
+    const seed = loadNewsSeedArticles().find(article => article.slug === slug)!
+    assert.equal(get().title, seed.title)
+    assert.match(get().body, /^\*\*Update, December 22, 2026:\*\*/)
+    assert.deepEqual([get().publishedAt, get().isPublished], [5, 0])
+    assert.ok(!boot(db, sqlite).some(line => line.includes('Corrected news')))
+    for (const [revised, hashes] of Object.entries(NEWS_REVISED_SEED_HASHES)) {
+      const current = loadNewsSeedArticles().find(article => article.slug === revised)
+      assert.ok(current, revised)
+      assert.ok(!hashes.includes(newsTextHash(current)), revised)
+    }
+  })
+
+  it('hides the retired PremadeGroupsFilter profile once, keeps the row and respects a later publish', () => {
+    const { sqlite, db } = fresh()
+    const add = sqlite.prepare("INSERT INTO profiles (addon, profile, string, is_visible) VALUES (?, 'Default', 'x', 1)")
+    add.run('PremadeGroupsFilter')
+    add.run('BigWigs')
+    const visible = () => sqlite.prepare('SELECT addon, is_visible AS v FROM profiles ORDER BY addon').all()
+    assert.ok(boot(db, sqlite).includes('[Init] Unpublished 1 retired addon profile'))
+    assert.deepEqual(visible(), [{ addon: 'BigWigs', v: 1 }, { addon: 'PremadeGroupsFilter', v: 0 }])
+    sqlite.prepare("UPDATE profiles SET is_visible = 1 WHERE addon = 'PremadeGroupsFilter'").run()
+    boot(db, sqlite)
+    assert.deepEqual(visible(), [{ addon: 'BigWigs', v: 1 }, { addon: 'PremadeGroupsFilter', v: 1 }])
   })
 
   it('NUXT_SYNC_SEEDED_CONTENT overwrites matching keys; without the flag unmarked copy stays', () => {

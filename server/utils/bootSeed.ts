@@ -153,7 +153,10 @@ export function seedAndRepairFaqs(db: WebsiteBootDb, shouldSyncSeededContent: bo
         if (existing.question === replacement.question
           && existing.answer === replacement.answer
           && existing.isVisible === true) continue
-        if (!existing.question.includes(legacy.marker) && !existing.answer.includes(legacy.marker)) continue
+        const stale = 'exact' in legacy && legacy.exact
+          ? existing.answer.trim() === legacy.marker
+          : existing.question.includes(legacy.marker) || existing.answer.includes(legacy.marker)
+        if (!stale) continue
 
         db.update(faqs)
           .set({

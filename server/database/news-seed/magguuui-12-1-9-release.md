@@ -13,7 +13,9 @@ sources:
   - https://github.com/Derpsen/MagguuUI/blob/v12.1.9/CHANGELOG.md
 ---
 
-MagguuUI v12.1.9 was published on November 8, 2026. It is the latest tagged MagguuUI release. Entries below are labeled **Retail**, **WoW Forever**, or **Both**; the Retail and Forever profiles and settings stay fully separate.
+**Update, December 22, 2026:** v12.1.10 replaced this version on December 3, 2026. The [Changelog](/changelog) lists what is new.
+
+MagguuUI v12.1.9 was published on November 8, 2026. It was the latest MagguuUI release until v12.1.10. Entries below are labeled **Retail**, **WoW Forever**, or **Both**; the Retail and Forever profiles and settings stay fully separate.
 
 ## Retail
 
@@ -40,7 +42,7 @@ MagguuUI v12.1.9 was published on November 8, 2026. It is the latest tagged Magg
 
 ## What this means for your UI / MagguuUI
 
-Leave MagguuUI, MagguuUI [Data], MagguuUI [EUI] and MagguuUI [Media] enabled. EllesmereUI 9.0.6 or newer must be installed and enabled. If an older MagguuUI still has Data, EUI or Media folders inside the MagguuUI folder, delete those nested copies and keep the sibling addons. Type `/mui` to open MagguuUI.
+Leave MagguuUI, MagguuUI [Data], MagguuUI [EUI] and MagguuUI [Media] enabled. The latest EllesmereUI must be installed and enabled. If an older MagguuUI still has Data, EUI or Media folders inside the MagguuUI folder, delete those nested copies and keep the sibling addons. Type `/mui` to open MagguuUI.
 
 ## Sources
 

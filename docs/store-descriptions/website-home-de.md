@@ -7,7 +7,7 @@ Ton wie EN: klar, kurz, ohne Marketing-Floskeln. Für Admin /home oder Seed `def
 **title:** MagguuUI  
 **title2:** Komplettes UI-Setup mit einem Klick.  
 **subtitle:** Ein natives Overhaul für EllesmereUI.  
-**badge:** Bereit für WoW 12.1  
+**badge:** Bereit für WoW 12.1.7  
 
 **description** (html-sicher):
 

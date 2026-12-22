@@ -35,7 +35,7 @@ export const ADDON_DEFAULTS: AddonDefault[] = [
     name: 'EllesmereUI',
     category: 'required',
     emoji: '🎨',
-    description: 'Required. Install it from CurseForge, Wago, or WoWInterface. MagguuUI needs EllesmereUI 9.0.6 or newer.',
+    description: 'Required. Install the latest version from CurseForge, Wago, or WoWInterface. MagguuUI will not load without it.',
     url: `${CF}/ellesmereui`,
     sortOrder: 0,
   },

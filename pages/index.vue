@@ -35,7 +35,7 @@
           <li v-for="(step, index) in heroSteps" :key="index"><SafeHtml class="home-step" :html="step" /></li>
         </ol>
         <p class="mt-6 mg-muted">
-          Needs EllesmereUI {{ EUI_MIN_VERSION }} or newer, tested with {{ EUI_TESTED_RETAIL }} on WoW {{ WOW_PATCH_RETAIL }}.
+          Install the latest EllesmereUI. MagguuUI is tested with {{ EUI_TESTED_RETAIL }} on WoW {{ WOW_PATCH_RETAIL }}.
           <NuxtLink to="/guide" class="mg-link" data-cta="hero-setup">Read the installation guide</NuxtLink>
         </p>
       </div>
@@ -119,7 +119,7 @@
 import { isPrivateRepoUrl } from '~/utils/privateRepoLinks'
 import { trackCopy } from '~/utils/beacon'
 import { copyTextToClipboard } from '~/utils/clipboard'
-import { EUI_MIN_VERSION, EUI_TESTED_RETAIL, WOW_PATCH_RETAIL } from '~/utils/addonRequirements'
+import { EUI_TESTED_RETAIL, WOW_PATCH_RETAIL } from '~/utils/addonRequirements'
 import { buildPublicUrl } from '~/utils/publicSite'
 import {
   PROFILE_KEY_BY_SLUG,

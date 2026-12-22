@@ -38,7 +38,10 @@ running container). `.dockerignore`'s `*.md` pattern matches only at the
 context root, so the seed markdown was never excluded from the build context.
 
 Boot inserts each slug at most once. A row in `news_seed_markers` records
-that the slug has already been offered. Admin edits are never overwritten,
+that the slug has already been offered. To correct a published seed, add the old
+text's `newsTextHash()` to `NEWS_REVISED_SEED_HASHES` in `bootNews.ts` and edit the
+fixture: boot replaces the row only while its text is still the old seed, and
+keeps date and published flag. Admin edits are never overwritten,
 and a deleted article is not re-inserted on a later boot. If a renamed seed
 leaves a published row under the old slug (for example
 `echoes-of-the-worldcore-announced` after the December 1 rename), boot

@@ -2,7 +2,7 @@
 title: "Retail: Premade Groups Filter Leaves MagguuUI and the WowUp Optional Pack"
 slug: retail-wowup-optional-drops-premade-groups-filter
 date: 2026-11-19
-summary: "Retail only: Premade Groups Filter is no longer part of MagguuUI, because EllesmereUI covers group finder filtering. The Optional pack now has 13 addons."
+summary: "Retail only: since v12.1.10, Premade Groups Filter is no longer part of MagguuUI. EllesmereUI covers group finder filtering. The Optional pack has 13 addons."
 tags:
   - magguuui
   - retail
@@ -12,9 +12,9 @@ sources:
   - https://github.com/Derpsen/MagguuUI/commit/ae261f19faba4e3b32a051a2942cebf454e1dcc5
 ---
 
-On November 19, 2026, MagguuUI removed Premade Groups Filter from its **Retail** setup. EllesmereUI now covers group finder filtering, so MagguuUI no longer ships anything for it.
+**Update, December 22, 2026:** The change is part of MagguuUI v12.1.10, released on December 3, 2026.
 
-**This is not a tagged release.** The change is on MagguuUI's main branch. The latest tagged release, v12.1.9 from November 8, 2026, still lists Premade Groups Filter in its notes. The WowUp Optional collection on this site already reflects the change.
+On November 19, 2026, MagguuUI removed Premade Groups Filter from its **Retail** setup. EllesmereUI now covers group finder filtering, so MagguuUI no longer ships anything for it.
 
 ## What changed on Retail
 
@@ -34,4 +34,4 @@ MagguuUI does not uninstall Premade Groups Filter or change its settings; it jus
 ## Sources
 
 - [chore(retail): remove Premade Groups Filter (EllesmereUI covers it) (#71)](https://github.com/Derpsen/MagguuUI/commit/ae261f19faba4e3b32a051a2942cebf454e1dcc5) — GitHub commit, 2026-11-19
-- [MagguuUI v12.1.9 release](https://github.com/Derpsen/MagguuUI/releases/tag/v12.1.9) — GitHub (latest tagged release)
+- [MagguuUI v12.1.10 changelog](https://github.com/Derpsen/MagguuUI/blob/v12.1.10/CHANGELOG.md) — released 2026-12-03

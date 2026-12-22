@@ -16,7 +16,8 @@ import {
   seedSiteContentIfEmpty,
   syncSeededPageContent,
 } from './bootSeed'
-import { rewritePrivateNewsLinksInDb, seedNewsArticlesIfMissing } from './bootNews'
+import { reviseOutdatedNewsSeeds, rewritePrivateNewsLinksInDb, seedNewsArticlesIfMissing } from './bootNews'
+import { unpublishRetiredProfilesOnce } from './bootProfiles'
 import {
   applyLegacyContentMarkers,
   clearPrivateGithubSetting,
@@ -73,10 +74,12 @@ export function runWebsiteBootContent(db: WebsiteBootDb, sqlite: WebsiteBootSqli
   seedAndRepairFaqs(db, shouldSyncSeededContent)
   seedAndRepairChangelogs(db)
   seedNewsArticlesIfMissing(db)
+  reviseOutdatedNewsSeeds(db)
   const newsLinkRewrites = rewritePrivateNewsLinksInDb(sqlite)
   if (newsLinkRewrites > 0) {
     console.log(`[Init] Rewrote ${newsLinkRewrites} private MagguuUI links in news articles`)
   }
+  unpublishRetiredProfilesOnce(db)
   removeRetiredImprintSettings(sqlite)
   repairRetiredContactEmail(db)
 }

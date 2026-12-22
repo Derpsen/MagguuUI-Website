@@ -71,7 +71,6 @@ test('first visit: the banner shows and nothing at all is set before a click', a
   const marker = newMarker()
   const { context, page, setCookieSeen } = await visitor(browser, marker)
   await page.goto('/')
-  // The banner is client-only. Hydration on a cold dev server was measured at 8.9s, past this assertion's 5s timeout.
   await hydrated(page)
   await expect(banner(page)).toBeVisible()
   await expect(banner(page)).toHaveAttribute('role', 'region')
@@ -466,3 +465,117 @@ for (const mode of ['dark', 'light'] as const) {
     await context.close()
   })
 }
+
+/*
+ * The bar is part of the server HTML, and that HTML comes from a cache shared by all visitors. What a visitor sees before
+ * hydration is decided by the inline head script. Aborting every script file freezes the page in exactly that state.
+ */
+const VIEWPORTS = [['desktop', { width: 1280, height: 800 }], ['mobile', { width: 390, height: 844 }]] as const
+const stored = (stats: boolean) => ({ name: 'mg_consent', value: encodeURIComponent(JSON.stringify({ v: 1, stats, ts: Date.now() })), domain: 'localhost', path: '/' })
+const withoutScripts = (page: Page) => page.route('**/*', r => r.request().resourceType() === 'script' ? r.abort() : r.fallback())
+const barHtml = (html: string) => /<section[^>]*data-testid="consent-banner"[\s\S]*?<\/section>/.exec(html)?.[0] ?? ''
+
+test('the server HTML carries the same bar with and without a consent cookie or refusal header', async ({ playwright, baseURL }) => {
+  const bodies: string[] = []
+  const variants: Record<string, string>[] = [{}, { cookie: `mg_consent=${stored(true).value}` }, { cookie: `mg_consent=${stored(false).value}` }, { 'sec-gpc': '1', 'dnt': '1' }, {}]
+  for (const headers of variants) {
+    const api = await playwright.request.newContext({ baseURL, extraHTTPHeaders: headers, storageState: { cookies: [], origins: [] } })
+    const res = await api.get('/')
+    expect(res.status()).toBe(200)
+    expect(res.headers()['set-cookie']).toBeUndefined()
+    bodies.push(barHtml(await res.text()))
+    await api.dispose()
+  }
+  expect(bodies[0]).toContain('data-prehydrate')
+  expect(bodies[0]).toContain('Accept all')
+  expect(new Set(bodies).size).toBe(1)
+})
+
+for (const [name, viewport] of VIEWPORTS) {
+  test(`before hydration (${name}): a first visit sees the bar, a stored choice or a refusal signal never does`, async ({ browser }) => {
+    for (const mode of ['dark', 'light'] as const) {
+      const { context, page } = await visitor(browser, newMarker(), { viewport })
+      await page.addInitScript(m => localStorage.setItem('nuxt-color-mode', m), mode)
+      await withoutScripts(page)
+      await page.goto('/')
+      await expect(banner(page)).toBeVisible()
+      await expect(banner(page)).toHaveCSS('background-color', mode === 'dark' ? 'rgb(11, 17, 24)' : 'rgb(255, 255, 255)')
+      expect(await names(context)).toEqual([])
+      await context.close()
+    }
+    for (const stats of [true, false]) {
+      const { context, page } = await visitor(browser, newMarker(), { viewport })
+      await context.addCookies([stored(stats)])
+      await withoutScripts(page)
+      await page.goto('/')
+      await expect(banner(page)).toBeAttached()
+      await expect(banner(page)).toBeHidden()
+      await context.close()
+    }
+    const { context, page } = await visitor(browser, newMarker(), { viewport })
+    await page.addInitScript(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true }))
+    await withoutScripts(page)
+    await page.goto('/')
+    await expect(banner(page)).toBeAttached()
+    await expect(banner(page)).toBeHidden()
+    await context.close()
+  })
+
+  test(`full load (${name}): no hydration warning, and a returning visitor has no frame with the bar`, async ({ browser }) => {
+    for (const choice of [null, true, false]) {
+      const { context, page } = await visitor(browser, newMarker(), { viewport })
+      const warnings: string[] = []
+      page.on('console', (m) => { if (/hydrat|mismatch/i.test(m.text())) warnings.push(m.text()) })
+      await page.addInitScript(() => {
+        const w = window as unknown as { __barFrames: number }
+        w.__barFrames = 0
+        const tick = () => {
+          const bar = document.querySelector('[data-testid="consent-banner"]')
+          if (bar && bar.getClientRects().length > 0) w.__barFrames++
+          requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      })
+      if (choice !== null) await context.addCookies([stored(choice)])
+      await page.goto('/')
+      await hydrated(page)
+      const frames = await page.evaluate(() => (window as unknown as { __barFrames: number }).__barFrames)
+      if (choice === null) {
+        await expect(banner(page)).toBeVisible()
+        await expect(banner(page)).not.toHaveAttribute('data-prehydrate')
+        expect(frames).toBeGreaterThan(0)
+      } else {
+        await expect(banner(page)).toHaveCount(0)
+        expect(frames).toBe(0)
+      }
+      expect(warnings).toEqual([])
+      await context.close()
+    }
+  })
+}
+
+test('without JavaScript there is no bar, because its buttons could not work', async ({ browser }) => {
+  const { context, page } = await visitor(browser, newMarker(), { javaScriptEnabled: false })
+  await page.goto('/')
+  await expect(banner(page)).toBeHidden()
+  await context.close()
+})
+
+test('a click before hydration is not lost', async ({ browser }) => {
+  const { context, page } = await visitor(browser, newMarker())
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  await page.route('**/*', async (r) => {
+    if (r.request().resourceType() === 'script') await held
+    await r.fallback()
+  })
+  await page.goto('/', { waitUntil: 'commit' })
+  await banner(page).getByTestId('consent-necessary').click()
+  expect(await names(context)).toEqual([])
+  release()
+  await hydrated(page)
+  await expect(banner(page)).toHaveCount(0)
+  await expect.poll(() => names(context)).toEqual(['mg_consent'])
+  expect(JSON.parse(decodeURIComponent((await context.cookies())[0]!.value)).stats).toBe(false)
+  await context.close()
+})

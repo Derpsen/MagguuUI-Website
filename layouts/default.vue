@@ -255,8 +255,8 @@
       </div>
     </footer>
 
+    <ConsentBanner v-if="consentUi.enabled.value" />
     <ClientOnly>
-      <ConsentBanner v-if="consentUi.enabled.value" />
       <LazyWhatsNewBanner hydrate-on-idle />
     </ClientOnly>
 

@@ -1,6 +1,9 @@
 <!--
-  ConsentBanner — cookie / visitor statistics choice (public layout, client only).
-  position:fixed bar at the bottom, so it never shifts the page (no CLS) and is not in the server HTML.
+  ConsentBanner — cookie / visitor statistics choice (public layout).
+  position:fixed bar at the bottom, so it never shifts the page (no CLS). It is part of the server HTML, always in the same
+  first-visit state: that HTML is cached and shared, so it must not depend on a cookie, a header or the colour mode.
+  Until mount, the script in utils/consentHead.ts decides per browser whether it is shown (data-prehydrate, main.css).
+  Colours use the dark: variant, not useIsDark(), which is always dark before mount.
   Not a modal: nothing is blocked, focus is not taken on first load and is never trapped. The three actions are
   equal (same size, same style, no pre-selection); the optional statistics toggle starts OFF.
   Closing without a choice is not possible on the first visit, and a closed bar never means "yes".
@@ -13,12 +16,12 @@
     role="region"
     aria-labelledby="consent-title"
     data-testid="consent-banner"
-    class="consent-bar fixed inset-x-0 bottom-0 z-[60] border-t px-4 py-3 text-sm sm:px-6"
-    :class="isDark ? 'border-white/15 bg-[#0b1118] text-silver-200' : 'border-gray-300 bg-white text-gray-800'"
+    :data-prehydrate="prehydrate ? '' : undefined"
+    class="consent-bar fixed inset-x-0 bottom-0 z-[60] border-t border-gray-300 bg-white px-4 py-3 text-sm text-gray-800 sm:px-6 dark:border-white/15 dark:bg-[#0b1118] dark:text-silver-200"
     @keydown.esc="onEscape"
   >
     <div class="mx-auto max-w-5xl">
-      <h2 id="consent-title" ref="title" tabindex="-1" class="font-semibold outline-none" :class="isDark ? 'text-white' : 'text-gray-950'">
+      <h2 id="consent-title" ref="title" tabindex="-1" class="font-semibold text-gray-950 outline-none dark:text-white">
         Cookies and visitor statistics
       </h2>
 
@@ -46,9 +49,9 @@
         </p>
         <p v-if="failed" role="alert" class="mt-1" data-testid="consent-failed">Your choice could not be saved. Please try again.</p>
         <div class="mt-3 flex flex-wrap gap-2">
-          <button type="button" :class="buttonClass" :disabled="busy" data-testid="consent-accept" @click="save(true)">Accept all</button>
-          <button type="button" :class="buttonClass" :disabled="busy" data-testid="consent-necessary" @click="save(false)">Necessary only</button>
-          <button type="button" :class="buttonClass" :disabled="busy" data-testid="consent-settings" @click="view = 'settings'">Settings</button>
+          <button type="button" :class="buttonClass" :disabled="busy" data-testid="consent-accept" data-consent-action="accept" @click="save(true)">Accept all</button>
+          <button type="button" :class="buttonClass" :disabled="busy" data-testid="consent-necessary" data-consent-action="necessary" @click="save(false)">Necessary only</button>
+          <button type="button" :class="buttonClass" :disabled="busy" data-testid="consent-settings" data-consent-action="settings" @click="view = 'settings'">Settings</button>
         </div>
       </template>
 
@@ -57,7 +60,7 @@
         <div class="mt-2 max-w-3xl">
           <label class="flex items-start gap-2">
             <input v-model="statsOn" type="checkbox" class="mt-1 h-4 w-4" data-testid="consent-stats-toggle" aria-describedby="consent-stats-help" />
-            <span class="font-medium" :class="isDark ? 'text-white' : 'text-gray-950'">Visitor statistics</span>
+            <span class="font-medium text-gray-950 dark:text-white">Visitor statistics</span>
           </label>
           <p id="consent-stats-help" class="ml-6 mt-1">
             Records your IP address, user agent, country, referrer, visited pages, time on page, scroll depth, clicks on links and buttons,
@@ -76,20 +79,26 @@
 </template>
 
 <script setup lang="ts">
-const isDark = useIsDark()
+import { CONSENT_HEAD_SCRIPT } from '~/utils/consentHead'
+
 const route = useRoute()
 const { choice, open, view, optedOut, busy, failed, reopened, init, close, save } = useConsent()
+// True for the server HTML and the hydrating client render, false for a later client-side mount.
+const prehydrate = ref(import.meta.server || useNuxtApp().isHydrating === true)
+if (import.meta.server) {
+  open.value = !route.path.startsWith('/admin')
+  useHead({ script: [{ innerHTML: CONSENT_HEAD_SCRIPT, tagPosition: 'head', tagPriority: 'critical' }] })
+}
 const root = ref<HTMLElement | null>(null)
 const title = ref<HTMLElement | null>(null)
 const statsOn = ref(false)
 let trigger: HTMLElement | null = null
 
-const buttonClass = computed(() => [
+const buttonClass = [
   'border px-3 py-1.5 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60',
-  isDark.value
-    ? 'border-white/30 text-white hover:bg-white/[0.06] focus-visible:outline-brand-300'
-    : 'border-gray-400 text-gray-950 hover:bg-gray-100 focus-visible:outline-brand-700',
-])
+  'border-gray-400 text-gray-950 hover:bg-gray-100 focus-visible:outline-brand-700',
+  'dark:border-white/30 dark:text-white dark:hover:bg-white/[0.06] dark:focus-visible:outline-brand-300',
+]
 
 function onEscape() {
   // Escape closes only a bar the visitor reopened; on the first visit it must not count as a choice.
@@ -110,5 +119,19 @@ watch(open, async (isOpen, wasOpen) => {
   }
 })
 
-onMounted(() => init(route.path))
+/** A button clicked before hydration (utils/consentHead.ts kept it) still counts. */
+function replayEarlyClick() {
+  const w = window as unknown as { __mgConsentClick?: string }
+  const action = w.__mgConsentClick
+  delete w.__mgConsentClick
+  if (!action || !open.value) return
+  if (action === 'settings') view.value = 'settings'
+  else if (action === 'accept' || action === 'necessary') void save(action === 'accept')
+}
+
+onMounted(() => {
+  init(route.path)
+  prehydrate.value = false
+  replayEarlyClick()
+})
 </script>

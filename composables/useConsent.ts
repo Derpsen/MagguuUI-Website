@@ -40,7 +40,7 @@ export function useConsent() {
     }).catch(() => {})
   }
 
-  /** Once after mount: decide whether the banner opens by itself. */
+  /** Once after mount: decide whether the banner stays open (the server HTML always has it open) or opens by itself. */
   function init(path: string) {
     if (!import.meta.client || !enabled.value) return
     optedOut.value = clientOptedOut()

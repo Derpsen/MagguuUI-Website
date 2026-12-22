@@ -934,3 +934,8 @@ html.theme-switching *::before,
 html.theme-switching *::after {
   transition: none !important;
 }
+
+/* Cookie bar in the shared server HTML: hidden until utils/consentHead.ts marks this browser as still having to choose. */
+html:not(.consent-ask) .consent-bar[data-prehydrate] {
+  display: none;
+}

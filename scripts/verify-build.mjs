@@ -252,6 +252,29 @@ async function verifyNoBareThemeRules() {
   }
 }
 
+/** The cached page is shared by all visitors: the cookie bar in it must not depend on one visitor's cookie or headers. */
+async function verifyConsentBarInCachedHtml() {
+  const choice = stats => `mg_consent=${encodeURIComponent(JSON.stringify({ v: 1, stats, ts: Date.now() }))}`
+  // A query of its own, so the first request (with a cookie) is the one that fills the cache entry.
+  const path = '/?verify=consent-bar'
+  const bodies = []
+  for (const headers of [{ cookie: choice(true) }, {}, { cookie: choice(false) }, { 'sec-gpc': '1', dnt: '1' }]) {
+    const response = await fetch(`${baseUrl}${path}`, { headers })
+    if (response.status !== 200) fail(`${path} returned ${response.status}`)
+    if (response.headers.get('set-cookie')) fail(`${path} sets a cookie before any choice`)
+    bodies.push(await response.text())
+  }
+  if (new Set(bodies).size !== 1) fail(`${path} is not served from one shared cache entry`)
+  const html = bodies[0]
+  const bar = html.match(/<section[^>]*data-testid="consent-banner"[^>]*>/)?.[0] || ''
+  if (!bar.includes('data-prehydrate')) fail(`${path} has no server-rendered cookie bar`)
+  const script = [...html.slice(0, html.indexOf('</head>')).matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)]
+    .find(match => match[2].includes('consent-ask'))
+  if (!script || !/\bnonce="[^"]+"/.test(script[1])) fail(`${path} has no nonced consent script in the head`)
+  if (/adsbygoogle\.js/.test(html)) fail(`${path} references the ad script before any choice`)
+  console.log(`[verify] ${path} -> cookie bar in the cached HTML, identical with and without a stored choice`)
+}
+
 async function verifyHotlinkLogos() {
   for (const path of ['/logo.png', '/logo-300.png']) {
     const response = await fetch(`${baseUrl}${path}`)
@@ -997,6 +1020,7 @@ try {
   await verifyTipTapNotPrefetched()
   await verifyNoBareThemeRules()
   await verifyHotlinkLogos()
+  await verifyConsentBarInCachedHtml()
   await verifyPublicApiFlows()
   await verifySyncApiFlow()
   await verifyAdminAuthFlow()

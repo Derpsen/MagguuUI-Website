@@ -92,7 +92,6 @@ html, body, #__nuxt {
   min-height: 100%;
 }
 
-
 .public-shell,
 .admin-shell {
   position: relative;
@@ -100,145 +99,18 @@ html, body, #__nuxt {
   isolation: isolate;
 }
 
-.admin-grid-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.admin-grid-overlay::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(12, 210, 157, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(12, 210, 157, 0.05) 1px, transparent 1px);
-  background-size: 72px 72px;
-  opacity: 0.18;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 82%);
-}
-
-.admin-shell::before,
-.admin-shell::after {
-  content: '';
-  position: fixed;
-  pointer-events: none;
-  z-index: 0;
-  filter: blur(80px);
-  opacity: 0.8;
-  animation: shellFloat 18s ease-in-out infinite;
-}
-
-.admin-shell::before {
-  top: 5rem;
-  left: -8rem;
-  width: 24rem;
-  height: 24rem;
-  background: radial-gradient(circle, rgba(12, 210, 157, 0.12), transparent 68%);
-}
-
-.admin-shell::after {
-  top: -4rem;
-  right: -8rem;
-  width: 26rem;
-  height: 26rem;
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.08), transparent 70%);
-  animation-delay: -9s;
-}
-
-@keyframes shellFloat {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(18px, -12px, 0) scale(1.04); }
-}
-
-.public-main-shell,
-.admin-main-shell {
+.public-main-shell {
   position: relative;
   z-index: 1;
 }
 
-
-
-
-/* Shared with the admin shell (admin.css refines it); the public shell no longer uses it. */
-.surface-panel {
-  background: linear-gradient(145deg, rgba(12, 16, 22, 0.92), rgba(10, 14, 18, 0.95));
-  border: 1px solid rgba(12, 210, 157, 0.12);
-  backdrop-filter: blur(24px) saturate(150%);
-  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-.admin-search-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  min-width: 11.5rem;
-  border-radius: 999px;
-  padding: 0.65rem 0.85rem;
-  font-size: 0.8rem;
-  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
-}
-
-.admin-search-trigger:hover {
-  transform: translateY(-1px);
-}
-
-.admin-context-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border-radius: 999px;
-  padding: 0.35rem 0.65rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-
 /* ─── Glass Effects ──────────────────────────────── */
-
-.glass {
-  background: linear-gradient(145deg, rgba(16, 20, 26, 0.88), rgba(12, 16, 22, 0.92));
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(12, 210, 157, 0.08);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.03);
-}
-
-.glass-hover:hover {
-  background: linear-gradient(145deg, rgba(20, 26, 32, 0.92), rgba(16, 20, 26, 0.95));
-  border-color: rgba(12, 210, 157, 0.18);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
 
 .glass-card {
   background: linear-gradient(145deg, rgba(14, 18, 24, 0.92), rgba(12, 16, 22, 0.95));
   backdrop-filter: blur(20px);
   border: 1px solid rgba(12, 210, 157, 0.12);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.03);
-}
-
-/* ─── Gradient Headings ──────────────────────────── */
-
-.text-gradient {
-  background: linear-gradient(135deg, #0CD29D 0%, #45e0bb 45%, #8aebd4 75%, #C0C8D4 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  padding: 0 0 0.15em 0;
-}
-
-.text-gradient-subtle {
-  background: linear-gradient(135deg, #45e0bb 0%, #8aebd4 50%, #a7f0dc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  padding: 0 0 0.15em 0;
 }
 
 /* ─── Plain copy button for import strings ───────── */
@@ -260,19 +132,6 @@ html, body, #__nuxt {
   font-weight: 700;
   letter-spacing: var(--mg-track-heading, -0.015em);
   text-wrap: balance;
-}
-
-.btn-gradient-green {
-  background: linear-gradient(135deg, #047857 0%, #059669 50%, #10b981 100%);
-  background-size: 200% 200%;
-  box-shadow: 0 4px 16px rgba(5, 150, 105, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  transition: all 0.3s ease;
-}
-
-.btn-gradient-green:hover {
-  background-position: 100% 100%;
-  box-shadow: 0 6px 24px rgba(5, 150, 105, 0.3);
-  transform: translateY(-1px);
 }
 
 /* --- Ellesmere teal utilities --- */
@@ -382,8 +241,6 @@ html, body, #__nuxt {
 
 /* ─── String Preview ─────────────────────────────── */
 
-
-
 /* Fade-out gradient at bottom of string preview */
 
 /* ─── Skeleton Loading ──────────────────────────── */
@@ -407,22 +264,6 @@ html, body, #__nuxt {
   100% { transform: translateX(100%); }
 }
 
-
-/* ─── Tabs ───────────────────────────────────────── */
-
-.tab-active {
-  background: linear-gradient(135deg, rgba(12, 210, 157, 0.18), rgba(12, 210, 157, 0.08));
-  color: #45e0bb;
-  border: 1px solid rgba(12, 210, 157, 0.22);
-}
-
-.tab-inactive {
-  color: #94a3b8;
-  border: 1px solid transparent;
-}
-
-.tab-inactive:hover { color: #C0C8D4; background: rgba(255, 255, 255, 0.03); }
-
 /* ─── Badge Count Pill ───────────────────────────── */
 
 .badge-count {
@@ -441,8 +282,6 @@ html, body, #__nuxt {
 .badge-count-inactive { background: rgba(255, 255, 255, 0.05); color: #64748b; }
 
 /* ─── Feature Cards ──────────────────────────────── */
-
-
 
 /* ─── Addon Pills ─────────────────────────────────── */
 
@@ -514,9 +353,6 @@ html, body, #__nuxt {
 
 /* ─── Heading Glow (bright light behind page titles) ── */
 
-
-
-
 /* ─── Prose/Markdown Styling ──────────────────────── */
 
 .prose-custom { line-height: 1.65; }
@@ -583,7 +419,6 @@ html.light .guide-content :is(h1, h2, h3, h4) { color: #0f172a; }
 html.light .guide-content a { color: #0AA882; }
 html.light .guide-content a:hover { color: #088F6F; }
 
-
 /* ═══════════════════════════════════════════════════
    LIGHT THEME
    ═══════════════════════════════════════════════════ */
@@ -596,19 +431,6 @@ html.light body {
 html.light .public-shell {
   --color-gray-400: #5b6474;
   --color-gray-500: #4a5565;
-}
-
-html.light .glass {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.75), rgba(248, 250, 252, 0.85));
-  backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(12, 210, 157, 0.12);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-html.light .glass-hover:hover {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 1));
-  border-color: rgba(12, 210, 157, 0.12);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
 }
 
 html.light .glass-card {
@@ -656,16 +478,6 @@ html.light .admin-grid-overlay::before {
   opacity: 0.14;
 }
 
-html.light .surface-panel {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.88), rgba(246, 249, 255, 0.94));
-  border-color: rgba(12, 210, 157, 0.12);
-  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
-}
-
-
-
-
-
 html.light .public-quick-card {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.85), rgba(246, 249, 255, 0.92));
   border-color: rgba(12, 210, 157, 0.1);
@@ -674,20 +486,6 @@ html.light .public-quick-card {
 html.light .public-quick-card:hover {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(241, 247, 255, 1));
   border-color: rgba(12, 210, 157, 0.12);
-}
-
-html.light .text-gradient {
-  background: linear-gradient(135deg, #088F6F 0%, #0AA882 35%, #0CD29D 70%, #45e0bb 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-html.light .text-gradient-subtle {
-  background: linear-gradient(135deg, #0AA882 0%, #0CD29D 55%, #45e0bb 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 html.light .select-styled {
@@ -701,32 +499,12 @@ html.light .select-styled option {
   color: #1e293b;
 }
 
-
-
-
 html.light .skeleton::after {
   background: linear-gradient(90deg, transparent 0%, rgba(12, 210, 157, 0.03) 40%, rgba(12, 210, 157, 0.05) 50%, rgba(12, 210, 157, 0.03) 60%, transparent 100%);
 }
 
-html.light .tab-active {
-  background: linear-gradient(135deg, rgba(12, 210, 157, 0.12), rgba(12, 210, 157, 0.05));
-  color: #0AA882;
-  border-color: rgba(12, 210, 157, 0.22);
-}
-
-html.light .tab-inactive {
-  color: #64748b;
-}
-
-html.light .tab-inactive:hover {
-  color: #1e293b;
-  background: rgba(12, 210, 157, 0.04);
-}
-
 html.light .badge-count-active { background: rgba(12, 210, 157, 0.12); color: #0AA882; }
 html.light .badge-count-inactive { background: rgba(0, 0, 0, 0.04); color: #94a3b8; }
-
-
 
 html.light .addon-pill {
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.8), rgba(248, 250, 252, 0.9));
@@ -818,22 +596,10 @@ html.light .addon-chip-badge--required {
   border-color: rgba(8, 143, 111, 0.28);
 }
 
-.section-eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--mg-fs-micro, 0.6875rem);
-  font-weight: 400;
-  letter-spacing: var(--mg-track-kicker, 0.16em);
-  text-transform: uppercase;
-  color: var(--mg-accent-text, #3fe0b8);
-}
-
 .latest-card:focus-visible {
   outline: 2px solid rgba(59, 139, 255, 0.7);
   outline-offset: 2px;
 }
-
-
-
 
 html.light .version-badge {
   background: linear-gradient(135deg, rgba(12, 210, 157, 0.1), rgba(12, 210, 157, 0.05));
@@ -852,23 +618,14 @@ html.light .prose-custom strong { color: #334155; }
 /* ─── Drag & Drop ──────────────────────────────── */
 .drag-handle { cursor: grab; user-select: none; }
 .drag-handle:active { cursor: grabbing; }
-.drag-row { transition: background 0.15s ease, opacity 0.15s ease; }
-.drag-row.drag-over { background: rgba(12, 210, 157, 0.05); }
-.drag-row.dragging { opacity: 0.4; }
-html.light .drag-row.drag-over { background: rgba(12, 210, 157, 0.05); }
 
 /* ─── Admin Light Mode Polish ──────────────────── */
-html.light .tab-active { background: linear-gradient(135deg, #0AA882, #0CD29D); color: white; }
 html.light .badge-count-active { background: rgba(255, 255, 255, 0.3); color: white; }
 html.light .badge-count-inactive { background: rgba(12, 210, 157, 0.08); color: #0AA882; }
 
 html.light input[type="checkbox"] {
   border-color: #cbd5e1;
   background-color: white;
-}
-
-html.light .btn-gradient-green {
-  background: linear-gradient(135deg, #059669, #10b981);
 }
 
 /* ─── Scroll reveal (CSS scroll-driven, no JS) ── */
@@ -905,7 +662,6 @@ html.light .btn-gradient-green {
 }
 
 /* ─── Post-P1: public sticky setup nav + light-nav contrast ─── */
-
 
 html.light .public-setup-nav__shell {
   background: rgba(255, 255, 255, 0.96);

@@ -878,24 +878,24 @@
   {
     "name": "admin design: mini-label colour not the token accent",
     "file": "assets/css/admin.css",
-    "find": "  --admin-label: var(--mg-accent-text);",
-    "repl": "  --admin-label: var(--color-brand-700);"
+    "find": "text-transform: uppercase; color: var(--mg-accent-text); }",
+    "repl": "text-transform: uppercase; color: var(--color-brand-700); }"
   },
   {
     "name": "admin design: hairline not the token line",
     "file": "assets/css/admin.css",
-    "find": "  --admin-border: var(--mg-line);",
-    "repl": "  --admin-border: #dbe3ec;"
+    "find": ".admin-panel { border-top: 1px solid var(--mg-line);",
+    "repl": ".admin-panel { border-top: 1px solid #dbe3ec;"
   },
   {
     "name": "admin design: bell badge text colour loses AA (white on danger)",
     "file": "assets/css/admin.css",
-    "find": "  color: var(--mg-bg);\n  font-size: 10px;",
-    "repl": "  color: #ffffff;\n  font-size: 10px;"
+    "find": "  color: var(--mg-bg);\n  font-size: var(--mg-fs-micro);",
+    "repl": "  color: #ffffff;\n  font-size: var(--mg-fs-micro);"
   },
   {
     "name": "admin design: sidebar goes back to a hard-coded dark colour",
-    "file": "layouts/admin.vue",
+    "file": "components/admin/shell/Sidebar.vue",
     "find": "'bg-mg-surface border-mg-line',",
     "repl": "'bg-[#0b1118] border-white/10',"
   },

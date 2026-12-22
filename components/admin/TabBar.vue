@@ -229,10 +229,9 @@ watch(() => route.path, () => {
       <UIcon name="i-heroicons-x-mark" class="h-3.5 w-3.5" />
     </button>
 
-    <Teleport to="body">
+    <Teleport v-if="contextTab" to="#admin-portal">
       <div
-        v-if="contextTab"
-        class="fixed z-[200] rounded-lg border py-1 shadow-xl text-sm min-w-[160px] bg-mg-surface-2 border-mg-line text-mg-fg"
+        class="fixed rounded-md border py-1 shadow-lg text-sm min-w-[160px] bg-mg-surface-2 border-mg-line text-mg-fg"
         :style="{ left: contextPos.x + 'px', top: contextPos.y + 'px' }"
       >
         <button

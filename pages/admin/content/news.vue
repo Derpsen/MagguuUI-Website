@@ -1,121 +1,68 @@
 <template>
-  <div class="space-y-6">
-    <AdminPageHeader
-      icon="i-heroicons-newspaper"
-      eyebrow="Content"
-      title="News"
-      description="Public articles, drafts, and sources. Author is always Magguu. Summaries stay under 160 characters."
-    >
-      <template #badge>
-        <UBadge v-if="!loading" color="info" variant="subtle">{{ items.length }} total</UBadge>
-      </template>
+  <div class="admin-page">
+    <AdminPageHeader title="News" description="Published articles appear on /news, in the sitemap and in the RSS feed. The author is always Magguu.">
       <template #actions>
         <UButton icon="i-heroicons-plus" @click="openCreate">New article</UButton>
       </template>
     </AdminPageHeader>
 
+    <p v-if="loading && !items.length" class="admin-loading">Loading…</p>
+    <table v-else-if="items.length" class="admin-table">
+      <thead>
+        <tr><th>Article</th><th>Status</th><th>Date</th><th class="admin-table__actions">Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr v-for="article in items" :key="article.id">
+          <td class="admin-table__main">
+            <button type="button" class="admin-link" @click="openEdit(article)">{{ article.title }}</button>
+            <p class="admin-table__sub line-clamp-1">{{ article.summary }}</p>
+          </td>
+          <td><UBadge size="sm" variant="subtle" :color="article.isPublished ? 'success' : 'warning'">{{ article.isPublished ? 'Published' : 'Unpublished' }}</UBadge></td>
+          <td class="whitespace-nowrap">{{ formatNewsDate(article.publishedAt) }}</td>
+          <td class="admin-table__actions">
+            <AdminIconButton icon="i-heroicons-pencil-square" :label="`Edit ${article.title}`" @click="openEdit(article)" />
+            <AdminIconButton icon="i-heroicons-trash" danger :label="`Delete ${article.title}`" @click="removal.ask(article)" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <AdminEmptyState v-else title="No news articles yet" />
 
-    <AdminPanel v-if="loading" title="Articles" description="Loading news articles." icon="i-heroicons-newspaper">
-      <div class="py-12 text-center">
-        <UIcon name="i-heroicons-arrow-path" class="mx-auto h-8 w-8 animate-spin text-blue-500" />
+    <AdminDialog v-model:open="formOpen" :title="editingId ? 'Edit article' : 'New article'" submit-label="Save" :busy="saving" :error="formError" wide @submit="save">
+      <AdminField label="Title *"><UInput v-model="form.title" @update:model-value="onTitle" /></AdminField>
+      <AdminField label="Slug *" hint="Lowercase letters, numbers and hyphens."><UInput v-model="form.slug" class="font-mono" @update:model-value="slugTouched = true" /></AdminField>
+      <AdminField label="Summary *" :hint="`${form.summary.length}/160`"><UTextarea v-model="form.summary" :maxlength="160" :rows="2" /></AdminField>
+      <AdminField label="Body (Markdown) *"><UTextarea v-model="form.body" :rows="12" /></AdminField>
+      <div class="admin-form-grid">
+        <AdminField label="Source URL"><UInput v-model="form.sourceUrl" placeholder="https://" /></AdminField>
+        <AdminField label="Source name"><UInput v-model="form.sourceName" placeholder="Blizzard News" /></AdminField>
+        <AdminField label="Published at (UTC date)"><UInput v-model="form.publishedDate" type="date" /></AdminField>
+        <AdminField label="Tags"><UInput v-model="form.tagsText" placeholder="midnight, patch-12-1-5" /></AdminField>
       </div>
-    </AdminPanel>
+      <AdminSwitch v-model="form.isPublished" label="Published" description="Listed on /news, in the sitemap and in RSS." />
+    </AdminDialog>
 
-    <AdminPanel v-else title="Articles" description="Published articles appear on /news, the sitemap, and the RSS feed." icon="i-heroicons-newspaper">
-      <div v-if="items.length" class="space-y-2">
-        <div
-          v-for="article in items"
-          :key="article.id"
-          class="rounded-lg border px-4 py-3"
-          :class="isDark ? 'border-white/10' : 'border-slate-200'"
-        >
-          <div class="flex flex-wrap items-start gap-3">
-            <div class="flex-1 min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                <UBadge :color="article.isPublished ? 'success' : 'warning'" variant="subtle" size="xs">
-                  {{ article.isPublished ? 'Published' : 'Unpublished' }}
-                </UBadge>
-                <span class="font-mono text-[11px]" :class="isDark ? 'text-white/40' : 'text-slate-400'">{{ article.slug }}</span>
-              </div>
-              <p class="text-sm font-medium" :class="isDark ? 'text-white' : 'text-slate-900'">{{ article.title }}</p>
-              <p class="text-xs mt-0.5 line-clamp-2" :class="isDark ? 'text-white/40' : 'text-slate-500'">{{ article.summary }}</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <UButton size="xs" variant="ghost" @click="openEdit(article)">Edit</UButton>
-              <UButton size="xs" color="error" variant="ghost" @click="confirmDelete(article)">Delete</UButton>
-            </div>
-          </div>
-        </div>
-      </div>
-      <p v-else class="py-8 text-sm text-center" :class="isDark ? 'text-white/50' : 'text-slate-500'">No news articles yet.</p>
-    </AdminPanel>
-
-    <UModal v-model:open="formOpen">
-      <template #content>
-        <UCard>
-          <template #header>
-            <h2 class="text-base font-semibold">{{ editingId ? 'Edit article' : 'New article' }}</h2>
-          </template>
-          <form class="space-y-4" @submit.prevent="save">
-            <UFormField label="Title" required>
-              <UInput v-model="form.title" @update:model-value="onTitle" />
-            </UFormField>
-            <UFormField label="Slug" required hint="Lowercase letters, numbers, and hyphens.">
-              <UInput v-model="form.slug" @update:model-value="slugTouched = true" />
-            </UFormField>
-            <UFormField :label="`Summary (${form.summary.length}/160)`" required>
-              <UTextarea v-model="form.summary" :maxlength="160" :rows="3" />
-            </UFormField>
-            <UFormField label="Body (Markdown)" required>
-              <UTextarea v-model="form.body" :rows="14" />
-            </UFormField>
-            <div class="grid gap-4 sm:grid-cols-2">
-              <UFormField label="Source URL">
-                <UInput v-model="form.sourceUrl" placeholder="https://" />
-              </UFormField>
-              <UFormField label="Source name">
-                <UInput v-model="form.sourceName" placeholder="Blizzard News" />
-              </UFormField>
-            </div>
-            <div class="grid gap-4 sm:grid-cols-2">
-              <UFormField label="Published at (UTC date)">
-                <UInput v-model="form.publishedDate" type="date" />
-              </UFormField>
-              <UFormField label="Tags">
-                <UInput v-model="form.tagsText" placeholder="midnight, patch-12-1-5" />
-              </UFormField>
-            </div>
-            <UFormField label="Author">
-              <UInput model-value="Magguu" disabled />
-            </UFormField>
-            <UCheckbox v-model="form.isPublished" label="Published (listed on /news, sitemap, and RSS)" />
-            <p v-if="errorMessage" class="text-sm text-red-500">{{ errorMessage }}</p>
-            <div class="flex justify-end gap-2">
-              <UButton variant="ghost" type="button" @click="formOpen = false">Cancel</UButton>
-              <UButton type="submit" :loading="saving">Save</UButton>
-            </div>
-          </form>
-        </UCard>
-      </template>
-    </UModal>
+    <AdminConfirm v-model:open="removal.open" title="Delete article?" :busy="removal.busy" @confirm="removal.confirm">
+      <strong>{{ removal.target?.title }}</strong> will be permanently deleted.
+    </AdminConfirm>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { NewsArticle } from '~/utils/news'
 import { NEWS_AUTHOR, parseNewsTags } from '~/utils/news'
-import { toIsoDate } from '~/utils/newsDates'
+import { formatNewsDate, toIsoDate } from '~/utils/newsDates'
 
 definePageMeta({ layout: 'admin' })
 
-const isDark = useIsDark()
+const { apiFetch } = useApi()
 const toast = useToast()
 const loading = ref(true)
 const saving = ref(false)
 const items = ref<NewsArticle[]>([])
 const formOpen = ref(false)
 const editingId = ref<number | null>(null)
-const errorMessage = ref('')
+const formError = ref('')
 const slugTouched = ref(false)
 
 const form = reactive({
@@ -148,15 +95,16 @@ function resetForm() {
   form.publishedDate = toIsoDate(Math.floor(Date.now() / 1000))
   form.tagsText = ''
   form.isPublished = false
-  errorMessage.value = ''
+  formError.value = ''
   slugTouched.value = false
 }
 
 async function load() {
   loading.value = true
   try {
-    const res = await $fetch<{ data: NewsArticle[] }>('/api/v1/admin/news')
-    items.value = res.data
+    items.value = await apiFetch<NewsArticle[]>('/api/v1/admin/news')
+  } catch (error) {
+    toast.add({ title: errorMessage(error, 'Could not load the articles'), color: 'error' })
   } finally {
     loading.value = false
   }
@@ -180,13 +128,13 @@ function openEdit(article: NewsArticle) {
   form.publishedDate = toIsoDate(article.publishedAt)
   form.tagsText = article.tags.join(', ')
   form.isPublished = article.isPublished
-  errorMessage.value = ''
+  formError.value = ''
   formOpen.value = true
 }
 
 async function save() {
   saving.value = true
-  errorMessage.value = ''
+  formError.value = ''
   const payload = {
     title: form.title.trim(),
     slug: form.slug.trim(),
@@ -201,27 +149,25 @@ async function save() {
   }
   try {
     if (editingId.value) {
-      await $fetch(`/api/v1/admin/news/${editingId.value}`, { method: 'PUT', body: payload })
+      await apiFetch(`/api/v1/admin/news/${editingId.value}`, { method: 'PUT', body: payload })
     } else {
-      await $fetch('/api/v1/admin/news', { method: 'POST', body: payload })
+      await apiFetch('/api/v1/admin/news', { method: 'POST', body: payload })
     }
     formOpen.value = false
     toast.add({ title: 'News article saved', color: 'success' })
     await load()
   } catch (error: unknown) {
-    const err = error as { data?: { message?: string }, message?: string }
-    errorMessage.value = err?.data?.message || err?.message || 'Could not save the article.'
+    formError.value = errorMessage(error, 'Could not save the article.')
   } finally {
     saving.value = false
   }
 }
 
-async function confirmDelete(article: NewsArticle) {
-  if (!window.confirm(`Delete “${article.title}”? This cannot be undone from here.`)) return
-  await $fetch(`/api/v1/admin/news/${article.id}`, { method: 'DELETE' })
-  toast.add({ title: 'News article deleted', color: 'success' })
-  await load()
-}
+const removal = useConfirm<NewsArticle>({
+  run: async (article) => { await apiFetch(`/api/v1/admin/news/${article.id}`, { method: 'DELETE' }); await load() },
+  done: 'News article deleted',
+  failed: 'Could not delete the article',
+})
 
 onMounted(load)
 </script>

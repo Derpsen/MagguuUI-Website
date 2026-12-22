@@ -40,7 +40,7 @@ This repository contains the public website for MagguuUI, the internal admin are
   - public pages such as `index`, `strings`, `guide`, `faq`, `news`, and `changelog`
   - admin pages under `pages/admin/`
 - `components/admin/` and `composables/useAdminNavigation.ts`
-  - shared admin primitives for headers, panels, metrics, empty states, sticky save bars, and navigation context
+  - shared admin building blocks and navigation data
 - `server/api/`
   - public API routes
   - admin API routes under `server/api/v1/admin/`
@@ -49,19 +49,18 @@ This repository contains the public website for MagguuUI, the internal admin are
 - `server/plugins/`
   - startup sync, cleanup jobs, security header hooks
 - `assets/css/main.css`
-  - public styling plus the scoped admin design system
+  - public styling; the admin styles are in `assets/css/admin.css`
 - `public/`
   - static assets such as `logo.svg`, `manifest.json` (`/robots.txt` and `/sitemap.xml` come from the SEO modules)
 
 ## Admin UI
 
-The admin panel was rebuilt around a shared, modern SaaS-style shell while keeping the existing data flows and APIs intact.
+A dense work tool on the same design tokens as the public site (`assets/css/tokens.css`), so a new look is changed in one place.
 
-- collapsible sidebar with grouped navigation, cleaner active-state handling, and mobile slide-over behavior
-- sticky top toolbar with integrated page title/context, search trigger, notifications, and theme control
-- command palette and mobile dock powered by the shared navigation data in `useAdminNavigation.ts`
-- reusable admin primitives under `components/admin/` for page headers, panels, metric cards, empty states, and sticky save bars
-- modernized dashboard plus the core content, string, and system screens with consistent spacing, cards, tables, and responsive behavior
+- `layouts/admin.vue` with `components/admin/shell/`: sidebar, header, notifications; tab bar, command palette and mobile dock share `useAdminNavigation.ts`
+- `components/admin/`: page header, panel, key figures, tabs, pager, field, dialog, confirm, empty state and save bar, each pattern once
+- `components/admin/StringManager.vue` is the page body of Profiles, WowUp and Layouts; `ContentEditor.vue` the frame of Home, Guide and Pages
+- lists are tables; on phones every row becomes a short block
 
 ## Local Development
 

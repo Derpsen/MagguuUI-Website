@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { contrastRatio } from '../../utils/contrast'
@@ -8,7 +8,7 @@ import { contrastRatio } from '../../utils/contrast'
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
 const tokens = read('assets/css/tokens.css')
 const admin = read('assets/css/admin.css')
-const layout = read('layouts/admin.vue')
+const layout = read('components/admin/shell/Header.vue') + read('components/admin/shell/Sidebar.vue') + read('components/admin/shell/Notifications.vue') + read('layouts/admin.vue')
 const tabBar = read('components/admin/TabBar.vue')
 const drawer = read('components/admin/SettingsDrawer.vue')
 
@@ -25,23 +25,26 @@ describe('admin shell design (PR 5a)', () => {
     assert.doesNotMatch(tokens, /\.admin-shell,|\.public-shell,/)
   })
 
-  it('the --admin-* variables are aliases of the tokens, in both themes', () => {
-    const start = admin.indexOf('html.dark .admin-shell,\nhtml:not(.dark) .admin-shell {')
-    assert.ok(start >= 0, 'PR 5a block missing in admin.css')
-    const body = admin.slice(start, admin.indexOf('}', start))
-    const alias: Record<string, string> = {
-      '--admin-bg-deep': 'var(--mg-bg)',
-      '--admin-fg': 'var(--mg-fg)',
-      '--admin-fg-muted': 'var(--mg-fg-muted)',
-      '--admin-fg-faint': 'var(--mg-fg-subtle)',
-      '--admin-border': 'var(--mg-line)',
-      '--admin-border-strong': 'var(--mg-line-strong)',
-      '--admin-sidebar': 'var(--mg-surface)',
-      '--admin-header': 'var(--mg-surface)',
-      '--admin-label': 'var(--mg-accent-text)',
-      '--admin-accent': 'var(--mg-accent-text)',
+  it('admin.css has no colour of its own: tokens only', () => {
+    const css = admin.replace(/\/\*[\s\S]*?\*\//g, '')
+    assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|\b(rgba?|hsla?|oklch)\(|gradient\(|--color-/i)
+    // Every token it uses exists.
+    for (const [, name] of css.matchAll(/var\((--mg-[a-z0-9-]+)\)/g)) assert.ok(tokens.includes(`${name}:`), `${name} is not in tokens.css`)
+    assert.match(css, /--ui-primary: var\(--mg-accent-text\)/)
+    assert.match(css, /\.admin-panel \{ border-top: 1px solid var\(--mg-line\)/)
+    assert.match(css, /\.admin-panel__title \{[^}]*color: var\(--mg-accent-text\)/)
+  })
+
+  it('no admin page or component brings its own palette', () => {
+    const files = ['components/admin', 'pages/admin'].flatMap(dir =>
+      readdirSync(join(process.cwd(), dir), { recursive: true }).map(f => `${dir}/${f}`)).filter(f => f.endsWith('.vue'))
+    assert.ok(files.length > 40)
+    for (const file of [...files, 'layouts/admin.vue', 'components/CommandPalette.vue', 'components/KeyboardShortcuts.vue', 'components/TipTapEditor.vue']) {
+      // The live preview shows a public page and needs the public shell's text class.
+      const src = read(file).replace(/admin-draft-preview__frame[^>]*>/, '')
+      assert.doesNotMatch(src, /\b(bg|text|border|from|to|ring|divide)-(slate|gray|zinc|silver|brand|blue|red|rose|amber|emerald|green|violet|white)\b(-|\/|["' ])|\[#|\[hsl|#[0-9a-f]{6}\b/i, file)
+      assert.doesNotMatch(src, /\badmin-(metric-card|kpi|subpanel|pill|segmented|row__|dash__|vtable|audit__)/, `${file}: class without a rule`)
     }
-    for (const [name, value] of Object.entries(alias)) assert.ok(body.includes(`${name}: ${value};`), `${name} must be ${value}`)
   })
 
   it('the shell and the tab bar have no isDark class bindings and no hard-coded palette', () => {
@@ -54,15 +57,10 @@ describe('admin shell design (PR 5a)', () => {
     assert.doesNotMatch(layout, /bg-red-500/)
   })
 
-  it('the dashboard labels and links use the token accent, not brand steps', () => {
-    const dash = admin.slice(admin.indexOf('/* ── Dashboard (plain sections'))
-    const labels = dash.slice(0, dash.indexOf('.admin-dash__label { margin-bottom'))
-    assert.match(labels, /color: var\(--admin-label\);/)
-    assert.doesNotMatch(labels, /color-brand/)
-    assert.match(dash, /\.admin-dash__link \{[^}]*color: var\(--admin-label\)/)
-    assert.match(dash, /\.admin-dash__bad \{ color: var\(--mg-danger\)/)
-    assert.match(dash, /\.admin-dash__type \{[^}]*overflow-wrap: anywhere/)
-    assert.match(dash, /\.admin-dash__row \{[^}]*min-width: 0/)
+  it('long names wrap instead of widening a list or table', () => {
+    assert.match(admin, /\.admin-rows > li > \* \{[^}]*overflow-wrap: anywhere/)
+    assert.match(admin, /\.admin-rows > li \{[^}]*min-width: 0/)
+    assert.match(admin, /\.admin-table__main \{[^}]*overflow-wrap: anywhere/)
   })
 
   it('the bell badge (danger fill, page colour on top) is AA in both themes', () => {

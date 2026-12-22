@@ -1,34 +1,40 @@
+<!-- Previous values of the published fields; Restore puts one back live. -->
 <template>
-  <AdminPanel title="History" :description="`Previous values for ${label}. Restore puts one back live; the replaced value is kept too.`" icon="i-heroicons-clock">
-    <p v-if="loading" class="text-sm">Loading…</p>
-    <p v-else-if="!items.length" class="text-sm" data-testid="content-history-empty">No earlier versions yet.</p>
-    <ul v-else class="divide-y divide-[var(--admin-border)]" data-testid="content-history">
-      <li v-for="rev in items" :key="rev.id" class="py-2.5 flex flex-wrap items-start gap-3 text-sm">
-        <div class="min-w-0 flex-1">
-          <p class="font-mono text-xs">
-            <span class="text-[var(--admin-label)]">{{ rev.page }} · {{ rev.section }} · {{ rev.key }}</span>
-            <span class="opacity-70"> — {{ formatDate(rev.createdAt) }}{{ rev.username ? ` · ${rev.username}` : '' }}</span>
-          </p>
-          <p class="mt-1 break-words opacity-90">{{ excerpt(rev.value) }}</p>
-        </div>
-        <UButton
-          size="xs"
-          variant="ghost"
-          color="neutral"
-          :disabled="rev.value === rev.current || restoring !== null"
-          :loading="restoring === rev.id"
-          :aria-label="`Restore ${rev.section} ${rev.key} from ${formatDate(rev.createdAt)}`"
-          data-testid="content-history-restore"
-          @click="restore(rev)"
-        >
-          {{ rev.value === rev.current ? 'Current' : 'Restore' }}
-        </UButton>
-      </li>
-    </ul>
+  <AdminPanel title="History" :description="`Previous values for ${label}. Restore puts one back live; the replaced value is kept too.`">
+    <p v-if="loading" class="admin-loading">Loading…</p>
+    <p v-else-if="!items.length" class="admin-note" data-testid="content-history-empty">No earlier versions yet.</p>
+    <table v-else class="admin-table" data-testid="content-history">
+      <thead>
+        <tr><th>Field</th><th>Value</th><th>Changed</th><th class="admin-table__actions">Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr v-for="rev in items" :key="rev.id">
+          <td class="font-mono">{{ rev.page }} · {{ rev.section }} · {{ rev.key }}</td>
+          <td class="admin-table__wide break-words">{{ excerpt(rev.value) }}</td>
+          <td class="whitespace-nowrap">{{ adminDateTime(rev.createdAt) }}<template v-if="rev.username"> · {{ rev.username }}</template></td>
+          <td class="admin-table__actions">
+            <UButton
+              size="xs"
+              variant="ghost"
+              color="neutral"
+              :disabled="rev.value === rev.current || restoring !== null"
+              :loading="restoring === rev.id"
+              :aria-label="`Restore ${rev.section} ${rev.key} from ${adminDateTime(rev.createdAt)}`"
+              data-testid="content-history-restore"
+              @click="restore(rev)"
+            >
+              {{ rev.value === rev.current ? 'Current' : 'Restore' }}
+            </UButton>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </AdminPanel>
 </template>
 
 <script setup lang="ts">
+import { plainTextPreview } from '~/utils/richText'
+
 interface Revision {
   id: number
   page: string
@@ -40,7 +46,7 @@ interface Revision {
   username?: string | null
 }
 
-const props = defineProps<{ pages: string[], label: string }>()
+const props = defineProps<{ pages: string[], label?: string }>()
 const emit = defineEmits<{ restored: [] }>()
 const { apiFetch } = useApi()
 const toast = useToast()
@@ -50,13 +56,7 @@ const restoring = ref<number | null>(null)
 
 function excerpt(value: string | null) {
   if (value === null) return '(default text)'
-  const text = value.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
-  return text.length > 160 ? `${text.slice(0, 160)}…` : text || '(empty)'
-}
-
-function formatDate(value: string) {
-  const d = new Date(value)
-  return Number.isNaN(d.getTime()) ? value : d.toLocaleString()
+  return plainTextPreview(value, 160) || '(empty)'
 }
 
 async function load() {
@@ -85,7 +85,6 @@ async function restore(rev: Revision) {
   }
 }
 
-defineExpose({ load })
 watch(() => props.pages.join(','), load)
 onMounted(load)
 </script>

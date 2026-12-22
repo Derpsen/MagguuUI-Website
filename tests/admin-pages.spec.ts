@@ -110,11 +110,11 @@ test('changelog: an incomplete entry is refused, then create, publish and delete
   await page.getByPlaceholder('Search...').fill(version)
   await expect(row(page, version)).toContainText('Draft')
   expect((await stored())?.isPublished).toBe(false)
-  await row(page, version).getByRole('button').nth(1).click()
+  await row(page, version).getByRole('button', { name: `Publish Version ${version}`, exact: true }).click()
   await expect(row(page, version)).toContainText('Live')
   expect((await stored())?.isPublished).toBe(true)
 
-  await row(page, version).getByRole('button').nth(2).click()
+  await row(page, version).getByRole('button', { name: `Delete Version ${version}`, exact: true }).click()
   await dialog(page).getByRole('button', { name: 'Delete' }).click()
   await expect(row(page, version)).toHaveCount(0)
   expect(await stored()).toBeUndefined()
@@ -253,7 +253,6 @@ test('query changes keep the page: unsaved settings survive a tab switch, the ac
   await expect(log).toHaveURL(/search=admin/)
   await expect(search).toBeFocused()
   await expect(search).toHaveValue('admin')
-  await log.locator('aside').getByRole('button', { name: 'System' }).click()
   await log.locator('aside').getByRole('link', { name: 'Activity', exact: true }).click()
   await expect(search).toHaveValue('')
   await log.close()
@@ -287,4 +286,34 @@ test('users: the second role is one the API accepts', async () => {
   expect(user?.role).toBe('viewer')
   expect((await context.request.delete(`/api/v1/admin/users/${user!.id}`)).ok()).toBe(true)
   await page.close()
+})
+
+test('settings: Ctrl+S saves the edit, and nothing is sent without one', async () => {
+  const banner = async () => (await get<Record<string, string>>('/api/v1/admin/settings')).banner_text ?? ''
+  const before = await banner()
+  const page = await open('/admin/system/settings', /^Settings$/)
+  let puts = 0
+  page.on('request', (r) => { if (r.method() === 'PUT' && r.url().endsWith('/api/v1/admin/settings')) puts++ })
+  const field = page.getByPlaceholder('New update is live')
+  await field.press('Control+s')
+  expect(puts).toBe(0)
+  await field.fill(`Saved ${tag}`)
+  await field.press('Control+s')
+  await expect(page.getByText('Unsaved changes')).toHaveCount(0)
+  expect(await banner()).toBe(`Saved ${tag}`)
+  await field.fill(before)
+  await field.press('Control+s')
+  await expect(page.getByText('Unsaved changes')).toHaveCount(0)
+  expect(await banner()).toBe(before)
+  expect(puts).toBe(2)
+  await page.close()
+})
+
+test('visitor log and Web Vitals carry their own name in breadcrumb, tab and sidebar', async () => {
+  for (const [path, heading, name] of [['/admin/system/visitors', /^Visitors$/, 'Visitor log'], ['/admin/system/vitals', /^Web Vitals$/, 'Web Vitals']] as const) {
+    const page = await open(path, heading)
+    await expect(page.getByTestId('admin-breadcrumb-current')).toHaveText(name)
+    await expect(page.locator('aside').getByRole('link', { name, exact: true })).toBeVisible()
+    await page.close()
+  }
 })

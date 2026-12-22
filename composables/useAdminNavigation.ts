@@ -15,7 +15,6 @@ export interface AdminNavSection {
 
 export interface AdminContextItem extends AdminNavLink {
   section: string
-  hint: string
 }
 
 export interface AdminCommandItem extends AdminNavLink {
@@ -30,7 +29,6 @@ const dashboardContext: AdminContextItem = {
   icon: 'i-heroicons-squares-2x2',
   description: 'Operational overview, publishing activity and site health.',
   section: 'Overview',
-  hint: 'One primary action, the current signals and the latest activity.',
 }
 
 const adminSections: AdminNavSection[] = [
@@ -43,7 +41,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'Content',
         icon: 'i-heroicons-squares-plus',
         description: 'Jump to homepage, guide, FAQ or updates editors.',
-        hint: 'Pick a public page to edit without hunting through the sidebar.',
       },
       {
         to: '/admin/content/home',
@@ -51,7 +48,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'Homepage',
         icon: 'i-heroicons-home-modern',
         description: 'Landing page copy, features and hero messaging.',
-        hint: 'Keep the landing page concise: hero, section labels and three feature cards.',
       },
       {
         to: '/admin/content/guide',
@@ -59,7 +55,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'Guide',
         icon: 'i-heroicons-book-open',
         description: 'Onboarding, install steps and walkthrough content.',
-        hint: 'Keep onboarding linear: one intro and a short set of clear steps.',
       },
       {
         to: '/admin/content/faq',
@@ -67,7 +62,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'FAQ',
         icon: 'i-heroicons-question-mark-circle',
         description: 'Support answers and recurring user questions.',
-        hint: 'Keep support answers short, grouped and easy to scan.',
       },
       {
         to: '/admin/content/news',
@@ -75,15 +69,13 @@ const adminSections: AdminNavSection[] = [
         heading: 'News',
         icon: 'i-heroicons-newspaper',
         description: 'Public news articles, drafts and sources.',
-        hint: 'Keep titles short, summaries under 160 characters, and only publish when the article should go live.',
       },
       {
         to: '/admin/content/changelog',
-        label: 'Updates',
+        label: 'Changelog',
         heading: 'Changelog',
         icon: 'i-heroicons-document-text',
         description: 'Release notes and public update history.',
-        hint: 'Publish release notes, keep drafts tidy and archive older updates without noise.',
       },
       {
         to: '/admin/content/pages',
@@ -91,7 +83,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'Pages',
         icon: 'i-heroicons-document-duplicate',
         description: 'About, Legal notice and Privacy text.',
-        hint: 'Empty fields fall back to the built-in default text.',
       },
     ],
   },
@@ -104,7 +95,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'Addon Profiles',
         icon: 'i-heroicons-cube',
         description: 'Addon import strings, sort order and visibility.',
-        hint: 'Manage addon import strings, visibility states and ordering from one clean inventory.',
       },
       {
         to: '/admin/strings/wowup',
@@ -112,7 +102,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'WowUp Strings',
         icon: 'i-heroicons-arrow-down-tray',
         description: 'Package strings for WowUp distribution.',
-        hint: 'Keep package strings ordered, visible and ready for one-click addon installation.',
       },
       {
         to: '/admin/strings/layouts',
@@ -120,7 +109,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'Character Layouts',
         icon: 'i-heroicons-user-circle',
         description: 'Class and specialization layout imports.',
-        hint: 'Organize class and specialization layouts with clearer metadata, visibility states and sorting.',
       },
       {
         to: '/admin/strings/community',
@@ -128,7 +116,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'Community presets',
         icon: 'i-heroicons-users',
         description: 'Review preset strings submitted by visitors.',
-        hint: 'Approve, reject or delete visitor submissions. Only approved presets are public.',
       },
       {
         to: '/admin/data/addons',
@@ -136,7 +123,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'Addon Catalogue',
         icon: 'i-heroicons-puzzle-piece',
         description: 'Public addon list — synced from MagguuUI.toc, editable per row.',
-        hint: 'Auto-synced from the addon repo; tweak emoji, description or category here without breaking the sync.',
       },
     ],
   },
@@ -149,7 +135,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'Settings',
         icon: 'i-heroicons-cog-6-tooth',
         description: 'Site-wide configuration, tracking and maintenance.',
-        hint: 'One place for site defaults, access rules and operational switches.',
         children: [
           { to: '/admin/system/settings?tab=general', label: 'General', icon: 'i-heroicons-cog-6-tooth', description: 'Site name, banner, maintenance.' },
           { to: '/admin/system/settings?tab=seo', label: 'SEO & Links', icon: 'i-heroicons-globe-alt', description: 'Meta tags, social links.' },
@@ -164,11 +149,11 @@ const adminSections: AdminNavSection[] = [
         heading: 'Analytics',
         icon: 'i-heroicons-chart-bar',
         description: 'Traffic, copies and API usage analytics.',
-        hint: 'Traffic, copies and API usage without the old dashboard noise.',
         children: [
           { to: '/admin/system/stats?tab=overview', label: 'Overview', icon: 'i-heroicons-chart-bar', description: 'Key metrics at a glance.' },
           { to: '/admin/system/stats?tab=visitors', label: 'Visitors', icon: 'i-heroicons-eye', description: 'Page views and visitor breakdown.' },
           { to: '/admin/system/stats?tab=copies', label: 'Copies', icon: 'i-heroicons-clipboard-document', description: 'Copy events and top strings.' },
+          { to: '/admin/system/stats?tab=routes', label: 'Routes', icon: 'i-heroicons-map', description: 'Views per route and copied items.' },
           { to: '/admin/system/stats?tab=api', label: 'API', icon: 'i-heroicons-server', description: 'API endpoint usage.' },
           { to: '/admin/system/visitors', label: 'Visitor log', icon: 'i-heroicons-eye', description: 'Consented visits: sessions, paths, filters, CSV export.' },
           { to: '/admin/system/vitals', label: 'Web Vitals', icon: 'i-heroicons-bolt', description: 'Real-user LCP, INP, CLS and TTFB (p75).' },
@@ -180,11 +165,10 @@ const adminSections: AdminNavSection[] = [
         heading: 'Users',
         icon: 'i-heroicons-users',
         description: 'Accounts, passkeys, sessions and access controls.',
-        hint: 'Accounts, sessions and security controls without the old dashboard clutter.',
         children: [
           { to: '/admin/system/users?tab=accounts', label: 'Accounts', icon: 'i-heroicons-user-group', description: 'User accounts and roles.' },
           { to: '/admin/system/users?tab=sessions', label: 'Sessions', icon: 'i-heroicons-computer-desktop', description: 'Active login sessions.' },
-          { to: '/admin/system/users?tab=attempts', label: 'Login History', icon: 'i-heroicons-shield-exclamation', description: 'Login attempts and flags.' },
+          { to: '/admin/system/users?tab=attempts', label: 'Login attempts', icon: 'i-heroicons-shield-exclamation', description: 'Login attempts and flags.' },
         ],
       },
       {
@@ -193,7 +177,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'GitHub Sync',
         icon: 'i-simple-icons-github',
         description: 'Repository sync, imports, exports and webhooks.',
-        hint: 'Keep repo connectivity, release checks and import/export workflows in one quiet utility page.',
       },
       {
         to: '/admin/system/fields',
@@ -201,7 +184,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'Custom Fields',
         icon: 'i-heroicons-adjustments-horizontal',
         description: 'JSON metadata keys for string import/API payloads.',
-        hint: 'Define keys here. Values travel with profile, layout and WowUp JSON import/export.',
       },
       {
         to: '/admin/system/activity',
@@ -209,7 +191,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'Activity',
         icon: 'i-heroicons-clock',
         description: 'Audit trail of administrative activity.',
-        hint: 'Audit changes without turning the log into a dashboard of its own.',
       },
       {
         to: '/admin/system/status',
@@ -217,7 +198,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'Status notices',
         icon: 'i-heroicons-signal',
         description: 'Maintenance and incident notices for the public status page.',
-        hint: 'Announce planned work, post incident updates and resolve them; resolved notices stay in the public history.',
       },
       {
         to: '/admin/system/audit',
@@ -225,7 +205,6 @@ const adminSections: AdminNavSection[] = [
         heading: 'Audit log',
         icon: 'i-heroicons-document-magnifying-glass',
         description: 'Before/after diffs of admin changes, with undo where it is safe.',
-        hint: 'Redacted snapshots of content, changelog, FAQ, settings and strings edits.',
       },
     ],
   },
@@ -238,7 +217,14 @@ const contextItems: AdminContextItem[] = [
       ...link,
       section: section.title,
       heading: link.heading || link.label,
-      hint: link.hint || link.description,
+    })),
+  ),
+  // Sub-pages with a path of their own (visitor log, Web Vitals); the other children are tabs of their parent.
+  ...adminSections.flatMap(section =>
+    section.links.flatMap(link => link.children ?? []).filter(child => !child.to.includes('?')).map(child => ({
+      ...child,
+      section: section.title,
+      heading: child.label,
     })),
   ),
 ]
@@ -274,7 +260,6 @@ export function useAdminNavigation() {
     icon: 'i-heroicons-document-text',
     description: 'Public page editors for home, guide, FAQ and updates.',
     section: 'Content',
-    hint: 'Pick a page to edit — keep public copy short and factual.',
   }
 
   const currentContext = computed(() => {

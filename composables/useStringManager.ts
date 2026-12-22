@@ -1,25 +1,19 @@
-/**
- * useStringManager — Config-driven composable for admin string CRUD pages.
- *
- * Extracts the duplicated table, modal, drag-drop, bulk-select, and
- * lifecycle logic shared by profiles, wowup, and layouts admin pages.
- */
+/** State and API calls behind `<AdminStringManager>` (profiles, WowUp, layouts). */
 
-interface StringItem {
+export interface StringItem {
   id: number
   isVisible: boolean
   sortOrder: number
   [key: string]: unknown
 }
 
-interface StringManagerConfig<T extends StringItem> {
+export interface StringManagerConfig<T extends StringItem> {
   apiBase: string
   entityName: string
   entityNamePlural: string
   /** Key of T whose value is the import string to copy to clipboard */
   stringField: keyof T & string
   defaultForm: () => Partial<T>
-  flattenResponse?: (data: unknown) => T[]
 }
 
 export function useStringManager<T extends StringItem = StringItem>(config: StringManagerConfig<T>) {
@@ -42,22 +36,14 @@ export function useStringManager<T extends StringItem = StringItem>(config: Stri
   const saving = ref(false)
   const editingItem = ref<T | null>(null) as Ref<T | null>
 
-  // Delete modal state
-  const deleteModalOpen = ref(false)
-  const deletingItem = ref<T | null>(null) as Ref<T | null>
-  const bulkDeleteModalOpen = ref(false)
-
-  // Last-updated ticker
-  const lastLoaded = ref<Date | null>(null)
-  const lastUpdatedText = ref('')
-  let lastUpdatedTimer: ReturnType<typeof setInterval> | undefined
+  const { text: lastUpdatedText, touch } = useLastUpdated()
 
   // Drag-drop
   const dragIdx = ref<number | null>(null)
   const dragOverIdx = ref<number | null>(null)
 
   // ---------------------------------------------------------------------------
-  // Selection helpers (pure functions — pages wrap them in computed)
+  // Selection helpers (on the filtered list)
   // ---------------------------------------------------------------------------
 
   function isAllSelected(filteredItems: T[]): boolean {
@@ -85,29 +71,14 @@ export function useStringManager<T extends StringItem = StringItem>(config: Stri
   }
 
   // ---------------------------------------------------------------------------
-  // Last-updated text
-  // ---------------------------------------------------------------------------
-
-  function updateLastUpdatedText() {
-    if (!lastLoaded.value) return
-    const seconds = Math.floor((Date.now() - lastLoaded.value.getTime()) / 1000)
-    if (seconds < 10) lastUpdatedText.value = 'Updated just now'
-    else if (seconds < 60) lastUpdatedText.value = `Updated ${seconds}s ago`
-    else if (seconds < 3600) lastUpdatedText.value = `Updated ${Math.floor(seconds / 60)}m ago`
-    else lastUpdatedText.value = `Updated ${Math.floor(seconds / 3600)}h ago`
-  }
-
-  // ---------------------------------------------------------------------------
   // CRUD
   // ---------------------------------------------------------------------------
 
   async function load() {
     loading.value = true
     try {
-      const data = await apiFetch<T[]>(config.apiBase)
-      items.value = config.flattenResponse ? config.flattenResponse(data) : data
-      lastLoaded.value = new Date()
-      updateLastUpdatedText()
+      items.value = await apiFetch<T[]>(config.apiBase)
+      touch()
     } catch {
       toast.add({ title: `Error loading ${config.entityNamePlural}`, color: 'error' })
     } finally {
@@ -134,11 +105,11 @@ export function useStringManager<T extends StringItem = StringItem>(config: Stri
     modalOpen.value = true
   }
 
-  async function save(extraFields?: Partial<T>) {
+  async function save() {
     saving.value = true
     formError.value = ''
 
-    const body = { ...form.value, ...extraFields }
+    const body = { ...form.value }
 
     try {
       if (editingItem.value) {
@@ -170,38 +141,21 @@ export function useStringManager<T extends StringItem = StringItem>(config: Stri
     }
   }
 
-  function confirmDelete(item: T) {
-    deletingItem.value = item
-    deleteModalOpen.value = true
-  }
+  const removal = useConfirm<T>({
+    run: async (item) => { await apiFetch(`${config.apiBase}/${item.id}`, { method: 'DELETE' }); selected.delete(item.id); await load() },
+    done: `${capitalize(config.entityName)} deleted`,
+    failed: `Error deleting ${config.entityName}`,
+  })
 
-  async function doDelete() {
-    if (!deletingItem.value) return
-
-    try {
-      await apiFetch(`${config.apiBase}/${deletingItem.value.id}`, { method: 'DELETE' })
-      toast.add({ title: `${capitalize(config.entityName)} deleted`, color: 'success' })
-      deleteModalOpen.value = false
-      await load()
-    } catch {
-      toast.add({ title: `Error deleting ${config.entityName}`, color: 'error' })
-    }
-  }
-
-  async function doBulkDelete() {
-    try {
-      await apiFetch(`${config.apiBase}/bulk-delete`, {
-        method: 'POST',
-        body: { ids: [...selected] },
-      })
-      toast.add({ title: `${selected.size} ${config.entityNamePlural} deleted`, color: 'success' })
+  const bulkRemoval = useConfirm<number>({
+    run: async () => {
+      await apiFetch(`${config.apiBase}/bulk-delete`, { method: 'POST', body: { ids: [...selected] } })
       selected.clear()
-      bulkDeleteModalOpen.value = false
       await load()
-    } catch {
-      toast.add({ title: `Error deleting ${config.entityNamePlural}`, color: 'error' })
-    }
-  }
+    },
+    done: count => `${count} ${config.entityNamePlural} deleted`,
+    failed: `Error deleting ${config.entityNamePlural}`,
+  })
 
   // ---------------------------------------------------------------------------
   // Clipboard
@@ -272,22 +226,6 @@ export function useStringManager<T extends StringItem = StringItem>(config: Stri
   }
 
   // ---------------------------------------------------------------------------
-  // Lifecycle
-  // ---------------------------------------------------------------------------
-
-  function setupLifecycle() {
-    useCreateAction(openCreate)
-    onMounted(() => {
-      load()
-      lastUpdatedTimer = setInterval(updateLastUpdatedText, 10000)
-    })
-
-    onUnmounted(() => {
-      if (lastUpdatedTimer) clearInterval(lastUpdatedTimer)
-    })
-  }
-
-  // ---------------------------------------------------------------------------
   // Helpers
   // ---------------------------------------------------------------------------
 
@@ -295,55 +233,15 @@ export function useStringManager<T extends StringItem = StringItem>(config: Stri
     return str.charAt(0).toUpperCase() + str.slice(1)
   }
 
-  // ---------------------------------------------------------------------------
-  // Public API
-  // ---------------------------------------------------------------------------
+  onMounted(load)
+  useCreateAction(openCreate)
 
   return {
-    // State
-    items,
-    loading,
-    search,
-    selected,
-    lastUpdatedText,
-
-    // Modal state
-    modalOpen,
-    form,
-    formError,
-    saving,
-    editingItem,
-
-    // Delete modal state
-    deleteModalOpen,
-    deletingItem,
-    bulkDeleteModalOpen,
-
-    // Selection helpers
-    isAllSelected,
-    isSomeSelected,
-
-    // Drag-drop
-    dragIdx,
-    dragOverIdx,
-    onDragStart,
-    onDrop,
-    resetDrag,
-
-    // Actions
-    load,
-    openCreate,
-    openEdit,
-    save,
-    toggleVisibility,
-    confirmDelete,
-    doDelete,
-    doBulkDelete,
-    copyString,
-    toggleSelect,
-    toggleSelectAll,
-
-    // Lifecycle
-    setupLifecycle,
+    items, loading, search, selected, lastUpdatedText,
+    modalOpen, form, formError, saving, editingItem,
+    dragIdx, dragOverIdx, onDragStart, onDrop, resetDrag,
+    isAllSelected, isSomeSelected, toggleSelect, toggleSelectAll,
+    openCreate, openEdit, save, toggleVisibility, copyString,
+    removal, bulkRemoval,
   }
 }

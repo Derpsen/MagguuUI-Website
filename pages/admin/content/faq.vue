@@ -1,194 +1,60 @@
 <template>
-  <div class="space-y-6">
-    <AdminPageHeader
-      icon="i-heroicons-question-mark-circle"
-      eyebrow="Content"
-      title="FAQ"
-      description="Keep support answers short, grouped and easy to scan."
-    >
-      <template #badge>
-        <UBadge v-if="!loading" color="info" variant="subtle">{{ items.length }} total</UBadge>
-      </template>
-
+  <div class="admin-page">
+    <AdminPageHeader title="FAQ" description="Questions on the public FAQ page, in this order. Hidden ones stay in the admin only.">
       <template #actions>
         <UButton icon="i-heroicons-plus" @click="openCreate">New Question</UButton>
       </template>
     </AdminPageHeader>
 
-    <AdminPanel v-if="loading" title="Questions" description="Loading FAQ entries." icon="i-heroicons-question-mark-circle">
-      <div class="py-12 text-center">
-        <UIcon name="i-heroicons-arrow-path" class="mx-auto h-8 w-8 animate-spin text-blue-500" />
+    <div>
+      <AdminTabs v-model="category" :tabs="tabs" label="Category" />
+
+      <p v-if="loading && !items.length" class="admin-loading">Loading…</p>
+      <table v-else-if="shown.length" class="admin-table">
+        <thead>
+          <tr><th class="w-20">Order</th><th>Question</th><th>Category</th><th class="w-20">Visible</th><th class="admin-table__actions">Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="(faq, index) in shown" :key="faq.id">
+            <td class="whitespace-nowrap">
+              <AdminIconButton icon="i-heroicons-chevron-up" :label="`Move up: ${faq.question}`" :disabled="index === 0 || reordering" @click="move(index, -1)" />
+              <AdminIconButton icon="i-heroicons-chevron-down" :label="`Move down: ${faq.question}`" :disabled="index === shown.length - 1 || reordering" @click="move(index, 1)" />
+            </td>
+            <td class="admin-table__main">
+              <button type="button" class="admin-link" @click="openEdit(faq)">{{ faq.question }}</button>
+              <p class="admin-table__sub line-clamp-1">{{ plainTextPreview(faq.answer) }}</p>
+            </td>
+            <td>{{ categoryOptions.find(o => o.value === faq.category)?.label ?? faq.category }}</td>
+            <td><USwitch :model-value="faq.isVisible" size="sm" :aria-label="`${faq.question} visible on the site`" @update:model-value="toggleVisibility(faq)" /></td>
+            <td class="admin-table__actions">
+              <AdminIconButton icon="i-heroicons-pencil-square" :label="`Edit ${faq.question}`" @click="openEdit(faq)" />
+              <AdminIconButton icon="i-heroicons-trash" danger :label="`Delete ${faq.question}`" @click="removal.ask(faq)" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <AdminEmptyState v-else title="No questions here" description="Create the first one or switch to another category." />
+    </div>
+
+    <AdminDialog v-model:open="formOpen" :title="editing ? 'Edit question' : 'New question'" :submit-label="editing ? 'Save' : 'Create'" :busy="saving" :error="formError" wide @submit="save">
+      <AdminField label="Question"><UInput v-model="form.question" placeholder="What is MagguuUI?" /></AdminField>
+      <AdminField label="Answer" group><TipTapEditor v-model="form.answer" placeholder="Write the answer..." min-height="180px" /></AdminField>
+      <div class="admin-form-grid">
+        <AdminField label="Category"><USelect v-model="form.category" :items="categoryOptions" value-key="value" /></AdminField>
+        <AdminSwitch v-model="form.isVisible" label="Visible" description="Hidden questions stay in the admin only." />
       </div>
-    </AdminPanel>
+    </AdminDialog>
 
-    <AdminPanel v-else title="Questions" description="One good answer per question." icon="i-heroicons-question-mark-circle">
-      <!-- Category filter -->
-      <div class="admin-filterbar">
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            v-for="category in categoryTabs"
-            :key="category.value"
-            class="admin-segmented__button"
-            :class="activeCategory === category.value ? 'admin-segmented__button--active' : ''"
-            @click="activeCategory = category.value"
-          >
-            {{ category.label }}
-            <span class="ml-1 text-[11px] opacity-70">{{ category.count }}</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- FAQ list -->
-      <div v-if="filteredItems.length" class="mt-5 space-y-2">
-        <div v-for="(faq, index) in filteredItems" :key="faq.id"
-          class="faq-card"
-          :class="[
-            expandedId === faq.id ? 'faq-card--expanded' : '',
-            deletingId === faq.id ? 'faq-card--deleting' : '',
-          ]">
-          <!-- Collapsed view -->
-          <div class="flex items-center gap-3 px-4 py-3">
-            <!-- Reorder buttons -->
-            <div class="flex flex-col shrink-0">
-              <button
-                class="p-0.5 rounded transition-colors disabled:opacity-20"
-                :class="isDark ? 'text-white/30 hover:text-white/60' : 'text-slate-300 hover:text-slate-500'"
-                :disabled="index === 0 || reordering"
-                @click="moveItem(faq, -1)"
-              >
-                <UIcon name="i-heroicons-chevron-up" class="h-3.5 w-3.5" />
-              </button>
-              <button
-                class="p-0.5 rounded transition-colors disabled:opacity-20"
-                :class="isDark ? 'text-white/30 hover:text-white/60' : 'text-slate-300 hover:text-slate-500'"
-                :disabled="index === filteredItems.length - 1 || reordering"
-                @click="moveItem(faq, 1)"
-              >
-                <UIcon name="i-heroicons-chevron-down" class="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            <!-- Content -->
-            <div class="flex-1 min-w-0 cursor-pointer" @click="toggleExpand(faq.id)">
-              <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                <UBadge color="info" variant="subtle" size="xs">{{ categoryLabels[faq.category] || faq.category }}</UBadge>
-                <UBadge v-if="!faq.isVisible" color="warning" variant="subtle" size="xs">Hidden</UBadge>
-              </div>
-              <p class="text-sm font-medium truncate" :class="isDark ? 'text-white' : 'text-slate-900'">{{ faq.question }}</p>
-              <p v-if="expandedId !== faq.id" class="text-xs mt-0.5 line-clamp-1" :class="isDark ? 'text-white/40' : 'text-slate-400'">{{ plainTextPreview(faq.answer) }}</p>
-            </div>
-
-            <!-- Actions -->
-            <div class="flex items-center gap-1 shrink-0">
-              <template v-if="deletingId === faq.id">
-                <span class="text-xs mr-1" :class="isDark ? 'text-red-400' : 'text-red-600'">Delete?</span>
-                <UButton icon="i-heroicons-check" size="xs" color="error" variant="ghost" @click="doDelete(faq)" />
-                <UButton icon="i-heroicons-x-mark" size="xs" color="neutral" variant="ghost" @click="deletingId = null" />
-              </template>
-              <template v-else>
-                <UButton
-                  :icon="faq.isVisible ? 'i-heroicons-eye' : 'i-heroicons-eye-slash'"
-                  size="xs" color="neutral" variant="ghost"
-                  @click="toggleVisibility(faq)"
-                />
-                <UButton icon="i-heroicons-pencil-square" size="xs" color="neutral" variant="ghost" @click="toggleExpand(faq.id)" />
-                <UButton icon="i-heroicons-trash" size="xs" color="error" variant="ghost" @click="deletingId = faq.id" />
-              </template>
-            </div>
-          </div>
-
-          <!-- Expanded inline edit -->
-          <div class="faq-expand" :class="expandedId === faq.id ? 'faq-expand--open' : ''">
-            <div class="faq-expand__inner">
-              <div class="px-4 pb-4 pt-1 space-y-4 border-t" :class="isDark ? 'border-white/6' : 'border-slate-100'">
-                <div class="admin-form-grid admin-form-grid--2">
-                  <div class="admin-field">
-                    <label :for="`faq-inline-category-${faq.id}`" class="admin-field__label">Category</label>
-                    <USelect :id="`faq-inline-category-${faq.id}`" v-model="faq.category" :items="categoryOptions" />
-                  </div>
-                  <div class="admin-switch-row">
-                    <div class="admin-switch-row__content">
-                      <p class="admin-switch-row__title">Visible</p>
-                    </div>
-                    <USwitch v-model="faq.isVisible" />
-                  </div>
-                </div>
-                <div class="admin-field">
-                  <label :for="`faq-inline-question-${faq.id}`" class="admin-field__label">Question</label>
-                  <UInput :id="`faq-inline-question-${faq.id}`" v-model="faq.question" />
-                </div>
-                <div class="admin-field">
-                  <label :for="`faq-inline-answer-${faq.id}`" class="admin-field__label">Answer</label>
-                  <TipTapEditor :id="`faq-inline-answer-${faq.id}`" v-model="faq.answer" placeholder="Write the answer..." min-height="150px" />
-                </div>
-                <div class="flex justify-end gap-2">
-                  <UButton variant="ghost" color="neutral" size="sm" @click="cancelEdit(faq)">Cancel</UButton>
-                  <UButton icon="i-heroicons-check" size="sm" :loading="saving" @click="saveInline(faq)">Save</UButton>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <AdminEmptyState
-        v-else
-        icon="i-heroicons-question-mark-circle"
-        title="No FAQ entries"
-        description="Create the first question or switch to another category."
-      >
-        <template #actions>
-          <UButton icon="i-heroicons-plus" @click="openCreate">New Question</UButton>
-        </template>
-      </AdminEmptyState>
-    </AdminPanel>
-
-    <!-- Create modal -->
-    <UModal v-model:open="createOpen" class="sm:max-w-2xl">
-      <template #content>
-        <div class="p-6">
-          <h2 class="text-lg font-semibold text-slate-950 dark:text-white">New Question</h2>
-
-          <div class="mt-6 space-y-4">
-            <div class="admin-form-grid admin-form-grid--2">
-              <div class="admin-field">
-                <label for="faq-create-category" class="admin-field__label">Category</label>
-                <USelect id="faq-create-category" v-model="createForm.category" :items="categoryOptions" />
-              </div>
-              <div class="admin-switch-row">
-                <div class="admin-switch-row__content">
-                  <p class="admin-switch-row__title">Visible</p>
-                  <p class="admin-switch-row__description">Hidden questions stay in the admin only.</p>
-                </div>
-                <USwitch v-model="createForm.isVisible" />
-              </div>
-            </div>
-            <div class="admin-field">
-              <label for="faq-create-question" class="admin-field__label">Question</label>
-              <UInput id="faq-create-question" v-model="createForm.question" placeholder="What is MagguuUI?" />
-            </div>
-            <div class="admin-field">
-              <label for="faq-create-answer" class="admin-field__label">Answer</label>
-              <TipTapEditor id="faq-create-answer" v-model="createForm.answer" placeholder="Write the answer..." min-height="180px" />
-            </div>
-          </div>
-
-          <div class="mt-6 flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-white/8">
-            <UButton color="neutral" variant="ghost" @click="createOpen = false">Cancel</UButton>
-            <UButton :loading="saving" icon="i-heroicons-check" @click="doCreate">Create</UButton>
-          </div>
-        </div>
-      </template>
-    </UModal>
+    <AdminConfirm v-model:open="removal.open" title="Delete question?" :busy="removal.busy" @confirm="removal.confirm">
+      <strong>{{ removal.target?.question }}</strong> will be permanently deleted.
+    </AdminConfirm>
   </div>
 </template>
 
 <script setup lang="ts">
-definePageMeta({ layout: "admin" })
+import { plainTextPreview } from '~/utils/richText'
 
-const toast = useToast()
-const { apiFetch } = useApi()
-const isDark = useIsDark()
+definePageMeta({ layout: 'admin' })
 
 interface FaqItem {
   id: number
@@ -199,213 +65,118 @@ interface FaqItem {
   isVisible: boolean
 }
 
-const loading = ref(true)
-const saving = ref(false)
-const reordering = ref(false)
-const items = ref<FaqItem[]>([])
-const activeCategory = ref("all")
-const expandedId = ref<number | null>(null)
-const deletingId = ref<number | null>(null)
-const editSnapshot = ref<string>("")
+const toast = useToast()
+const { apiFetch } = useApi()
 
-const categoryLabels: Record<string, string> = {
-  general: "General",
-  installation: "Installation",
-  addons: "Addons",
-  troubleshooting: "Troubleshooting",
-}
+const items = ref<FaqItem[]>([])
+const loading = ref(true)
+const category = ref('all')
 
 const categoryOptions = [
-  { label: "General", value: "general" },
-  { label: "Installation", value: "installation" },
-  { label: "Addons", value: "addons" },
-  { label: "Troubleshooting", value: "troubleshooting" },
+  { label: 'General', value: 'general' },
+  { label: 'Installation', value: 'installation' },
+  { label: 'Addons', value: 'addons' },
+  { label: 'Troubleshooting', value: 'troubleshooting' },
 ]
+const tabs = computed(() => [
+  { id: 'all', label: 'All', count: items.value.length },
+  ...categoryOptions.map(o => ({ id: o.value, label: o.label, count: items.value.filter(i => i.category === o.value).length })),
+])
+const shown = computed(() => category.value === 'all' ? items.value : items.value.filter(i => i.category === category.value))
 
-const categoryTabs = computed(() => {
-  const counts: Record<string, number> = {}
-  for (const item of items.value) counts[item.category] = (counts[item.category] || 0) + 1
-  return [
-    { label: "All", value: "all", count: items.value.length },
-    ...categoryOptions.map(o => ({ label: o.label, value: o.value, count: counts[o.value] || 0 })),
-  ]
-})
-
-const filteredItems = computed(() => {
-  if (activeCategory.value === "all") return items.value
-  return items.value.filter(i => i.category === activeCategory.value)
-})
-
-// Inline edit
-function toggleExpand(id: number) {
-  if (expandedId.value === id) {
-    expandedId.value = null
-    return
+async function load() {
+  loading.value = true
+  try {
+    items.value = await apiFetch<FaqItem[]>('/api/v1/admin/faqs') || []
+  } catch (error) {
+    items.value = []
+    toast.add({ title: errorMessage(error, 'Could not load the questions'), color: 'error' })
+  } finally {
+    loading.value = false
   }
-  const faq = items.value.find(i => i.id === id)
-  if (faq) editSnapshot.value = JSON.stringify({ category: faq.category, question: faq.question, answer: faq.answer, isVisible: faq.isVisible })
-  expandedId.value = id
+}
+onMounted(load)
+
+// ─── create / edit ─────────────────────────────────────────────────────
+
+const formOpen = ref(false)
+const editing = ref<FaqItem | null>(null)
+const saving = ref(false)
+const formError = ref('')
+const form = reactive({ category: 'general', question: '', answer: '', isVisible: true })
+
+function openCreate() {
+  editing.value = null
+  formError.value = ''
+  Object.assign(form, { category: category.value === 'all' ? 'general' : category.value, question: '', answer: '', isVisible: true })
+  formOpen.value = true
 }
 
-function cancelEdit(faq: FaqItem) {
-  if (editSnapshot.value) {
-    const snap = JSON.parse(editSnapshot.value)
-    Object.assign(faq, snap)
-  }
-  expandedId.value = null
+function openEdit(faq: FaqItem) {
+  editing.value = faq
+  formError.value = ''
+  Object.assign(form, { category: faq.category, question: faq.question, answer: faq.answer, isVisible: faq.isVisible })
+  formOpen.value = true
 }
 
-async function saveInline(faq: FaqItem) {
-  if (!faq.question.trim() || !faq.answer.trim()) {
-    toast.add({ title: "Question and answer are required", color: "warning" })
+async function save() {
+  if (!form.question.trim() || !form.answer.trim()) {
+    formError.value = 'Question and answer are required'
     return
   }
   saving.value = true
+  formError.value = ''
   try {
-    await apiFetch(`/api/v1/admin/faqs/${faq.id}`, {
-      method: "PUT",
-      body: { category: faq.category, question: faq.question, answer: faq.answer, isVisible: faq.isVisible },
-    })
-    toast.add({ title: "Question updated", color: "success" })
-    expandedId.value = null
-  } catch {
-    toast.add({ title: "Error saving", color: "error" })
+    if (editing.value) await apiFetch(`/api/v1/admin/faqs/${editing.value.id}`, { method: 'PUT', body: { ...form } })
+    else await apiFetch('/api/v1/admin/faqs', { method: 'POST', body: { ...form, sortOrder: items.value.length } })
+    toast.add({ title: editing.value ? 'Question updated' : 'Question created', color: 'success' })
+    formOpen.value = false
+    await load()
+  } catch (error) {
+    formError.value = errorMessage(error, 'Could not save the question')
   } finally {
     saving.value = false
   }
 }
 
-// Reorder
-async function moveItem(faq: FaqItem, direction: number) {
-  const visible = filteredItems.value
-  const idx = visible.findIndex(item => item.id === faq.id)
-  const target = idx + direction
-  if (idx < 0 || target < 0 || target >= visible.length) return
-  const fromId = visible[idx]?.id
-  const toId = visible[target]?.id
-  if (fromId === undefined || toId === undefined) return
+const removal = useConfirm<FaqItem>({
+  run: async (faq) => { await apiFetch(`/api/v1/admin/faqs/${faq.id}`, { method: 'DELETE' }); await load() },
+  done: 'Question deleted',
+  failed: 'Error deleting',
+})
 
-  const full = [...items.value]
-  const fromFull = full.findIndex(item => item.id === fromId)
-  const toFull = full.findIndex(item => item.id === toId)
-  if (fromFull < 0 || toFull < 0) return
-  const [moved] = full.splice(fromFull, 1)
-  if (!moved) return
-  full.splice(toFull, 0, moved)
+async function toggleVisibility(faq: FaqItem) {
+  try {
+    await apiFetch(`/api/v1/admin/faqs/${faq.id}`, { method: 'PUT', body: { isVisible: !faq.isVisible } })
+    faq.isVisible = !faq.isVisible
+    toast.add({ title: faq.isVisible ? 'FAQ visible' : 'FAQ hidden', color: 'success' })
+  } catch (error) {
+    toast.add({ title: errorMessage(error, 'Could not change the visibility'), color: 'error' })
+  }
+}
+
+// ─── order ─────────────────────────────────────────────────────────────
+
+const reordering = ref(false)
+
+/** Swap places with the neighbour in the current view; the stored order always covers all questions. */
+async function move(index: number, direction: -1 | 1) {
+  const moved = shown.value[index]
+  const neighbour = shown.value[index + direction]
+  if (!moved || !neighbour) return
+  const full = items.value.filter(item => item.id !== moved.id)
+  const at = full.findIndex(item => item.id === neighbour.id)
+  full.splice(direction === 1 ? at + 1 : at, 0, moved)
   items.value = full
 
   reordering.value = true
   try {
-    await apiFetch("/api/v1/admin/faqs/reorder", {
-      method: "POST",
-      body: { items: items.value.map((item, i) => ({ id: item.id, sortOrder: i })) },
-    })
-  } catch {
-    toast.add({ title: "Reorder failed", color: "error" })
+    await apiFetch('/api/v1/admin/faqs/reorder', { method: 'POST', body: { items: full.map((item, i) => ({ id: item.id, sortOrder: i })) } })
+  } catch (error) {
+    toast.add({ title: errorMessage(error, 'Reorder failed'), color: 'error' })
     await load()
   } finally {
     reordering.value = false
   }
 }
-
-// Visibility toggle
-async function toggleVisibility(faq: FaqItem) {
-  try {
-    await apiFetch(`/api/v1/admin/faqs/${faq.id}`, { method: "PUT", body: { isVisible: !faq.isVisible } })
-    faq.isVisible = !faq.isVisible
-    toast.add({ title: faq.isVisible ? "FAQ visible" : "FAQ hidden", color: "success" })
-  } catch {
-    toast.add({ title: "Error", color: "error" })
-  }
-}
-
-// Delete (inline confirmation)
-async function doDelete(faq: FaqItem) {
-  saving.value = true
-  try {
-    await apiFetch(`/api/v1/admin/faqs/${faq.id}`, { method: "DELETE" })
-    toast.add({ title: "Question deleted", color: "success" })
-    deletingId.value = null
-    await load()
-  } catch {
-    toast.add({ title: "Error deleting", color: "error" })
-  } finally {
-    saving.value = false
-  }
-}
-
-// Create
-const createOpen = ref(false)
-const createForm = reactive({ category: "general", question: "", answer: "", isVisible: true })
-
-function openCreate() {
-  createForm.category = activeCategory.value === "all" ? "general" : activeCategory.value
-  createForm.question = ""
-  createForm.answer = ""
-  createForm.isVisible = true
-  createOpen.value = true
-}
-
-async function doCreate() {
-  if (!createForm.question.trim() || !createForm.answer.trim()) {
-    toast.add({ title: "Question and answer are required", color: "warning" })
-    return
-  }
-  saving.value = true
-  try {
-    await apiFetch("/api/v1/admin/faqs", { method: "POST", body: { ...createForm, sortOrder: items.value.length } })
-    toast.add({ title: "Question created", color: "success" })
-    createOpen.value = false
-    await load()
-  } catch {
-    toast.add({ title: "Error creating", color: "error" })
-  } finally {
-    saving.value = false
-  }
-}
-
-// Load
-async function load() {
-  loading.value = true
-  try {
-    items.value = await apiFetch("/api/v1/admin/faqs") || []
-  } catch {
-    items.value = []
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(load)
 </script>
-
-<style scoped>
-.faq-card {
-  border-radius: 0.75rem;
-  border: 1px solid var(--admin-border);
-  background: var(--admin-card-bg);
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-.faq-card:hover {
-  border-color: var(--admin-border-hover, var(--admin-border));
-}
-.faq-card--expanded {
-  border-color: hsl(212 100% 50% / 0.3);
-  box-shadow: 0 0 0 1px hsl(212 100% 50% / 0.1);
-}
-.faq-card--deleting {
-  border-color: hsl(0 80% 50% / 0.3);
-}
-
-.faq-expand {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.faq-expand--open {
-  grid-template-rows: 1fr;
-}
-.faq-expand__inner {
-  overflow: hidden;
-}
-</style>

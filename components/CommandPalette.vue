@@ -4,7 +4,7 @@
       <div class="admin-command" data-testid="admin-command">
         <h2 class="sr-only">Command palette</h2>
         <div class="admin-command__input-row">
-          <UIcon name="i-heroicons-magnifying-glass" class="h-5 w-5 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+          <UIcon name="i-heroicons-magnifying-glass" class="h-5 w-5 shrink-0 text-mg-fg-subtle" aria-hidden="true" />
           <input
             ref="inputRef"
             v-model="query"
@@ -27,16 +27,11 @@
             @keydown.enter.prevent="onEnter"
             @keydown.escape.prevent="isOpen = false"
           >
-          <kbd class="admin-command__shortcut" aria-hidden="true">Esc</kbd>
+          <kbd class="admin-kbd" aria-hidden="true">Esc</kbd>
         </div>
 
         <div :id="listId" class="max-h-96 overflow-y-auto p-2" role="listbox" aria-label="Pages and actions">
-          <div v-if="results.length === 0" class="admin-empty-state py-10" role="presentation">
-            <div class="space-y-1 text-center">
-              <p class="admin-empty-state__title">No results</p>
-              <p class="admin-empty-state__description">Try another keyword or section.</p>
-            </div>
-          </div>
+          <AdminEmptyState v-if="results.length === 0" role="presentation" title="No results" description="Try another keyword or section." />
 
           <div v-for="group in groups" :key="group.label" role="group" :aria-labelledby="`${listId}-g-${slug(group.label)}`">
             <div :id="`${listId}-g-${slug(group.label)}`" class="admin-command__group" role="presentation">{{ group.label }}</div>
@@ -55,8 +50,8 @@
               <UIcon :name="item.icon" class="admin-command__item-icon h-4 w-4" aria-hidden="true" />
 
               <div class="min-w-0 flex-1 text-left">
-                <p class="truncate text-sm font-medium text-slate-950 dark:text-white">{{ item.label }}</p>
-                <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ item.description }}</p>
+                <p class="truncate text-sm font-medium text-mg-fg">{{ item.label }}</p>
+                <p class="truncate text-xs text-mg-fg-muted">{{ item.description }}</p>
               </div>
             </div>
           </div>
@@ -65,9 +60,9 @@
         <div class="sr-only" role="status" aria-live="polite">{{ results.length }} {{ results.length === 1 ? 'result' : 'results' }}</div>
 
         <div class="admin-command__footer" aria-hidden="true">
-          <span><kbd>↑↓</kbd> Navigate</span>
-          <span><kbd>↵</kbd> Open</span>
-          <span><kbd>Esc</kbd> Close</span>
+          <span><kbd class="admin-kbd">↑↓</kbd> Navigate</span>
+          <span><kbd class="admin-kbd">↵</kbd> Open</span>
+          <span><kbd class="admin-kbd">Esc</kbd> Close</span>
         </div>
       </div>
     </template>

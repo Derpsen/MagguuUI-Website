@@ -1,34 +1,29 @@
 <template>
-  <div class="space-y-6">
-    <AdminPageHeader
-      icon="i-heroicons-bolt"
-      eyebrow="System"
-      title="Web Vitals"
-      description="Anonymous real-user measurements, 75th percentile per page."
-    />
+  <div class="admin-page">
+    <AdminPageHeader title="Web Vitals" description="Anonymous real-user measurements, 75th percentile per page. No cookies, IPs or user agents are stored.">
+      <template v-if="!loading" #meta><span>{{ total }} samples</span></template>
+    </AdminPageHeader>
 
-    <AdminPanel title="p75 per page" :description="summary" icon="i-heroicons-table-cells">
-      <div class="admin-filterbar">
-        <USelect v-model="days" :items="dayOptions" value-key="value" class="w-32" aria-label="Time range" />
+    <div>
+      <div class="admin-toolbar">
+        <USelect v-model="days" :items="dayOptions" value-key="value" class="w-40" aria-label="Time range" />
       </div>
-      <p v-if="loading" class="py-6 text-sm">Loading…</p>
-      <p v-else-if="!pages.length" class="py-6 text-sm" data-testid="vitals-empty">No samples yet.</p>
-      <div v-else class="overflow-x-auto">
-        <table class="w-full text-sm" data-testid="vitals-table">
+      <p v-if="loading" class="admin-loading">Loading…</p>
+      <AdminEmptyState v-else-if="!pages.length" title="No samples yet" data-testid="vitals-empty" />
+      <div v-else class="overflow-x-auto" tabindex="0" role="region" aria-label="Web Vitals">
+        <table class="admin-table admin-table--scroll" data-testid="vitals-table">
           <caption class="sr-only">Web Vitals p75 per page</caption>
           <thead>
-            <tr class="text-left">
-              <th scope="col" class="py-2 pr-4 font-medium">Page</th>
-              <th v-for="m in metrics" :key="m" scope="col" class="py-2 pr-4 font-medium">{{ m }}</th>
-            </tr>
+            <tr><th scope="col">Page</th><th v-for="m in metrics" :key="m" scope="col">{{ m }}</th></tr>
           </thead>
           <tbody>
-            <tr v-for="row in pages" :key="row.path" class="border-t" :class="isDark ? 'border-white/10' : 'border-slate-200'">
-              <th scope="row" class="py-2 pr-4 font-mono font-normal">{{ row.path }}</th>
-              <td v-for="m in metrics" :key="m" class="py-2 pr-4 tabular-nums">
+            <tr v-for="row in pages" :key="row.path">
+              <th scope="row" class="font-mono">{{ row.path }}</th>
+              <td v-for="m in metrics" :key="m" class="whitespace-nowrap tabular-nums">
                 <template v-if="row.cells[m]">
                   {{ formatValue(m, row.cells[m]!.p75) }}
-                  <span class="text-xs opacity-70">{{ row.cells[m]!.rating }} · n={{ row.cells[m]!.samples }}</span>
+                  <span :class="row.cells[m]!.rating === 'poor' ? 'text-mg-danger' : row.cells[m]!.rating === 'good' ? 'text-mg-fg-muted' : 'text-mg-warn'">{{ row.cells[m]!.rating }}</span>
+                  <span class="text-mg-fg-muted"> n={{ row.cells[m]!.samples }}</span>
                 </template>
                 <template v-else>–</template>
               </td>
@@ -36,7 +31,7 @@
           </tbody>
         </table>
       </div>
-    </AdminPanel>
+    </div>
   </div>
 </template>
 
@@ -46,7 +41,6 @@ definePageMeta({ layout: 'admin' })
 interface VitalRow { path: string, metric: string, p75: number, samples: number, rating: string }
 
 const { apiFetch } = useApi()
-const isDark = useIsDark()
 const metrics = ['LCP', 'INP', 'CLS', 'TTFB'] as const
 const dayOptions = [
   { label: 'Last 7 days', value: 7 },
@@ -57,8 +51,6 @@ const days = ref(28)
 const loading = ref(true)
 const rows = ref<VitalRow[]>([])
 const total = ref(0)
-
-const summary = computed(() => `${total.value} samples in the last ${days.value} days. No cookies, IPs or user agents are stored.`)
 
 const pages = computed(() => {
   const byPath = new Map<string, Record<string, VitalRow>>()

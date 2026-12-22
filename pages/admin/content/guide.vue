@@ -1,142 +1,49 @@
 <template>
-  <div class="space-y-6">
-    <AdminStickyBar :show="hasChanges" description="Save your edits as a draft. Nothing goes live until you publish.">
-      <template #actions>
-        <UButton icon="i-heroicons-check" :loading="saving" data-testid="guide-save" @click="save">
-          Save draft
-        </UButton>
-      </template>
-    </AdminStickyBar>
-
-    <AdminPageHeader
-      icon="i-heroicons-book-open"
-      eyebrow="Content"
-      title="Guide"
-      description="Keep onboarding linear: one intro and a short set of clear steps."
-    >
-      <template #meta>
-        <span class="admin-pill">{{ form.steps.length }} steps</span>
-      </template>
-
-      <template #actions>
-        <div class="admin-segmented">
-          <button class="admin-segmented__button" :class="tab === 'edit' ? 'admin-segmented__button--active' : ''" @click="tab = 'edit'">Edit</button>
-          <button class="admin-segmented__button" :class="tab === 'preview' ? 'admin-segmented__button--active' : ''" @click="tab = 'preview'">Preview</button>
-        </div>
-      </template>
-    </AdminPageHeader>
-
-    <AdminDraftBar
-      :count="draft.draftCount.value"
-      :updated-at="draft.draftUpdatedAt.value"
-      :dirty="hasChanges"
-      :publishing="draft.publishing.value"
-      :discarding="draft.discarding.value"
-      @publish="publishDraft"
-      @discard="discardDraft"
-    />
-
-    <AdminPanel v-if="loading" title="Guide" description="Loading guide content." icon="i-heroicons-book-open">
-      <div class="py-12 text-center">
-        <UIcon name="i-heroicons-arrow-path" class="mx-auto h-8 w-8 animate-spin text-blue-500" />
-      </div>
-    </AdminPanel>
-
-    <template v-else-if="tab === 'edit'">
-      <AdminPanel title="Introduction" description="Sets the tone for the whole guide." icon="i-heroicons-sparkles">
-        <div class="admin-form-grid admin-form-grid--2">
-          <div class="admin-field">
-            <label for="guide-intro-title" class="admin-field__label">Title</label>
-            <UInput id="guide-intro-title" v-model="form.introTitle" :disabled="saving" placeholder="Installation Guide" />
-          </div>
-          <div class="admin-field">
-            <label for="guide-intro-subtitle" class="admin-field__label">Subtitle</label>
-            <UInput id="guide-intro-subtitle" v-model="form.introText" :disabled="saving" placeholder="Short intro text..." />
-          </div>
-        </div>
-      </AdminPanel>
-
-      <AdminPanel title="Steps" description="Only keep the steps users actually need." icon="i-heroicons-list-bullet">
-        <template #actions>
-          <div class="flex items-center gap-2">
-            <UButton v-if="form.steps.length > 1" size="sm" variant="ghost" color="neutral"
-              :icon="allExpanded ? 'i-heroicons-chevron-double-up' : 'i-heroicons-chevron-double-down'"
-              @click="toggleAllSteps">
-              {{ allExpanded ? 'Collapse All' : 'Expand All' }}
-            </UButton>
-            <UButton size="sm" variant="ghost" color="neutral" icon="i-heroicons-plus" @click="addStep">Add Step</UButton>
-          </div>
-        </template>
-
-        <div class="space-y-3">
-          <div v-for="(step, index) in form.steps" :key="step.id" class="guide-step-card" :data-step-id="step.id">
-            <!-- Step header (always visible) -->
-            <div class="flex items-center gap-3 px-4 py-3 cursor-pointer" @click="toggleStep(step.id)">
-              <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold"
-                :class="isDark ? 'bg-blue-500/15 text-blue-400' : 'bg-blue-50 text-blue-600'">
-                {{ index + 1 }}
-              </div>
-              <UInput
-                v-model="step.title"
-                :disabled="saving"
-                :placeholder="`Step ${index + 1} title...`"
-                variant="none"
-                class="flex-1 font-medium"
-                @click.stop
-              />
-              <div class="flex items-center gap-1 shrink-0">
-                <UButton v-if="index > 0" icon="i-heroicons-chevron-up" size="xs" color="neutral" variant="ghost" @click.stop="moveStep(index, -1)" />
-                <UButton v-if="index < form.steps.length - 1" icon="i-heroicons-chevron-down" size="xs" color="neutral" variant="ghost" @click.stop="moveStep(index, 1)" />
-                <UButton v-if="form.steps.length > 1" icon="i-heroicons-trash" size="xs" color="error" variant="ghost" @click.stop="removeStep(index)" />
-                <UIcon name="i-heroicons-chevron-down" class="h-4 w-4 transition-transform duration-200"
-                  :class="[expandedSteps[step.id] ? 'rotate-180' : '', isDark ? 'text-white/30' : 'text-slate-400']" />
-              </div>
-            </div>
-
-            <!-- Step content (collapsible) -->
-            <div class="step-collapse" :class="expandedSteps[step.id] ? 'step-collapse--open' : ''">
-              <div class="step-collapse__inner">
-                <div class="px-4 pb-4 pt-1">
-                  <TipTapEditor v-model="step.content" placeholder="Describe this step..." min-height="120px" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </AdminPanel>
+  <AdminContentEditor :editor="editor" title="Guide" description="One intro and a short set of steps." name="guide">
+    <template #tabs>
+      <AdminTabs v-model="tab" :tabs="[{ id: 'edit', label: 'Edit' }, { id: 'preview', label: 'Preview' }]" label="View" />
     </template>
 
-    <AdminPanel v-else title="Preview" description="A minimal preview of the onboarding flow." icon="i-heroicons-eye">
-      <div class="space-y-6">
-        <div class="admin-preview-shell text-center">
-          <p class="admin-row__eyebrow">Intro</p>
-          <h2 class="mt-3 text-3xl font-semibold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
-            {{ form.introTitle || "Installation Guide" }}
-          </h2>
-          <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">
-            {{ form.introText || "No subtitle set." }}
-          </p>
+    <div v-if="tab === 'edit'" class="admin-form admin-form--wide">
+      <AdminPanel title="Introduction">
+        <div class="admin-form-grid">
+          <AdminField label="Title"><UInput v-model="form.introTitle" :disabled="editor.saving" placeholder="Installation Guide" /></AdminField>
+          <AdminField label="Subtitle"><UInput v-model="form.introText" :disabled="editor.saving" placeholder="Short intro text..." /></AdminField>
         </div>
+      </AdminPanel>
 
-        <div class="admin-list">
-          <div v-for="(step, index) in form.steps" :key="`preview-${step.id}`" class="admin-row">
-            <div class="flex items-start gap-4">
-              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-500/10 text-sm font-semibold text-blue-600 dark:text-blue-300">
-                {{ index + 1 }}
-              </div>
-              <div class="admin-row__content">
-                <p class="admin-row__title">{{ step.title || `Step ${index + 1}` }}</p>
-                <SafeHtml
-                  class="prose prose-sm mt-3 max-w-none dark:prose-invert"
-                  :html="step.content || '<em>No content</em>'"
-                />
-              </div>
+      <AdminPanel :title="`${form.steps.length} ${form.steps.length === 1 ? 'step' : 'steps'}`">
+        <template #actions>
+          <UButton v-if="form.steps.length > 1" size="sm" variant="ghost" color="neutral" @click="toggleAllSteps">{{ allExpanded ? 'Collapse all' : 'Expand all' }}</UButton>
+          <UButton size="sm" variant="soft" icon="i-heroicons-plus" @click="addStep">Add step</UButton>
+        </template>
+
+        <ol class="admin-steps">
+          <li v-for="(step, index) in form.steps" :key="step.id" :data-step-id="step.id">
+            <div class="admin-steps__head">
+              <span class="admin-steps__no" aria-hidden="true">{{ index + 1 }}</span>
+              <UInput v-model="step.title" :disabled="editor.saving" :placeholder="`Step ${index + 1} title...`" :aria-label="`Title of step ${index + 1}`" class="flex-1" />
+              <AdminIconButton icon="i-heroicons-chevron-up" :label="`Move step ${index + 1} up`" :disabled="index === 0" @click="moveStep(index, -1)" />
+              <AdminIconButton icon="i-heroicons-chevron-down" :label="`Move step ${index + 1} down`" :disabled="index === form.steps.length - 1" @click="moveStep(index, 1)" />
+              <AdminIconButton v-if="form.steps.length > 1" icon="i-heroicons-trash" danger :label="`Remove step ${index + 1}`" @click="removeStep(index)" />
+              <UButton size="xs" variant="ghost" color="neutral" :aria-expanded="Boolean(expandedSteps[step.id])" :aria-label="`Text of step ${index + 1}`" @click="toggleStep(step.id)">{{ expandedSteps[step.id] ? 'Hide' : 'Edit' }}</UButton>
             </div>
-          </div>
-        </div>
-      </div>
-    </AdminPanel>
-  </div>
+            <!-- v-show: the editor normalises its HTML when it mounts, opening a step must not count as an edit. -->
+            <TipTapEditor v-show="expandedSteps[step.id]" v-model="step.content" placeholder="Describe this step..." min-height="120px" />
+          </li>
+        </ol>
+      </AdminPanel>
+    </div>
+
+    <div v-else class="admin-preview">
+      <h2>{{ form.introTitle || 'Installation Guide' }}</h2>
+      <p>{{ form.introText || 'No subtitle set.' }}</p>
+      <template v-for="(step, index) in form.steps" :key="step.id">
+        <h3>{{ index + 1 }}. {{ step.title || `Step ${index + 1}` }}</h3>
+        <SafeHtml class="prose prose-sm max-w-none dark:prose-invert" :html="step.content || '<em>No content</em>'" />
+      </template>
+    </div>
+  </AdminContentEditor>
 </template>
 
 <script setup lang="ts">
@@ -145,14 +52,9 @@ import { overlayDrafts } from "~/utils/contentDrafts"
 
 definePageMeta({ layout: "admin" })
 
-const toast = useToast()
 const { apiFetch } = useApi()
-const isDark = useIsDark()
 
-const loading = ref(true)
-const saving = ref(false)
-const tab = ref<"edit" | "preview">("edit")
-const draft = useContentDraft(["guide"])
+const tab = ref("edit")
 
 let nextStepId = 1
 let originalStepKeys: string[] = []
@@ -183,23 +85,12 @@ function toggleAllSteps() {
   }
 }
 
-const originalData = ref("")
-
 function serializeForm(): string {
   return JSON.stringify({
     introTitle: form.introTitle,
     introText: form.introText,
     steps: form.steps.map(step => ({ title: step.title, content: step.content })),
   })
-}
-
-const hasChanges = computed(() => {
-  if (loading.value || !originalData.value) return false
-  return serializeForm() !== originalData.value
-})
-
-function snapshotOriginal() {
-  originalData.value = serializeForm()
 }
 
 function addStep() {
@@ -285,90 +176,26 @@ function buildItems(): DraftItem[] {
   return items
 }
 
-async function load() {
-  loading.value = true
+const editor = useContentEditor({
+  pages: ["guide"],
+  serialize: serializeForm,
+  buildItems,
+  async read(draft) {
+    try {
+      const data = await apiFetch<ContentTree>("/api/v1/admin/content/guide")
+      const tree = (data?.en ? data : { en: data?.de || (data as unknown as Record<string, Record<string, string>>) || {} }) as ContentTree
 
-  try {
-    const data = await apiFetch<ContentTree>("/api/v1/admin/content/guide")
-    const tree = (data?.en ? data : { en: data?.de || (data as unknown as Record<string, Record<string, string>>) || {} }) as ContentTree
+      // Live content first: its step keys and values are the baseline a draft is compared with.
+      applySource(tree.en)
+      originalStepKeys = []
+      draft.setPublished(buildItems())
+      originalStepKeys = Object.keys(tree.en?.steps || {})
 
-    // Live content first: its step keys and values are the baseline a draft is compared with.
-    applySource(tree.en)
-    originalStepKeys = []
-    draft.setPublished(buildItems())
-    originalStepKeys = Object.keys(tree.en?.steps || {})
-
-    const drafts = await draft.fetchDrafts()
-    if (drafts.length) applySource(overlayDrafts(tree, "guide", drafts).en)
-  } catch {
-    form.steps = [{ id: nextStepId++, title: "", content: "" }]
-  } finally {
-    loading.value = false
-    nextTick(() => snapshotOriginal())
-  }
-}
-
-async function save() {
-  saving.value = true
-
-  try {
-    await draft.saveDraft(buildItems())
-    toast.add({ title: "Draft saved", description: "Not live yet. Publish to show it to visitors.", color: "success" })
-    nextTick(() => snapshotOriginal())
-  } catch {
-    toast.add({ title: "Error saving", color: "error" })
-  } finally {
-    saving.value = false
-  }
-}
-
-async function publishDraft() {
-  saving.value = true
-  try {
-    if (hasChanges.value) await draft.saveDraft(buildItems())
-    const n = await draft.publish()
-    toast.add({ title: "Published", description: `${n} ${n === 1 ? "field is" : "fields are"} live now.`, color: "success" })
-    await load()
-  } catch {
-    toast.add({ title: "Publish failed", color: "error" })
-  } finally {
-    saving.value = false
-  }
-}
-
-async function discardDraft() {
-  try {
-    await draft.discard()
-    toast.add({ title: "Draft discarded", color: "success" })
-    await load()
-  } catch {
-    toast.add({ title: "Error", color: "error" })
-  }
-}
-
-onMounted(load)
+      const drafts = await draft.fetchDrafts()
+      if (drafts.length) applySource(overlayDrafts(tree, "guide", drafts).en)
+    } catch {
+      form.steps = [{ id: nextStepId++, title: "", content: "" }]
+    }
+  },
+})
 </script>
-
-<style scoped>
-.guide-step-card {
-  border-radius: 0.75rem;
-  border: 1px solid var(--admin-border);
-  background: var(--admin-card-bg);
-  transition: border-color 0.15s;
-}
-.guide-step-card:hover {
-  border-color: var(--admin-border-hover, var(--admin-border));
-}
-
-.step-collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.step-collapse--open {
-  grid-template-rows: 1fr;
-}
-.step-collapse__inner {
-  overflow: hidden;
-}
-</style>

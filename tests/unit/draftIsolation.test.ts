@@ -54,7 +54,7 @@ describe('drafts stay out of public code', () => {
   })
 
   it('composables/useContentDraft.ts is imported by admin pages only', () => {
-    const users = files.filter(f => /useContentDraft/.test(readFileSync(join(root, f), 'utf8')) && f !== 'composables/useContentDraft.ts')
+    const users = files.filter(f => /useContentDraft|useContentEditor/.test(readFileSync(join(root, f), 'utf8')) && f !== 'composables/useContentDraft.ts')
     assert.ok(users.length > 0)
     assert.deepEqual(users.filter(f => !isAdminPath(f)), [])
   })

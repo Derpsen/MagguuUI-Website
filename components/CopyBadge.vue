@@ -42,9 +42,4 @@ onBeforeUnmount(() => clearTimeout(timer))
 .copy-badge { color: var(--mg-fg); }
 .copy-badge__icon { color: var(--mg-fg-muted); }
 .copy-badge[data-copied] .copy-badge__icon { color: var(--mg-accent-text); }
-.copy-badge[data-copied] { animation: copy-pop 220ms ease-out; }
-@keyframes copy-pop { 50% { transform: scale(1.06); } }
-@media (prefers-reduced-motion: reduce) {
-  .copy-badge[data-copied] { animation: none; }
-}
 </style>

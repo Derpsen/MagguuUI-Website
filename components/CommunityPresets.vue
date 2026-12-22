@@ -1,33 +1,27 @@
 <template>
   <section class="community" aria-labelledby="community-presets-heading" data-testid="community-presets">
-    <h2 id="community-presets-heading" class="mg-kicker mb-3">Community presets</h2>
-    <p class="mg-small text-mg-fg" data-testid="community-disclaimer">
-      Community-submitted, not verified or endorsed by MagguuUI; import at your own risk.
+    <h2 id="community-presets-heading" class="mg-h2">Community presets</h2>
+    <p class="community__lead" data-testid="community-disclaimer">
+      <strong>Community-submitted, not verified or endorsed by MagguuUI; import at your own risk.</strong>
     </p>
-    <p class="community__lead community__lead--tight">
+    <p class="community__lead mg-muted">
       These are not official Magguu profiles. Each one was sent in by a visitor and approved only after a quick look at its label.
       An import string can change your addon settings, so use ones you trust.
-      <NuxtLink to="/submit-preset" data-cta="submit-preset" data-testid="community-submit-link">Submit your own preset</NuxtLink>.
+      <NuxtLink to="/submit-preset" class="mg-link" data-cta="submit-preset" data-testid="community-submit-link">Submit your own preset</NuxtLink>
     </p>
 
-    <p v-if="!loaded" class="mt-6 mg-small mg-subtle">Loading...</p>
-    <div v-else-if="!items.length" class="community__empty" data-testid="community-empty">
-      <p class="font-bold text-mg-fg">No community presets yet.</p>
-      <p class="mt-1">
-        Share a setup that works for you.
-        <NuxtLink to="/submit-preset" class="mg-link">Submit the first one</NuxtLink>.
-      </p>
-    </div>
+    <p v-if="!loaded" class="community__empty mg-muted">Loading…</p>
+    <p v-else-if="!items.length" class="community__empty mg-muted" data-testid="community-empty">No community presets yet.</p>
     <ul v-else class="community__list" data-testid="community-list">
       <li v-for="p in items" :key="p.id" class="community__item" :data-testid="`community-item-${p.id}`">
-        <div class="text-sm">
-          <p class="font-bold text-mg-fg" data-testid="community-name">{{ p.name }}</p>
-          <p class="mt-0.5 mg-small mg-subtle" data-testid="community-meta">
+        <div class="community__text">
+          <p class="mg-row__title" data-testid="community-name">{{ p.name }}</p>
+          <p class="mg-row__meta" data-testid="community-meta">
             {{ p.addon }}<template v-if="p.testedVersion"> · Tested with {{ p.addon }} version {{ p.testedVersion }}</template>
           </p>
-          <p v-if="p.note" class="mt-1 whitespace-pre-line mg-muted" data-testid="community-note">{{ p.note }}</p>
+          <p v-if="p.note" class="community__note mg-muted" data-testid="community-note">{{ p.note }}</p>
         </div>
-        <StringCopyButton text="Copy" :copied="copiedId === p.id" :label="`Copy community preset ${p.name} for ${p.addon}`" @copy="copyPreset(p)" />
+        <StringCopyButton class="string-row__copy" text="Copy" :copied="copiedId === p.id" :label="`Copy community preset ${p.name} for ${p.addon}`" @copy="copyPreset(p)" />
       </li>
     </ul>
   </section>
@@ -63,7 +57,6 @@ async function copyPreset(p: CommunityPreset) {
     const res = await $fetch<{ success: boolean, data: { string: string } }>(`/api/v1/community-presets/${p.id}`)
     if (!(await copyTextToClipboard(res.data.string))) throw new Error('clipboard')
     copiedId.value = p.id
-    toast.add({ title: 'Copied', icon: 'i-heroicons-check-circle', color: 'success', duration: 2000 })
     trackCopy('community', p.id)
     setTimeout(() => { if (copiedId.value === p.id) copiedId.value = 0 }, 2000)
   } catch {

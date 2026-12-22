@@ -34,22 +34,22 @@ describe('visual QA 2026-11-19 source guards', () => {
       'components/PageView/Privacy.vue',
     ]) {
       const src = read(file)
-      assert.match(src, /class="mg-container /, `${file} should use mg-container`)
+      assert.match(src, /class="mg-page mg-container[ "]/, `${file} should use the page frame`)
       assert.doesNotMatch(src, /max-w-(?:2xl|3xl) mx-auto px-4/, `${file} still uses a centred narrow column`)
     }
   })
 
   it('sets the Unreleased changelog heading in the site sans, not mono', () => {
     const src = read('pages/changelog.vue')
-    assert.match(src, /<h2 class="text-2xl font-semibold[\s\S]*Unreleased/)
-    assert.doesNotMatch(src, /<h2 class="font-mono[^"]*"[\s\S]{0,80}Unreleased/)
+    assert.match(src, /<h2 class="changelog-row__version">Unreleased<\/h2>/)
+    assert.doesNotMatch(src, /font-mono/)
   })
 
   it('caps the news article reading column at about 72ch, left-aligned on the container', () => {
     const css = read('assets/css/news.css')
     assert.match(css, /\.news-measure \{[^}]*max-width:\s*min\(72ch,\s*47\.5rem\)/)
     const page = read('pages/news/[slug].vue')
-    assert.match(page, /class="news-measure"/)
+    assert.match(page, /<article v-if="article" class="news-measure">/)
     assert.match(page, /class="mg-lead news-lead /)
     assert.match(page, /class="news-body /)
     assert.doesNotMatch(page, /mg-lead mt-4 max-w-xl/)

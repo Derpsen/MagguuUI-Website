@@ -1,0 +1,25 @@
+/**
+ * The bar at the bottom edge: cookie choice (components/ConsentBanner.vue) and the note about a new release
+ * (components/WhatsNewBanner.vue). One look, one place; the release note waits until the cookie bar is closed.
+ * Fixed, so it never moves the page.
+ */
+.mg-bar { position: fixed; inset-inline: 0; bottom: 0; max-height: calc(100dvh - 0.75rem); overflow-y: auto; padding-block: 0.875rem calc(0.875rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--mg-line-strong); background: var(--mg-surface); color: var(--mg-fg); font-size: 0.875rem; line-height: 1.45; }
+.mg-bar__row { display: grid; gap: 0.75rem 2.5rem; }
+.mg-bar__title { font-size: 1.0625rem; font-weight: 700; line-height: 1.35; outline: none; }
+.mg-bar__text { max-width: 68rem; }
+.mg-bar__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* Same variant and size for every choice; on small screens they share the row. */
+.mg-bar__actions .mg-btn { flex: 1 1 auto; padding-inline: 0.75rem; font-size: 0.9375rem; }
+@media (min-width: 640px) {
+  .mg-bar { font-size: 0.9375rem; }
+  .mg-bar__actions .mg-btn { flex: none; padding-inline: 1.125rem; }
+}
+@media (min-width: 1280px) {
+  .mg-bar__row { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+}
+
+/* One sentence and one button. */
+.mg-bar--slim { font-size: 1rem; padding-block: 0.625rem calc(0.625rem + env(safe-area-inset-bottom, 0px)); }
+.mg-bar--slim .mg-bar__row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem; }
+/* The back-to-top button moves above it. */
+.public-shell:has(> .mg-bar--slim) > .mg-back-to-top { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }

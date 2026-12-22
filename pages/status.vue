@@ -1,92 +1,103 @@
-<template>
-  <article class="mg-container mg-prose-col pt-10 pb-20" data-testid="status-page">
-    <p class="font-mono text-[11px] uppercase tracking-[0.16em] mb-3" :class="isDark ? 'text-brand-300' : 'text-brand-700'">Status</p>
-    <h1 class="mg-h1" :class="strong">Website status</h1>
-    <p class="mt-3 text-sm leading-relaxed" :class="muted">
-      A coarse view of this website, measured by the site itself. It does not cover any other service.
-    </p>
+<!--
+  Website status: the answer first (is it running?), then notices, components, availability and past notices.
+-->
 
-    <template v-if="status">
-      <section v-if="status.notices.length" class="mt-8" aria-labelledby="status-notices" data-testid="status-notices">
-        <h2 id="status-notices" class="font-mono text-[11px] uppercase tracking-[0.16em] mb-3" :class="isDark ? 'text-brand-300' : 'text-brand-700'">Notices</h2>
-        <ul class="divide-y" :class="divider">
-          <li v-for="n in status.notices" :id="`notice-${n.id}`" :key="n.id" class="py-4 text-sm" :data-testid="`status-notice-${n.id}`" :data-status="n.status">
-            <p class="font-medium" :class="strong">{{ n.title }}</p>
-            <p class="mt-0.5 text-xs" :class="faint">{{ noticeMeta(n) }}</p>
-            <p class="mt-0.5 text-xs" :class="faint">{{ noticeWindow(n) }}</p>
-            <SafeHtml v-if="n.bodyHtml" :html="n.bodyHtml" class="status-notice-html mt-2 leading-relaxed" :class="muted" />
-            <ol v-if="n.updates.length" class="mt-3 space-y-2 border-l pl-3" :class="isDark ? 'border-white/10' : 'border-gray-200'" :data-testid="`status-notice-${n.id}-timeline`">
-              <li v-for="(u, i) in [...n.updates].reverse()" :key="i" class="text-xs">
-                <p :class="faint"><time :datetime="u.at">{{ formatStatusTime(u.at) }}</time> · {{ NOTICE_STATUS_LABEL[u.status] }}</p>
-                <SafeHtml v-if="u.bodyHtml" :html="u.bodyHtml" class="status-notice-html mt-0.5 text-sm" :class="muted" />
+<template>
+  <article class="mg-page mg-container" data-testid="status-page">
+    <header class="mg-page__head">
+      <h1 class="mg-h1">Website status</h1>
+      <p class="mg-lead">A coarse view of this website, measured by the site itself. It does not cover any other service.</p>
+    </header>
+
+    <div v-if="status" class="mg-page__body">
+      <div class="mg-card status-now" :data-state="status.status">
+        <p class="status-now__text" role="status" data-testid="status-overall">
+          <span class="status-dot" :data-state="status.status" aria-hidden="true" />
+          <span>{{ overallText }}</span>
+        </p>
+        <p class="mg-small mg-muted" data-testid="status-checked">
+          Last checked <time :datetime="status.checkedAt">{{ formatStatusTime(status.checkedAt) }}</time>
+        </p>
+      </div>
+
+      <section v-if="status.notices.length" class="status-section" aria-labelledby="status-notices" data-testid="status-notices">
+        <h2 id="status-notices" class="doc-section__title">Notices</h2>
+        <ul class="status-list">
+          <li v-for="n in status.notices" :id="`notice-${n.id}`" :key="n.id" class="status-notice" :data-testid="`status-notice-${n.id}`" :data-status="n.status">
+            <p class="status-notice__title">{{ n.title }}</p>
+            <p class="mg-small mg-muted">{{ noticeMeta(n) }}</p>
+            <p class="mg-small mg-muted">{{ noticeWindow(n) }}</p>
+            <SafeHtml v-if="n.bodyHtml" :html="n.bodyHtml" class="mg-prose status-notice-html" />
+            <ol v-if="n.updates.length" class="status-timeline" :data-testid="`status-notice-${n.id}-timeline`">
+              <li v-for="(u, i) in [...n.updates].reverse()" :key="i">
+                <p class="mg-small mg-muted"><time :datetime="u.at">{{ formatStatusTime(u.at) }}</time> · {{ NOTICE_STATUS_LABEL[u.status] }}</p>
+                <SafeHtml v-if="u.bodyHtml" :html="u.bodyHtml" class="mg-prose status-notice-html" />
               </li>
             </ol>
           </li>
         </ul>
       </section>
 
-      <p class="mt-8 flex items-center gap-2 text-lg font-semibold" :class="strong" role="status" data-testid="status-overall">
-        <span class="inline-block h-2.5 w-2.5 rounded-full" :class="dot(status.status)" aria-hidden="true" />
-        <span>{{ overallText }}</span>
-      </p>
-      <p class="mt-1 text-xs" :class="faint" data-testid="status-checked">
-        Last checked <time :datetime="status.checkedAt">{{ formatStatusTime(status.checkedAt) }}</time>
-      </p>
+      <div class="status-columns">
+        <section aria-labelledby="status-components" data-testid="status-components">
+          <h2 id="status-components" class="doc-section__title">Components</h2>
+          <ul class="status-list">
+            <li v-for="c in status.components" :key="c.id" class="status-row" :data-testid="`status-component-${c.id}`">
+              <span>
+                <span class="status-row__name">{{ c.name }}</span>
+                <span v-if="c.note" class="block mg-small mg-muted">{{ c.note }}</span>
+              </span>
+              <span class="status-state" :data-state="c.state">
+                <span class="status-dot" :data-state="c.state" aria-hidden="true" />
+                {{ STATUS_LABEL[c.state] }}
+              </span>
+            </li>
+          </ul>
+        </section>
 
-      <section class="mt-10" aria-labelledby="status-components" data-testid="status-components">
-        <h2 id="status-components" class="font-mono text-[11px] uppercase tracking-[0.16em] mb-3" :class="isDark ? 'text-brand-300' : 'text-brand-700'">Components</h2>
-        <ul class="divide-y" :class="divider">
-          <li v-for="c in status.components" :key="c.id" class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3 text-sm" :data-testid="`status-component-${c.id}`">
-            <span>
-              <span :class="strong">{{ c.name }}</span>
-              <span v-if="c.note" class="block text-xs" :class="faint">{{ c.note }}</span>
-            </span>
-            <span class="flex items-center gap-2 font-medium" :class="stateText(c.state)" :data-state="c.state">
-              <span class="inline-block h-2 w-2 rounded-full" :class="dot(c.state)" aria-hidden="true" />
-              {{ STATUS_LABEL[c.state] }}
-            </span>
-          </li>
-        </ul>
-      </section>
+        <section aria-labelledby="status-uptime" data-testid="status-uptime">
+          <h2 id="status-uptime" class="doc-section__title">Availability</h2>
+          <ul v-if="status.uptime.ready" class="status-list">
+            <li v-for="w in status.uptime.windows" :key="w.days" class="status-row" :data-testid="`status-uptime-${w.days}`">
+              <span>{{ windowLabel(w.days) }}</span>
+              <span class="status-row__name tabular-nums">{{ formatPercent(w.percent) }}</span>
+            </li>
+          </ul>
+          <p v-else class="status-empty" data-testid="status-collecting">
+            Collecting data. Availability figures appear once the site has been checked for 24 hours.
+          </p>
+          <p class="mt-3 mg-small mg-muted">{{ status.uptime.note }}</p>
+        </section>
+      </div>
 
-      <section class="mt-10" aria-labelledby="status-uptime" data-testid="status-uptime">
-        <h2 id="status-uptime" class="font-mono text-[11px] uppercase tracking-[0.16em] mb-3" :class="isDark ? 'text-brand-300' : 'text-brand-700'">Availability</h2>
-        <ul v-if="status.uptime.ready" class="divide-y" :class="divider">
-          <li v-for="w in status.uptime.windows" :key="w.days" class="flex items-baseline justify-between gap-4 py-3 text-sm" :data-testid="`status-uptime-${w.days}`">
-            <span :class="strong">{{ windowLabel(w.days) }}</span>
-            <span class="font-medium tabular-nums" :class="strong">{{ formatPercent(w.percent) }}</span>
-          </li>
-        </ul>
-        <p v-else class="text-sm" :class="muted" data-testid="status-collecting">
-          Collecting data. Availability figures appear once the site has been checked for 24 hours.
-        </p>
-        <p class="mt-3 text-xs leading-relaxed" :class="faint">{{ status.uptime.note }}</p>
-      </section>
-
-      <section class="mt-10" aria-labelledby="status-history" data-testid="status-history">
-        <h2 id="status-history" class="font-mono text-[11px] uppercase tracking-[0.16em] mb-3" :class="isDark ? 'text-brand-300' : 'text-brand-700'">History</h2>
-        <ul v-if="status.history.length" class="divide-y" :class="divider">
-          <li v-for="n in status.history" :id="`notice-${n.id}`" :key="n.id" class="py-3 text-sm" :data-testid="`status-history-${n.id}`">
-            <details>
-              <summary class="cursor-pointer" :class="strong">
-                <span class="font-medium">{{ n.title }}</span>
-                <span class="ml-2 text-xs" :class="faint">{{ historyMeta(n) }}</span>
+      <section class="status-section" aria-labelledby="status-history" data-testid="status-history">
+        <h2 id="status-history" class="doc-section__title">History</h2>
+        <ul v-if="status.history.length" class="status-list">
+          <li v-for="n in status.history" :id="`notice-${n.id}`" :key="n.id" :data-testid="`status-history-${n.id}`">
+            <details class="doc-fold">
+              <summary>
+                <span>
+                  <span class="status-row__name">{{ n.title }}</span>
+                  <span class="block mg-small mg-muted">{{ historyMeta(n) }}</span>
+                </span>
               </summary>
-              <SafeHtml v-if="n.bodyHtml" :html="n.bodyHtml" class="status-notice-html mt-2 leading-relaxed" :class="muted" />
-              <ol v-if="n.updates.length" class="mt-3 space-y-2 border-l pl-3" :class="isDark ? 'border-white/10' : 'border-gray-200'" :data-testid="`status-history-${n.id}-timeline`">
-                <li v-for="(u, i) in [...n.updates].reverse()" :key="i" class="text-xs">
-                  <p :class="faint"><time :datetime="u.at">{{ formatStatusTime(u.at) }}</time> · {{ NOTICE_STATUS_LABEL[u.status] }}</p>
-                  <SafeHtml v-if="u.bodyHtml" :html="u.bodyHtml" class="status-notice-html mt-0.5 text-sm" :class="muted" />
-                </li>
-              </ol>
+              <div class="pb-6">
+                <SafeHtml v-if="n.bodyHtml" :html="n.bodyHtml" class="mg-prose status-notice-html" />
+                <ol v-if="n.updates.length" class="status-timeline" :data-testid="`status-history-${n.id}-timeline`">
+                  <li v-for="(u, i) in [...n.updates].reverse()" :key="i">
+                    <p class="mg-small mg-muted"><time :datetime="u.at">{{ formatStatusTime(u.at) }}</time> · {{ NOTICE_STATUS_LABEL[u.status] }}</p>
+                    <SafeHtml v-if="u.bodyHtml" :html="u.bodyHtml" class="mg-prose status-notice-html" />
+                  </li>
+                </ol>
+              </div>
             </details>
           </li>
         </ul>
-        <p v-else class="text-sm" :class="muted" data-testid="status-history-empty">No resolved notices in the last 90 days.</p>
+        <p v-else class="status-empty" data-testid="status-history-empty">No resolved notices in the last 90 days.</p>
       </section>
-    </template>
+    </div>
 
-    <p v-else class="mt-8 text-sm" :class="muted" data-testid="status-unavailable">
+    <p v-else class="mg-page__body mg-muted" data-testid="status-unavailable">
       The status could not be loaded. Please try again in a moment.
     </p>
   </article>
@@ -95,10 +106,9 @@
 <script setup lang="ts">
 import {
   NOTICE_COMPONENT_LABEL, NOTICE_KIND_LABEL, NOTICE_STATUS_LABEL, STATUS_LABEL, formatPercent, formatStatusTime,
-  type PublicStatus, type StatusNotice, type StatusState,
+  type PublicStatus, type StatusNotice,
 } from '~/utils/publicStatus'
-
-const isDark = useIsDark()
+import '~/assets/css/doc.css'
 
 usePublicPageSeo({
   title: 'Website status',
@@ -107,11 +117,6 @@ usePublicPageSeo({
   // A status snapshot ("Down" at 03:12) has no lasting search value: reachable and linked, not indexed, not in the sitemap.
   robots: 'noindex, follow',
 })
-
-const muted = computed(() => isDark.value ? 'text-silver-400' : 'text-gray-600')
-const faint = computed(() => isDark.value ? 'text-silver-500' : 'text-gray-500')
-const strong = computed(() => isDark.value ? 'text-white' : 'text-gray-950')
-const divider = computed(() => isDark.value ? 'divide-white/10 border-y border-white/10' : 'divide-gray-200 border-y border-gray-200')
 
 const { data: raw, refresh } = await useFetch<{ data: PublicStatus }>('/api/v1/status', { key: 'public-status' })
 const status = computed(() => raw.value?.data ?? null)
@@ -123,17 +128,6 @@ const overallText = computed(() => {
     default: return 'All systems operational'
   }
 })
-
-const dot = (state: StatusState) => ({
-  operational: isDark.value ? 'bg-brand-300' : 'bg-brand-600',
-  degraded: isDark.value ? 'bg-amber-300' : 'bg-amber-600',
-  down: isDark.value ? 'bg-red-400' : 'bg-red-600',
-})[state]
-const stateText = (state: StatusState) => ({
-  operational: isDark.value ? 'text-brand-300' : 'text-brand-700',
-  degraded: isDark.value ? 'text-amber-300' : 'text-amber-700',
-  down: isDark.value ? 'text-red-300' : 'text-red-700',
-})[state]
 
 const noticeMeta = (n: StatusNotice) =>
   [NOTICE_KIND_LABEL[n.kind], NOTICE_STATUS_LABEL[n.status], n.component ? NOTICE_COMPONENT_LABEL[n.component] : null].filter(Boolean).join(' · ')
@@ -155,16 +149,32 @@ onMounted(() => {
 onBeforeUnmount(() => clearInterval(timer))
 </script>
 
-<style>
-.status-notice-html p + p,
-.status-notice-html ul,
-.status-notice-html ol,
-.status-notice-html pre,
-.status-notice-html blockquote { margin-top: 0.5rem; }
-.status-notice-html ul { list-style: disc; padding-left: 1.25rem; }
-.status-notice-html ol { list-style: decimal; padding-left: 1.25rem; }
-.status-notice-html a { text-decoration: underline; text-underline-offset: 2px; }
-.status-notice-html blockquote { border-left: 2px solid currentColor; padding-left: 0.75rem; opacity: 0.85; }
-.status-notice-html code { font-family: ui-monospace, monospace; font-size: 0.9em; }
-.status-notice-html pre { overflow-x: auto; white-space: pre-wrap; }
+<style scoped>
+/* Overpass kerns the space after a middle dot away ("Incident ·Website"). */
+.status-section .mg-muted { font-kerning: none; }
+.status-now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 2rem; padding: 1.25rem 1.5rem; }
+.status-now__text { display: flex; align-items: center; gap: 0.875rem; font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.625rem); font-weight: 700; line-height: 1.3; color: var(--mg-fg); }
+/* State is always spelled out next to the dot, the colour only helps. */
+.status-dot { flex: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--mg-accent-text); }
+.status-now .status-dot { width: 1rem; height: 1rem; }
+.status-dot[data-state="degraded"] { background: var(--mg-warn); }
+.status-dot[data-state="down"] { background: var(--mg-danger); }
+.status-state { display: inline-flex; align-items: center; gap: 0.625rem; font-weight: 600; color: var(--mg-fg); }
+.status-state[data-state="degraded"] { color: var(--mg-warn); }
+.status-state[data-state="down"] { color: var(--mg-danger); }
+
+.status-section, .status-columns { margin-top: clamp(2.5rem, 4vw, 3.5rem); }
+.status-columns { display: grid; gap: 2.5rem clamp(2rem, 5vw, 5rem); }
+@media (min-width: 1024px) { .status-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.status-list { border-top: 1px solid var(--mg-line); }
+.status-row { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem 1.5rem; min-height: 3.5rem; padding-block: 0.625rem; border-bottom: 1px solid var(--mg-line); }
+.status-row__name { font-weight: 600; color: var(--mg-fg); }
+.status-empty { max-width: var(--mg-container-narrow); color: var(--mg-fg-muted); }
+
+.status-notice { padding-block: 1.25rem; border-bottom: 1px solid var(--mg-line); overflow-wrap: anywhere; }
+.status-notice__title { font-size: 1.25rem; font-weight: 700; line-height: 1.35; color: var(--mg-fg); }
+.status-notice-html { margin-top: 0.75rem; overflow-wrap: anywhere; }
+.status-notice-html :deep(pre) { overflow-x: auto; white-space: pre-wrap; }
+.status-timeline { display: grid; gap: 1rem; margin-top: 1.25rem; padding-left: 1.25rem; border-left: 1px solid var(--mg-line-strong); }
+.status-timeline .status-notice-html { margin-top: 0.25rem; }
 </style>

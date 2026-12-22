@@ -91,5 +91,20 @@ test('works in the light theme', async ({ page }) => {
   await page.goto('/guide')
   await expect(banner(page)).toBeVisible()
   const bg = await banner(page).evaluate(el => getComputedStyle(el).backgroundColor)
-  expect(bg).toBe('rgb(255, 255, 255)')
+  expect(bg).toBe('rgb(247, 250, 249)') // --mg-surface
+})
+
+test('the release note waits until the cookie bar is closed: both use the same place', async ({ browser }) => {
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+  const page = await context.newPage()
+  await page.addInitScript(() => localStorage.setItem('lastSeenVersion', 'v0.0.1'))
+  const stamps = page.waitForResponse(r => r.url().endsWith('/api/v1/release-stamps'))
+  await page.goto('/guide')
+  await stamps
+  await expect(page.getByTestId('consent-banner')).toBeVisible()
+  await expect(banner(page)).toHaveCount(0)
+  await page.getByTestId('consent-necessary').click()
+  await expect(page.getByTestId('consent-banner')).toHaveCount(0)
+  await expect(banner(page)).toBeVisible()
+  await context.close()
 })

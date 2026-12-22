@@ -1,51 +1,58 @@
 /**
- * Guide page (redesign PR 3).
- * Tokens only (tokens.css), unlayered on purpose (it replaces legacy rules). Split per owner so the pages that do not use it
- * (/news and the other public pages) do not pay for it: each page or component imports what it draws (see AGENTS.md "Setup pages").
+ * Step by step guides: /guide and /forever/guide.
+ * Tokens only (tokens.css), unlayered on purpose. Split per owner so pages that do not use it do not pay for it.
  */
 
-/* ─── Guide ───────────────────────────────────────── */
-.guide-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: start; }
-.guide-layout > * { min-width: 0; }
-@media (min-width: 1024px) { .guide-layout { grid-template-columns: minmax(0, 1fr) 16rem; gap: 4rem; } }
-.guide-steps { border-bottom: 1px solid var(--mg-line); }
-.guide-step { position: relative; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); column-gap: 1rem; padding-block: 2.25rem; border-top: 1px solid var(--mg-line); scroll-margin-top: calc(var(--mg-header-h, 3.5rem) + 5rem); }
-@media (min-width: 640px) { .guide-step { grid-template-columns: 5rem minmax(0, 1fr); column-gap: 1.75rem; padding-block: 3rem; } }
-.guide-step__n { font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.06em; color: var(--mg-accent-text); font-variant-numeric: tabular-nums; }
+/* ─── Index (from lg, sticky through .mg-split__side) ─── */
+.guide-toc { display: none; }
+@media (min-width: 1024px) { .guide-toc { display: block; max-height: calc(100dvh - var(--mg-header-h) - 3rem); overflow-y: auto; } }
+.guide-toc ol { border-left: 1px solid var(--mg-line); }
+.guide-jump { display: flex; gap: 0.625rem; margin-left: -1px; padding: 0.5rem 0.5rem 0.5rem 1rem; border-left: 3px solid transparent; font-size: 1rem; line-height: 1.35; color: var(--mg-fg-muted); }
+.guide-jump:hover { color: var(--mg-fg); }
+.guide-jump[aria-current] { border-left-color: var(--mg-fg); color: var(--mg-fg); font-weight: 600; }
+.guide-jump__n { flex: none; min-width: 0.75rem; font-variant-numeric: tabular-nums; }
+
+/* ─── Steps ───────────────────────────────────────── */
+.guide-main { min-width: 0; }
+.guide-step { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); column-gap: 0.5rem; padding-block: 2rem; border-top: 1px solid var(--mg-line); scroll-margin-top: calc(var(--mg-header-h, 3.75rem) - 1px); }
+.guide-step:first-child { padding-top: 0; border-top: 0; scroll-margin-top: calc(var(--mg-header-h, 3.75rem) + 1.5rem); }
+@media (min-width: 640px) { .guide-step { grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 1rem; padding-block: 2.5rem; } }
+.guide-step__n, .guide-step__title { font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem); font-weight: 700; line-height: 1.25; }
+.guide-step__n { color: var(--mg-fg-subtle); font-variant-numeric: tabular-nums; }
 .guide-step__body { min-width: 0; }
-.guide-step__stage { display: block; margin-bottom: 0.5rem; }
-.guide-step__title { font-size: var(--mg-fs-h2); font-weight: 800; line-height: var(--mg-lh-heading); letter-spacing: var(--mg-track-heading); color: var(--mg-fg); overflow-wrap: anywhere; }
-.guide-step__content { margin-top: 1rem; }
+.guide-step__title { letter-spacing: var(--mg-track-heading); color: var(--mg-fg); overflow-wrap: anywhere; text-wrap: balance; }
+.guide-step__content { margin-top: 0.75rem; overflow-wrap: anywhere; }
+.guide-step__aid { margin-top: 1.25rem; }
 
-.guide-toc { position: sticky; top: calc(var(--mg-header-h, 3.5rem) + 3.5rem); }
-.guide-toc__label { display: block; margin-bottom: 0.75rem; }
-.guide-toc ol { counter-reset: toc; }
-.guide-jump { display: flex; align-items: baseline; gap: 0.75rem; min-height: 2.5rem; padding: 0.375rem 0.5rem; border-radius: var(--mg-r-md); font-size: var(--mg-fs-small); font-weight: 600; color: var(--mg-fg-muted); transition: color var(--mg-dur) var(--mg-ease), background-color var(--mg-dur) var(--mg-ease); }
-.guide-jump:hover { color: var(--mg-fg); background: var(--mg-surface-2); }
-.guide-jump__n { flex: none; font-family: var(--font-mono); font-size: var(--mg-fs-micro); color: var(--mg-accent-text); font-variant-numeric: tabular-nums; }
-.guide-help { display: flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0.375rem 0.5rem; border-radius: var(--mg-r-md); font-size: var(--mg-fs-small); font-weight: 600; color: var(--mg-fg-muted); transition: color var(--mg-dur) var(--mg-ease), background-color var(--mg-dur) var(--mg-ease); }
-.guide-help:hover { color: var(--mg-fg); background: var(--mg-surface-2); }
-.guide-help__go { margin-left: auto; color: var(--mg-fg-subtle); }
+/* Slash commands inside a sentence. Same size before and after hydration, the icon only says "copy". */
+.guide-cmd { cursor: copy; }
+.guide-cmd::after {
+  content: '';
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-left: 0.35em;
+  vertical-align: -0.08em;
+  background: var(--mg-fg-muted);
+  -webkit-mask: var(--guide-copy-icon) center / contain no-repeat;
+          mask: var(--guide-copy-icon) center / contain no-repeat;
+  --guide-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Crect x='8' y='8' width='13' height='13' rx='1.5'/%3E%3Cpath d='M16 8V4.5A1.5 1.5 0 0 0 14.5 3h-10A1.5 1.5 0 0 0 3 4.5v10A1.5 1.5 0 0 0 4.5 16H8'/%3E%3C/svg%3E");
+}
+.guide-cmd:hover { background: color-mix(in srgb, var(--mg-surface-3) 80%, var(--mg-fg)); }
+.guide-cmd[data-copied]::after { --guide-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3'%3E%3Cpath d='M4 12.5 9.5 18 20 6.5'/%3E%3C/svg%3E"); background: var(--mg-accent-text); }
 
-/* Step bodies come from the CMS (SafeHtml) and the editor: element selectors, tokens only. */
-.guide-content { color: var(--mg-fg-muted); font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; }
-.guide-content p { margin-bottom: 0.75em; }
-.guide-content p:last-child { margin-bottom: 0; }
-.guide-content strong { font-weight: 700; color: var(--mg-fg); }
-.guide-content a { color: var(--mg-accent-text); text-decoration: underline; text-underline-offset: 0.2em; }
-.guide-content a:hover { color: var(--mg-fg); }
-.guide-content ul, .guide-content ol { padding-left: 1.25em; margin: 0.75em 0; }
-.guide-content ul { list-style: disc; }
-.guide-content ol { list-style: decimal; }
-.guide-content li { margin-bottom: 0.4em; padding-left: 0.2em; }
-.guide-content li::marker { color: var(--mg-accent-text); }
-.guide-content h1, .guide-content h2, .guide-content h3, .guide-content h4 { font-weight: 700; line-height: 1.2; margin: 1em 0 0.45em; color: var(--mg-fg); }
-.guide-content h1 { font-size: 1.35em; }
-.guide-content h2 { font-size: 1.18em; }
-.guide-content h3 { font-size: 1.05em; }
-.guide-content code { padding: 0.16em 0.45em; border-radius: var(--mg-r-sm); border: 1px solid var(--mg-line); font-family: var(--font-mono); font-size: 0.85em; background: var(--mg-surface-2); color: var(--mg-accent-text); white-space: nowrap; overflow-wrap: normal; }
-.guide-content pre { margin: 0.9em 0; padding: 0.9rem 1rem; border-radius: var(--mg-r-lg); overflow-x: auto; background: var(--mg-surface); border: 1px solid var(--mg-line-strong); }
-.guide-content pre code { padding: 0; border: 0; background: transparent; color: var(--mg-fg); }
-.guide-content blockquote { border-left: 3px solid var(--mg-accent-text); padding-left: 1rem; margin: 0.8em 0; color: var(--mg-fg-muted); }
-.guide-content hr { margin: 1rem 0; border: 0; border-top: 1px solid var(--mg-line); }
+/* The Setup window sits in the middle of the full-screen picture. The page shows the window, the lightbox the whole picture. */
+.guide-shot { max-width: var(--mg-container-narrow); margin-top: 1.5rem; }
+.guide-shot .shot-trigger { overflow: hidden; aspect-ratio: 11 / 8; border: 1px solid var(--mg-line-strong); border-radius: var(--mg-r-lg); }
+.guide-shot .shot-img { height: 100%; border: 0; border-radius: 0; object-fit: cover; transform: scale(1.6); }
+.guide-shot picture { display: block; height: 100%; }
 
+/* ─── After the steps ─────────────────────────────── */
+.guide-extra { margin-top: 1rem; padding-top: 2.5rem; border-top: 1px solid var(--mg-line); scroll-margin-top: calc(var(--mg-header-h, 3.75rem) - 1px); }
+.guide-extra__title { font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem); font-weight: 700; line-height: 1.25; letter-spacing: var(--mg-track-heading); color: var(--mg-fg); }
+.guide-extra > .mg-prose { margin-top: 1rem; }
+.guide-extra + .guide-extra { margin-top: 3rem; }
+.guide-next { max-width: var(--mg-container-narrow); margin-top: 1rem; border-top: 1px solid var(--mg-line); }
+.guide-next li { display: grid; gap: 0 1.5rem; padding-block: 0.75rem; border-bottom: 1px solid var(--mg-line); }
+.guide-next a { display: inline-flex; align-items: center; min-height: 1.75rem; font-weight: 600; justify-self: start; }
+@media (min-width: 640px) { .guide-next li { grid-template-columns: 12rem minmax(0, 1fr); } }

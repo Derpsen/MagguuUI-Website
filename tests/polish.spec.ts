@@ -20,7 +20,7 @@ test('guide and forever offer the same download row', async ({ page }) => {
     await page.goto(path)
     expect(await page.getByTestId('download-buttons').first().locator('a').evaluateAll(a => a.map(x => (x as HTMLAnchorElement).href))).toEqual(DOWNLOADS)
   }
-  await expect(page.getByTestId('forever-next-step').getByRole('link', { name: 'Retail changelog' })).toHaveAttribute('href', '/changelog')
+  await expect(page.getByTestId('forever-next-step').getByRole('link', { name: 'changelog' })).toHaveAttribute('href', '/changelog')
 })
 
 test('screenshot lightbox: focus moves in, Tab stays in, Escape closes and restores focus', async ({ page }) => {

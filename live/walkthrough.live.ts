@@ -164,10 +164,10 @@ test.describe('interactions (desktop)', () => {
   test('strings copy button copies and announces', async () => {
     await page.goto('/strings')
     await page.waitForLoadState('networkidle')
-    const button = page.getByRole('button', { name: 'Copy string', exact: true }).first()
+    const button = page.getByRole('button', { name: /^Copy string: / }).first()
     await expect(button).toBeVisible()
     await button.click()
-    await expect(page.getByRole('button', { name: 'Copied', exact: true }).first()).toBeVisible()
+    await expect(button).toHaveText('Copied')
     expect((await page.evaluate(() => navigator.clipboard.readText())).length).toBeGreaterThan(10)
     blocked = blocked.filter(b => !/copy-event|page-view/.test(b))
   })

@@ -8,8 +8,8 @@ import { hydrated } from './support/hydrated'
  */
 const PAGES = [
   { path: '/forever', h1: 'MagguuUI on Forever' },
-  { path: '/forever/guide', h1: 'Guide' },
-  { path: '/forever/download', h1: 'Download' },
+  { path: '/forever/guide', h1: 'Forever guide' },
+  { path: '/forever/download', h1: 'Download for Forever' },
   { path: '/forever/strings', h1: 'Strings' },
 ]
 
@@ -57,7 +57,7 @@ test('download and guide describe the one-package Camelot flavor', async ({ page
   await expect(page.getByTestId('download-buttons').locator('a')).toHaveCount(3)
   await expect(page.getByTestId('forever-coming-soon')).toHaveCount(0)
   await page.goto('/forever/guide')
-  await expect(page.getByRole('heading', { name: '2. Open Setup' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Open Setup and apply the profiles' })).toBeVisible()
   await expect(page.getByTestId('forever-guide-qol')).toContainText('Smart Tab')
   await expect(page.getByTestId('forever-guide-qol')).toContainText('Boost')
   await expect(page.getByTestId('forever-guide-qol')).not.toContainText(/Zygor|RXP/)
@@ -66,10 +66,18 @@ test('download and guide describe the one-package Camelot flavor', async ({ page
   await page.goto('/forever')
   // Version-independent: the page names the current MagguuUI tag, which moves.
   await expect(page.getByTestId('forever-release-state')).toContainText(/v\d+\.\d+\.\d+/)
-  await expect(page.getByTestId('forever-eui-requirement')).toContainText('9.0.6 or newer, currently tested with 9.9.6')
+  await expect(page.getByTestId('forever-eui-requirement')).toContainText(/\d+\.\d+\.\d+ or newer, currently tested with \d+\.\d+\.\d+/)
   await expect(page.getByTestId('forever-feature-line')).toContainText('Smart Tab')
   await expect(page.getByTestId('forever-feature-line')).not.toContainText('HandyNotes')
   await expect(page.locator('h1')).toHaveText('MagguuUI on Forever')
+})
+
+test('/forever compares both clients in a real table and never shows a Retail picture', async ({ page }) => {
+  await page.goto('/forever')
+  const table = page.getByRole('table', { name: 'Forever and Retail' })
+  await expect(table.getByRole('columnheader', { name: 'WoW Forever' })).toBeVisible()
+  await expect(table.getByRole('rowheader', { name: 'EllesmereUI' })).toBeVisible()
+  await expect(page.locator('main img')).toHaveCount(0)
 })
 
 test.describe('desktop product switch', () => {

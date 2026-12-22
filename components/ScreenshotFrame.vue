@@ -90,7 +90,7 @@ onBeforeUnmount(() => {
         />
       </picture>
     </button>
-    <figcaption class="mt-3 text-sm">
+    <figcaption class="mt-3 mg-small">
       <span class="mg-kicker">{{ caption }}</span>
       <span v-if="description" class="block mt-1 mg-muted">{{ description }}</span>
     </figcaption>
@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
       <div
         v-if="open"
         ref="dialog"
-        class="fixed inset-0 z-[80] flex flex-col items-center justify-center gap-3 bg-black/90 p-3 sm:p-8"
+        class="shot-dialog fixed inset-0 z-[80] flex flex-col items-center justify-center gap-3 bg-black/90 p-3 sm:p-8"
         role="dialog"
         aria-modal="true"
         :aria-label="caption"
@@ -108,7 +108,7 @@ onBeforeUnmount(() => {
         <button
           ref="closeButton"
           type="button"
-          class="absolute top-3 right-3 px-3 py-1.5 rounded-md text-xs font-medium border border-white/25 text-white hover:border-white/60"
+          class="absolute top-3 right-3 min-h-11 px-4 rounded text-base font-semibold border border-white/40 text-white hover:border-white"
           @click="close"
         >
           Close
@@ -131,9 +131,8 @@ onBeforeUnmount(() => {
             />
           </picture>
         </button>
-        <p class="text-sm text-white/85 text-center max-w-2xl">
-          <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-brand-200">{{ caption }}</span>
-          <template v-if="description"> · {{ description }}</template>
+        <p class="text-base text-white/85 text-center max-w-2xl">
+          {{ caption }}<template v-if="description">. {{ description }}</template>
         </p>
       </div>
     </Teleport>
@@ -141,8 +140,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* Tokens (assets/css/tokens.css): the border and the shadow follow html.dark / html:not(.dark), no JS class binding. */
+/* Tokens (assets/css/tokens.css): the frame follows html.dark / html:not(.dark), no JS class binding. */
 .shot-img { border: 1px solid var(--mg-line-strong); border-radius: var(--mg-r-lg); background: var(--mg-surface); }
-.shot-img--hero { border-radius: var(--mg-r-xl); box-shadow: 0 0 0 1px var(--mg-line), 0 32px 80px -24px rgb(0 0 0 / 0.55); }
 .shot-trigger:focus-visible .shot-img { outline: 2px solid var(--mg-focus); outline-offset: 3px; }
+/* Teleported to <body>, outside .public-shell and its font. */
+.shot-dialog { font-family: 'Overpass', system-ui, sans-serif; }
 </style>

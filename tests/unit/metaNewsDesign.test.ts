@@ -48,11 +48,9 @@ describe('news design tokens', () => {
     }
   })
 
-  it('writes every section heading as a green mini-label (.mg-kicker), not an ad-hoc mono uppercase class', () => {
-    for (const file of newsFiles()) {
-      assert.doesNotMatch(read(file), /font-mono[^"]*uppercase[^"]*"\s+:class="tone\.label\.value"|font-mono text-\[11px\] uppercase tracking-/, `${file} hand-rolls a kicker`)
-    }
-    assert.match(read('pages/news/index.vue'), /<p class="mg-kicker mb-3">Notes<\/p>/)
+  it('puts no label above a heading and frames both pages like the rest of the site', () => {
+    for (const file of newsFiles()) assert.doesNotMatch(read(file), /mg-kicker|font-mono|uppercase|tracking-/, `${file} carries an ornament label`)
+    for (const file of ['pages/news/index.vue', 'pages/news/[slug].vue']) assert.match(read(file), /<div class="mg-page mg-container">/, file)
   })
 })
 

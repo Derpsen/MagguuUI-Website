@@ -1,5 +1,5 @@
 <template>
-  <div class="setup-page mg-container pt-8 pb-20">
+  <div ref="guideRoot" class="mg-page mg-container">
     <!-- Admin controls: ClientOnly always renders a div (fallback + hidden when guest) -->
     <ClientOnly>
       <div
@@ -36,17 +36,15 @@
 
     <PublicSetupNav />
 
-    <header class="setup-head mb-12">
-      <div v-if="!editMode">
-        <p class="mg-kicker setup-rise" style="--i: 0">Procedure</p>
-        <h1 class="mg-display mg-title-grad mt-3 max-w-3xl setup-rise" style="--i: 1">
-          {{ visibleTitle || 'Installation Guide' }}
-        </h1>
-        <p class="setup-head__lead mg-lead setup-rise" style="--i: 2">
-          {{ visibleSubtitle || 'Download EllesmereUI 9.0.6+ and MagguuUI from CurseForge, Wago, or WoWInterface. Open /mui and run Apply Magguu profiles. Everything except EllesmereUI is optional.' }}
+    <header class="mg-page__head">
+      <template v-if="!editMode">
+        <h1 class="mg-h1">{{ visibleTitle || 'Installation Guide' }}</h1>
+        <p class="mg-lead">
+          {{ visibleSubtitle || `Download EllesmereUI ${EUI_MIN_VERSION}+ and MagguuUI from CurseForge, Wago, or WoWInterface. Open /mui and run Apply Magguu profiles. Everything except EllesmereUI is optional.` }}
         </p>
-        <DownloadButtons primary class="setup-head__actions setup-rise" style="--i: 3" />
-      </div>
+        <!-- Only when no step carries the download (titles are edited in the admin): the header "Download" button leads here. -->
+        <DownloadButtons v-if="!stepAids.includes('magguuui')" primary class="mt-6" />
+      </template>
 
       <div v-else class="max-w-3xl space-y-3">
         <div>
@@ -60,136 +58,139 @@
       </div>
     </header>
 
-    <div v-if="!editMode" class="setup-shot mb-16 max-w-4xl">
-      <div class="setup-shot__frame">
-        <ScreenshotFrame
-          src="/screenshots/setup.jpg"
-          alt="EllesmereUI MagguuUI Setup, with Apply Magguu profiles."
-          caption="Setup, opened with /mui"
-          :width="2000"
-          :height="1125"
-          eager
-        />
-      </div>
-    </div>
-
-    <!-- Steps + sidebar -->
-    <div v-if="visibleSteps.length" class="guide-layout">
-      <ol class="guide-steps">
-        <li
-          v-for="(step, idx) in visibleSteps"
-          :id="`step-${idx + 1}`"
-          :key="step.num"
-          class="guide-step"
-        >
-          <span class="guide-step__n" aria-hidden="true">{{ idx + 1 }}</span>
-          <div class="guide-step__body">
-            <span class="mg-kicker guide-step__stage">{{ stepStage(idx) }}</span>
-            <h2 class="guide-step__title">{{ step.editableTitle || `Step ${idx + 1}` }}</h2>
-
-            <template v-if="!editMode">
-              <SafeHtml class="guide-content guide-step__content" :html="step.editableContent" breaks />
-            </template>
-
-            <template v-else>
-              <div class="guide-step__content space-y-3">
-                <div>
-                  <label :for="`guide-step-title-${idx}`" class="block mg-small mg-subtle mb-1">Step {{ idx + 1 }} title</label>
-                  <input :id="`guide-step-title-${idx}`" v-model="step.editableTitle" class="mg-input font-semibold">
-                </div>
-                <div>
-                  <span class="block mg-small mg-subtle mb-1">Content</span>
-                  <ClientOnly>
-                    <component
-                      :is="TipTapEditor"
-                      v-if="TipTapEditor"
-                      v-model="step.editableContent"
-                      placeholder="Step content..."
-                      min-height="120px"
-                    />
-                    <template #fallback>
-                      <div class="min-h-[120px] rounded-xl" aria-hidden="true" />
-                    </template>
-                  </ClientOnly>
-                </div>
-              </div>
-            </template>
-          </div>
-        </li>
-      </ol>
-
-      <aside class="guide-toc space-y-8">
+    <div class="mg-page__body mg-split">
+      <aside class="guide-toc mg-split__side">
         <nav aria-label="Guide steps">
-          <p class="mg-kicker guide-toc__label">On this page</p>
+          <p class="mg-kicker mb-3">On this page</p>
           <ol>
             <li v-for="(step, idx) in visibleSteps" :key="`jump-${step.num}`">
-              <a :href="`#step-${idx + 1}`" class="guide-jump">
-                <span class="guide-jump__n" aria-hidden="true">{{ String(idx + 1).padStart(2, '0') }}</span>
-                <span class="min-w-0">{{ step.editableTitle || `Step ${idx + 1}` }}</span>
+              <a :href="`#step-${idx + 1}`" class="guide-jump" :aria-current="activeId === `step-${idx + 1}` ? 'location' : undefined">
+                <span class="guide-jump__n">{{ idx + 1 }}</span>
+                <span class="min-w-0">{{ guideStepTitle(step.editableTitle, idx) }}</span>
               </a>
+            </li>
+            <li v-if="!editMode">
+              <a href="#apply-one-module" class="guide-jump" :aria-current="activeId === 'apply-one-module' ? 'location' : undefined">Apply only one module</a>
             </li>
           </ol>
         </nav>
-
-        <div>
-          <p class="mg-kicker guide-toc__label">After setup</p>
-          <ul>
-            <li>
-              <NuxtLink to="/strings" class="guide-help"><span>Import strings</span><UIcon name="i-heroicons-arrow-up-right" class="guide-help__go w-3.5 h-3.5" aria-hidden="true" /></NuxtLink>
-            </li>
-            <li>
-              <NuxtLink to="/strings?tab=wowup" class="guide-help"><span>WowUp packages</span><UIcon name="i-heroicons-arrow-up-right" class="guide-help__go w-3.5 h-3.5" aria-hidden="true" /></NuxtLink>
-            </li>
-            <li>
-              <a href="#apply-one-module" class="guide-help"><span>Apply only one module</span></a>
-            </li>
-            <li>
-              <NuxtLink to="/faq" class="guide-help"><span>FAQ</span><UIcon name="i-heroicons-arrow-up-right" class="guide-help__go w-3.5 h-3.5" aria-hidden="true" /></NuxtLink>
-            </li>
-          </ul>
-        </div>
       </aside>
-    </div>
 
-    <!-- Empty state -->
-    <div v-else class="py-16">
-      <p class="mg-muted">No guide steps available yet.</p>
-      <NuxtLink v-if="isAdmin" to="/admin/content/guide" class="mg-link mt-3 inline-block text-sm">Add steps in the editor</NuxtLink>
-    </div>
+      <div class="guide-main">
+        <ol v-if="visibleSteps.length" class="guide-steps">
+          <li
+            v-for="(step, idx) in visibleSteps"
+            :id="`step-${idx + 1}`"
+            :key="step.num"
+            class="guide-step"
+          >
+            <span class="guide-step__n" aria-hidden="true">{{ idx + 1 }}</span>
+            <div class="guide-step__body">
+              <h2 class="guide-step__title">{{ guideStepTitle(step.editableTitle, idx) }}</h2>
 
-    <!-- Apply only one module (static, verified against the addon: Setup.lua InstallAll, Tools.lua BuildIndividualProfileOptions) -->
-    <section v-if="!editMode" id="apply-one-module" class="mt-20 max-w-3xl scroll-mt-28" aria-labelledby="apply-one-module-title">
-      <p class="mg-kicker mb-3">Single import</p>
-      <h2 id="apply-one-module-title" class="mg-h2">Apply only one module</h2>
-      <div class="guide-content mt-5 space-y-4">
-        <p>
-          <strong>Apply Magguu profiles</strong> is the all-in-one first install for the current character. It has no
-          per-module selection: it imports the EllesmereUI profile, then the profiles for every supported addon you have installed, then the class layouts.
-          The only switch next to it is <em>Include Magguu Settings</em>.
-        </p>
-        <p>To take just one part, open <code>/mui</code>, go to Setup and scroll to the <em>Required</em> and <em>Optional</em> rows. Each button there imports one thing:</p>
-        <ul>
-          <li><em>Import EllesmereUI profile</em> and <em>Import class layouts</em> (your current class). Always listed.</li>
-          <li>
-            <em>Import BigWigs profile</em>, <em>Import Northern Sky</em>, <em>Import EXBoss</em>, <em>Import Smart Reminders</em>, <em>Import Whisper Messenger</em>,
-            <em>Import Waypoint UI</em>, <em>Import HandyNotes</em>, <em>Import Talent Tree Tweaks</em>, <em>Import GTFO</em> and <em>Import BugSack</em>.
-            Each one is listed only while that addon is installed. LittleWigs uses the BigWigs settings.
+              <template v-if="!editMode">
+                <SafeHtml class="mg-prose guide-step__content" :html="guideStepHtml(step.editableContent)" />
+
+                <div v-if="stepAids[idx] === 'ellesmereui'" class="guide-step__aid">
+                  <a :href="ELLESMEREUI_URL" target="_blank" rel="noopener noreferrer" class="mg-btn mg-btn--secondary">
+                    Get EllesmereUI
+                    <UIcon name="i-heroicons-arrow-up-right" class="w-4 h-4 opacity-70" aria-hidden="true" />
+                  </a>
+                </div>
+                <DownloadButtons v-else-if="stepAids[idx] === 'magguuui'" primary class="guide-step__aid" />
+                <div v-else-if="stepAids[idx] === 'packs'" class="guide-step__aid">
+                  <NuxtLink to="/strings?tab=wowup" class="mg-btn mg-btn--secondary">Copy a WowUp pack</NuxtLink>
+                </div>
+                <div v-else-if="stepAids[idx] === 'setup'" class="guide-step__aid">
+                  <CommandCopy command="/mui" />
+                  <ScreenshotFrame
+                    class="guide-shot"
+                    src="/screenshots/setup.jpg"
+                    alt="The MagguuUI Setup tab in EllesmereUI. The gold button Apply Magguu profiles is in the second row, First install."
+                    caption="Setup in game. The gold button is Apply Magguu profiles."
+                    sizes="(min-width: 800px) 1540px, 215vw"
+                    :width="2000"
+                    :height="1125"
+                  />
+                </div>
+              </template>
+
+              <template v-else>
+                <div class="guide-step__content space-y-3">
+                  <div>
+                    <label :for="`guide-step-title-${idx}`" class="block mg-small mg-subtle mb-1">Step {{ idx + 1 }} title</label>
+                    <input :id="`guide-step-title-${idx}`" v-model="step.editableTitle" class="mg-input font-semibold">
+                  </div>
+                  <div>
+                    <span class="block mg-small mg-subtle mb-1">Content</span>
+                    <ClientOnly>
+                      <component
+                        :is="TipTapEditor"
+                        v-if="TipTapEditor"
+                        v-model="step.editableContent"
+                        placeholder="Step content..."
+                        min-height="120px"
+                      />
+                      <template #fallback>
+                        <div class="min-h-[120px] rounded-xl" aria-hidden="true" />
+                      </template>
+                    </ClientOnly>
+                  </div>
+                </div>
+              </template>
+            </div>
           </li>
-          <li><em>Apply Magguu Settings</em> applies only the Magguu Settings (fonts, UI scale and extras) and does not reinstall any profile.</li>
-        </ul>
-        <p>
-          You can also import one profile by hand: copy its string on <NuxtLink to="/strings">Strings</NuxtLink>
-          and paste it into that addon's own import window. None of these steps download addons: install them first (see the WowUp packages).
-        </p>
+        </ol>
+        <div v-else>
+          <p class="mg-muted">No guide steps available yet.</p>
+          <NuxtLink v-if="isAdmin" to="/admin/content/guide" class="mg-link mt-3 inline-block">Add steps in the editor</NuxtLink>
+        </div>
+
+        <!-- Static, verified against the addon: Setup.lua InstallAll, Tools.lua BuildIndividualProfileOptions -->
+        <section v-if="!editMode" id="apply-one-module" class="guide-extra" aria-labelledby="apply-one-module-title">
+          <h2 id="apply-one-module-title" class="guide-extra__title">Apply only one module</h2>
+          <div class="mg-prose">
+            <p>
+              <strong>Apply Magguu profiles</strong> is the all-in-one first install for the current character. It has no
+              per-module selection: it imports the EllesmereUI profile, then the profiles for every supported addon you have installed, then the class layouts.
+              The only switch next to it is <em>Include Magguu Settings</em>.
+            </p>
+            <p>To take just one part, open <code class="guide-cmd">/mui</code>, go to Setup and scroll to the <em>Required</em> and <em>Optional</em> rows. Each button there imports one thing:</p>
+            <ul>
+              <li><em>Import EllesmereUI profile</em> and <em>Import class layouts</em> (your current class). Always listed.</li>
+              <li>
+                <em>Import BigWigs profile</em>, <em>Import Northern Sky</em>, <em>Import EXBoss</em>, <em>Import Smart Reminders</em>, <em>Import Whisper Messenger</em>,
+                <em>Import Waypoint UI</em>, <em>Import HandyNotes</em>, <em>Import Talent Tree Tweaks</em>, <em>Import GTFO</em> and <em>Import BugSack</em>.
+                Each one is listed only while that addon is installed. LittleWigs uses the BigWigs settings.
+              </li>
+              <li><em>Apply Magguu Settings</em> applies only the Magguu Settings (fonts, UI scale and extras) and does not reinstall any profile.</li>
+            </ul>
+            <p>
+              You can also import one profile by hand: copy its string on <NuxtLink to="/strings">Import Strings</NuxtLink>
+              and paste it into that addon's own import window. None of these steps download addons: install them first (see the <NuxtLink to="/strings?tab=wowup">WowUp packs</NuxtLink>).
+            </p>
+          </div>
+        </section>
+
+        <section v-if="!editMode" class="guide-extra" aria-labelledby="guide-next-title">
+          <h2 id="guide-next-title" class="guide-extra__title">After setup</h2>
+          <ul class="guide-next">
+            <li><NuxtLink to="/strings" class="mg-link">Import Strings</NuxtLink><span class="mg-muted">Class layouts and single profiles to paste by hand.</span></li>
+            <li><NuxtLink to="/addons" class="mg-link">Addons</NuxtLink><span class="mg-muted">What each addon is for and which ones have a Magguu profile.</span></li>
+            <li><NuxtLink to="/faq" class="mg-link">FAQ</NuxtLink><span class="mg-muted">Updates, alts and common problems.</span></li>
+          </ul>
+        </section>
       </div>
-    </section>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import '~/assets/css/setup.css'
 import '~/assets/css/setup-guide.css'
 import type { Component } from 'vue'
+import { EUI_MIN_VERSION } from '~/utils/addonRequirements'
+import { ELLESMEREUI_URL } from '~/utils/downloadLinks'
+import { guideStepAid, guideStepHtml, guideStepTitle } from '~/utils/guideSteps'
 
 const toast = useToast()
 const { apiFetch } = useApi()
@@ -299,15 +300,15 @@ const visibleTitle = computed(() => editMode.value ? editableTitle.value : (guid
 const visibleSubtitle = computed(() => editMode.value ? editableSubtitle.value : (guidePage.value?.subtitle || ''))
 const visibleSteps = computed(() => editMode.value ? steps.value : (guidePage.value?.steps || []))
 
-const STEP_META = [
-  // One tag per default step (1 EllesmereUI, 2 MagguuUI, 3 optional raid tools, 4 Setup, 5 Skinning/QoL, 6 commands).
-  { label: 'Required' },
-  { label: 'Install' },
-  { label: 'Optional' },
-  { label: 'Apply' },
-  { label: 'Skinning & QoL' },
-  { label: 'Commands' },
-] as const
+/** Download, WowUp packs or Setup picture next to a step. Each one appears once, at the first step it fits. */
+const stepAids = computed(() => {
+  const aids = visibleSteps.value.map(step => guideStepAid(step.editableTitle, step.editableContent))
+  return aids.map((aid, idx) => aids.indexOf(aid) === idx ? aid : null)
+})
+
+const guideRoot = ref<HTMLElement | null>(null)
+useCommandCodes(guideRoot)
+const activeId = useActiveAnchor(() => [...visibleSteps.value.map((_, idx) => `step-${idx + 1}`), 'apply-one-module'])
 
 watch(guidePage, (page) => {
   if (!editMode.value && page) {
@@ -316,12 +317,6 @@ watch(guidePage, (page) => {
     steps.value = page.steps.map(step => ({ ...step }))
   }
 }, { immediate: true, flush: 'sync' })
-
-
-
-function stepStage(idx: number) {
-  return STEP_META[idx]?.label || `Phase ${idx + 1}`
-}
 
 function cancelEdit() {
   const page = guidePage.value

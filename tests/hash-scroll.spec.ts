@@ -32,6 +32,21 @@ test('a direct load of /guide#step-3 lands on that step', async ({ page }) => {
   await expectHashLanded(page, 'step-3')
 })
 
+for (const path of ['/guide', '/forever/guide']) {
+  test(`${path}: the index jumps to the step below the header and marks it`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(path)
+    await hydrated(page)
+    const link = page.getByRole('navigation', { name: 'Guide steps' }).locator('a[href="#step-3"]')
+    await link.click()
+    await expectHashLanded(page, 'step-3')
+    await expect(link).toHaveAttribute('aria-current', 'location')
+    const title = await page.locator('#step-3 h2').boundingBox()
+    const header = await page.locator('header').first().boundingBox()
+    expect(title!.y).toBeGreaterThanOrEqual(header!.y + header!.height)
+  })
+}
+
 test('a click from /faq "get in touch" lands on /about#contact', async ({ page }) => {
   await page.goto('/faq')
   await hydrated(page)

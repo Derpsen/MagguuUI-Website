@@ -17,7 +17,7 @@ describe('guide and changelog heading order', () => {
   it('gives changelog a page h1 and keeps every version as h2', () => {
     const src = page('changelog.vue')
     assert.match(src, /<h1 class="[^"]*"[^>]*>Changelog<\/h1>/)
-    assert.match(src, /<h2\s+class="font-mono font-semibold[\s\S]*\{\{\s*release\.version\s*\}\}\s*<\/h2>/)
+    assert.equal(src.match(/<h2 class="changelog-[^"]*">\{\{ release\.version \}\}<\/h2>/g)?.length, 2, 'newest and older releases')
     assert.doesNotMatch(src, /isCurrent\([^)]*\)[^\n]*'h1'/)
     assert.doesNotMatch(src, /filtering \? 'h1'/)
   })

@@ -76,6 +76,6 @@ test.describe('lazy import strings', () => {
     await page.getByRole('button', { name: /Copy string/ }).first().click()
     const res = await one
     expect(res.ok()).toBe(true)
-    await expect(page.getByRole('button', { name: /Copied/ }).first()).toBeVisible()
+    await expect(page.getByRole('button', { name: /Copy string/ }).first()).toHaveText('Copied')
   })
 })

@@ -1,5 +1,8 @@
 <script setup lang="ts">
-withDefaults(defineProps<{
+// Preview card for shared links. Same look as the site (assets/css/tokens.css, dark): petrol ground, no glow, the HUD in
+// game next to the text. Inline hex on purpose: the card is rendered without the site CSS.
+// Text is set in the bundled Inter: the Takumi renderer only knows fonts that nuxt-og-image resolves at build time.
+const props = withDefaults(defineProps<{
   title?: string
   description?: string
 }>(), {
@@ -7,44 +10,25 @@ withDefaults(defineProps<{
   description: 'Native overhaul for EllesmereUI. Designed for 4K. Open /mui and run Apply Magguu profiles.',
 })
 
-// WoW class colors, in in-game class order.
-const classColors = [
-  '#C69B6D', '#F48CBA', '#AAD372', '#FFF468', '#FFFFFF', '#C41E3A', '#0070DD',
-  '#3FC7EB', '#8788EE', '#00FF98', '#FF7C0A', '#A330C9', '#33937F',
-]
-const addonIcons = ['magguuui.png', 'ellesmereui.png', 'northern-sky.png', 'exboss.png', 'whisper-messenger.png']
+const long = computed(() => props.title.length > 60)
+const titleSize = computed(() => long.value ? '44px' : props.title.length > 34 ? '54px' : '76px')
 </script>
 
 <template>
-  <div style="width: 100%; height: 100%; display: flex; flex-direction: column; background: #0b1118; color: #e6edf3; font-family: 'Plus Jakarta Sans', sans-serif;">
-    <div style="display: flex; height: 10px; width: 100%;">
-      <div v-for="color in classColors" :key="color" :style="{ flex: 1, height: '10px', background: color }" />
-    </div>
-
-    <div style="display: flex; flex-direction: column; flex: 1; padding: 64px 80px; background-image: radial-gradient(circle at 85% 15%, rgba(12, 210, 157, 0.18), transparent 55%);">
-      <div style="display: flex; align-items: center; gap: 20px;">
-        <img src="/logo-300.png" width="72" height="72" style="width: 72px; height: 72px; border-radius: 16px;">
-        <div style="display: flex; font-size: 40px; font-weight: 700;">
-          <span style="color: #0CD29D;">Magguu</span><span style="color: #c0c8d4;">UI</span>
-        </div>
+  <div style="width: 100%; height: 100%; display: flex; background: #0c1a1e; color: #f1f4f1; font-family: 'Inter', sans-serif;">
+    <div style="display: flex; flex-direction: column; width: 760px; height: 100%; padding: 60px 56px 56px 64px;">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <img src="/logo-300.png" width="52" height="52" style="width: 52px; height: 52px; border-radius: 9px;">
+        <div style="display: flex; font-size: 32px; font-weight: 700;">MagguuUI</div>
       </div>
-
-      <div style="display: flex; margin-top: 56px; font-size: 68px; font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; color: #ffffff; max-width: 1040px;">
+      <div :style="{ display: 'flex', marginTop: long ? '44px' : '64px', fontSize: titleSize, fontWeight: 700, lineHeight: 1.12, letterSpacing: '-0.02em' }">
         {{ title }}
       </div>
-      <div v-if="description" style="display: flex; margin-top: 28px; font-size: 30px; line-height: 1.35; color: #8b98a8; max-width: 1000px;">
+      <div v-if="description" :style="{ display: 'flex', marginTop: '24px', fontSize: long ? '25px' : '28px', lineHeight: 1.4, color: '#a9bcc0' }">
         {{ description }}
       </div>
-
-      <div style="display: flex; align-items: center; margin-top: auto; gap: 16px;">
-        <img
-          v-for="icon in addonIcons" :key="icon" :src="`/addon-icons/${icon}`" width="56" height="56"
-          style="width: 56px; height: 56px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.12);"
-        >
-        <div style="display: flex; margin-left: auto; font-size: 24px; color: #64748b; font-family: 'JetBrains Mono', monospace;">
-          ui.magguu.xyz
-        </div>
-      </div>
+      <div style="display: flex; margin-top: auto; font-size: 24px; color: #6fdccb;">ui.magguu.xyz</div>
     </div>
+    <img src="/screenshots/hud-1280.jpg" width="440" height="630" style="width: 440px; height: 630px; object-fit: cover; object-position: 50% 50%;">
   </div>
 </template>

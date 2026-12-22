@@ -20,10 +20,9 @@ function block(css: string, selector: string): Record<string, string> {
 }
 
 describe('admin shell design (PR 5a)', () => {
-  it('the token scope includes .admin-shell in the shared, dark and light blocks', () => {
-    assert.match(tokens, /\n\.admin-shell,\n\.public-shell \{/)
-    assert.match(tokens, /\nhtml\.dark \.admin-shell,\nhtml\.dark \.public-shell \{/)
-    assert.match(tokens, /\nhtml:not\(\.dark\) \.admin-shell,\nhtml:not\(\.dark\) \.public-shell \{/)
+  it('the admin shell has its own token scope, separate from the public look', () => {
+    for (const selector of ['.admin-shell {', 'html.dark .admin-shell {', 'html:not(.dark) .admin-shell {']) assert.ok(tokens.includes(`\n${selector}`), selector)
+    assert.doesNotMatch(tokens, /\.admin-shell,|\.public-shell,/)
   })
 
   it('the --admin-* variables are aliases of the tokens, in both themes', () => {
@@ -67,7 +66,7 @@ describe('admin shell design (PR 5a)', () => {
   })
 
   it('the bell badge (danger fill, page colour on top) is AA in both themes', () => {
-    for (const selector of ['html.dark .public-shell', 'html:not(.dark) .public-shell']) {
+    for (const selector of ['html.dark .admin-shell', 'html:not(.dark) .admin-shell']) {
       const t = block(tokens, selector)
       assert.match(admin, /\.admin-notif-badge \{[^}]*background: var\(--mg-danger\);[^}]*color: var\(--mg-bg\);/)
       const ratio = contrastRatio(t['bg']!, t['danger']!)

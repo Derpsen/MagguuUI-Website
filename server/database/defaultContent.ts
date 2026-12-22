@@ -1,8 +1,8 @@
 export const DEFAULT_HOME_CONTENT = [
   { page: 'home', section: 'hero', key: 'title', value: 'MagguuUI', type: 'text', sortOrder: 0, locale: 'en' },
-  { page: 'home', section: 'hero', key: 'title2', value: 'Full UI setup in one click.', type: 'text', sortOrder: 1, locale: 'en' },
+  { page: 'home', section: 'hero', key: 'title2', value: 'One click, and your screen looks like this.', type: 'text', sortOrder: 1, locale: 'en' },
   { page: 'home', section: 'hero', key: 'subtitle', value: 'A native overhaul for EllesmereUI.', type: 'text', sortOrder: 2, locale: 'en' },
-  { page: 'home', section: 'hero', key: 'description', value: 'Native <strong>EllesmereUI</strong> module for WoW Retail. Designed for 4K. Open <code>/mui</code> and run <strong>Apply Magguu profiles</strong>.', type: 'html', sortOrder: 3, locale: 'en' },
+  { page: 'home', section: 'hero', key: 'description', value: 'MagguuUI sets up EllesmereUI and the addons around it: frames, cooldowns, action bars and boss timers. Built for WoW Retail at 4K.', type: 'html', sortOrder: 3, locale: 'en' },
   { page: 'home', section: 'hero', key: 'badge', value: 'Ready for WoW 12.1', type: 'text', sortOrder: 4, locale: 'en' },
 
   { page: 'home', section: 'features', key: 'feature_1_title', value: 'Native Ellesmere setup', type: 'text', sortOrder: 0, locale: 'en' },
@@ -17,11 +17,11 @@ export const DEFAULT_HOME_CONTENT = [
   { page: 'home', section: 'features', key: 'feature_3_text', value: '<ul><li><strong>Names &amp; colors</strong> — two-tone unit, party, and raid names (default + class color); class-colored keybind modifiers</li><li><strong>QoL</strong> — Death Release, Co-Tank, Stealth/Stance, Spell Alerts, party and raid item level (2P/4P)</li><li><strong>Smart Tab</strong>, <strong>Quick Focus</strong>, audio device switcher, <strong>Boiling Point</strong>, <strong>Targeted Spell Bars</strong></li><li>Services stay untouched</li></ul>', type: 'html', sortOrder: 7, locale: 'en' },
   { page: 'home', section: 'features', key: 'feature_3_icon', value: 'i-heroicons-sparkles', type: 'text', sortOrder: 8, locale: 'en' },
 
-  { page: 'home', section: 'features_heading', key: 'title', value: 'The module', type: 'text', sortOrder: 0, locale: 'en' },
-  { page: 'home', section: 'features_heading', key: 'subtitle', value: 'An EllesmereUI setup with optional raid tools', type: 'text', sortOrder: 1, locale: 'en' },
+  { page: 'home', section: 'features_heading', key: 'title', value: 'What is in it', type: 'text', sortOrder: 0, locale: 'en' },
+  { page: 'home', section: 'features_heading', key: 'subtitle', value: 'Everything lives inside the EllesmereUI options. There is no separate installer.', type: 'text', sortOrder: 1, locale: 'en' },
 
-  { page: 'home', section: 'addons', key: 'title', value: 'Supported Addons', type: 'text', sortOrder: 0, locale: 'en' },
-  { page: 'home', section: 'addons', key: 'subtitle', value: 'EllesmereUI is required. Everything else is optional.', type: 'text', sortOrder: 1, locale: 'en' },
+  { page: 'home', section: 'addons', key: 'title', value: 'Only EllesmereUI is required', type: 'text', sortOrder: 0, locale: 'en' },
+  { page: 'home', section: 'addons', key: 'subtitle', value: 'Everything else is up to you. Copy a pack into WowUp to install the whole list at once.', type: 'text', sortOrder: 1, locale: 'en' },
 
   { page: 'home', section: 'hero', key: 'title', value: 'MagguuUI', type: 'text', sortOrder: 0, locale: 'de' },
   { page: 'home', section: 'hero', key: 'title2', value: 'Komplettes UI-Setup mit einem Klick.', type: 'text', sortOrder: 1, locale: 'de' },
@@ -119,7 +119,7 @@ If a MagguuUI profile from a previous install is found, the import will ask befo
     question: 'Which WoW version does MagguuUI support?',
     answer: `MagguuUI targets **WoW Retail 12.1**. The newest build in its TOC is Interface 120107 (WoW 12.1.7), and it still loads on Midnight 12.0. The same download also covers [WoW Forever](/forever).
 
-It needs **EllesmereUI 9.0.6 or newer**. The Retail profiles are currently tested with EllesmereUI 10.0.7. The Forever profiles are currently tested with EllesmereUI 9.9.6. Other Classic clients are not supported.`,
+It needs **EllesmereUI 9.0.6 or newer**. The Retail profiles are currently tested with EllesmereUI 10.2.3. The Forever profiles are currently tested with EllesmereUI 10.2.2. Other Classic clients are not supported.`,
     sortOrder: 4,
   },
 

@@ -13,11 +13,11 @@ import {
   WOW_PATCH_RETAIL,
 } from '../../utils/addonRequirements'
 
-describe('requirements shown on the site (values from Derpsen/MagguuUI main `43936d6`, 2026-12-03)', () => {
+describe('requirements shown on the site (values from Derpsen/MagguuUI main `d380428`, 2026-12-22)', () => {
   it('pins the values the addon repo states', () => {
     assert.equal(EUI_MIN_VERSION, '9.0.6')
-    assert.equal(EUI_TESTED_RETAIL, '10.0.7')
-    assert.equal(EUI_TESTED_FOREVER, '9.9.6')
+    assert.equal(EUI_TESTED_RETAIL, '10.2.3')
+    assert.equal(EUI_TESTED_FOREVER, '10.2.2')
     assert.equal(WOW_INTERFACE_RETAIL, '120107')
     assert.equal(WOW_PATCH_RETAIL, '12.1.7')
     assert.equal(WOW_INTERFACE_FOREVER, '16001')

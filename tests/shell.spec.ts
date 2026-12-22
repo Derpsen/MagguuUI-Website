@@ -6,13 +6,13 @@ import { hydrated } from './support/hydrated'
  * the menu without JavaScript between 1024 and 1279 px, and the empty ad region.
  */
 
-test('header is exactly 56px tall and the ad region adds no gap while no ad renders', async ({ page }) => {
+test('header is exactly 60px tall and the ad region adds no gap while no ad renders', async ({ page }) => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport)
     await page.goto('/guide')
     await hydrated(page)
     const header = await page.locator('header.mg-header').evaluate(el => el.getBoundingClientRect().height)
-    expect(header, `header height at ${viewport.width}`).toBe(56)
+    expect(header, `header height at ${viewport.width}`).toBe(60)
     const margin = await page.locator('.mg-ad-region').evaluate(el => getComputedStyle(el).marginTop)
     expect(margin).toBe('0px')
   }

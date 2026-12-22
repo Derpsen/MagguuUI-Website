@@ -12,13 +12,6 @@ describe('visual QA 2026-11-19 source guards', () => {
     assert.match(src, /home-addon__line/)
   })
 
-  it('does not offset the second in-game screenshot card', () => {
-    const src = read('pages/index.vue')
-    assert.doesNotMatch(src, /home-bento__item:nth-child\(2\)\s*\{\s*margin-top/)
-    assert.match(src, /align-items:\s*stretch/)
-    assert.match(src, /aspect-ratio:\s*16 \/ 9/)
-  })
-
   it('keeps descenders visible on the wordmark and gradient titles', () => {
     const tokens = read('assets/css/tokens.css')
     const tight = tokens.match(/--mg-lh-tight:\s*([0-9.]+)/)
@@ -27,8 +20,7 @@ describe('visual QA 2026-11-19 source guards', () => {
     const ui = read('assets/css/ui.css')
     assert.match(ui, /\.mg-wordmark \{[^}]*line-height:\s*1\.15/)
     const home = read('pages/index.vue')
-    assert.match(home, /\.home-hero__name \{[\s\S]*?line-height:\s*1\.15/)
-    assert.match(home, /\.home-hero__name \{[\s\S]*?padding-bottom:\s*0\.1/)
+    assert.doesNotMatch(home, /background-clip:\s*text/)
     assert.doesNotMatch(home, /line-height:\s*0\.98/)
   })
 

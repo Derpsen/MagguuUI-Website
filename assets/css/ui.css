@@ -66,6 +66,9 @@
   .mg-kicker { font-size: var(--mg-fs-small); font-weight: 600; line-height: 1.4; color: var(--mg-fg-muted); }
   .mg-link { color: var(--mg-accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
   .mg-link:hover { text-decoration-thickness: 2px; }
+  /* A WoW class name. The colours come from wowClassTextStyle() (utils/wowClassIcons.ts). */
+  .mg-class { color: var(--class-light); }
+  .dark .mg-class { color: var(--class-dark); }
   .mg-code { padding: 0.1em 0.4em; border-radius: var(--mg-r-sm); background: var(--mg-surface-3); color: var(--mg-fg); font-family: var(--font-mono); font-size: 0.9em; }
 
   /* ─── Buttons ─────────────────────────────────── */

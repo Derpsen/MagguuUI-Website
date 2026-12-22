@@ -19,6 +19,15 @@ const PUBLISHED = [
   'forever-wowup-optional-drops-handynotes',
   'magguuui-wow-12-1-7-interface-120107',
   'magguuui-ellesmereui-10-0-7-check',
+  'magguuui-12-1-10-release',
+  'retail-ellesmereui-10-2-3-check',
+  'forever-wowup-packs-december-2026',
+  'midnight-eclipse-12-2-mid-february',
+  'midnight-season-2-last-chance',
+  'wow-forever-raids-open-and-easier',
+  'wow-forever-hardcore-february-4',
+  'feast-of-winter-veil-2026',
+  'midnight-december-hotfixes',
 ] as const
 const UNPUBLISHED = 'pouch-of-violet-dust-launch-celebration'
 

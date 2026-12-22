@@ -33,6 +33,15 @@ test('sitemap.xml lists the public pages, never admin, api, feeds or query varia
     '/news/forever-wowup-optional-drops-handynotes',
     '/news/magguuui-wow-12-1-7-interface-120107',
     '/news/magguuui-ellesmereui-10-0-7-check',
+    '/news/magguuui-12-1-10-release',
+    '/news/retail-ellesmereui-10-2-3-check',
+    '/news/forever-wowup-packs-december-2026',
+    '/news/midnight-eclipse-12-2-mid-february',
+    '/news/midnight-season-2-last-chance',
+    '/news/wow-forever-raids-open-and-easier',
+    '/news/wow-forever-hardcore-february-4',
+    '/news/feast-of-winter-veil-2026',
+    '/news/midnight-december-hotfixes',
   ]
   for (const path of publishedNewsPaths) {
     expect(locs.some(loc => loc.endsWith(path)), path).toBe(true)

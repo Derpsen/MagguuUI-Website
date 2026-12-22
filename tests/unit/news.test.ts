@@ -13,6 +13,7 @@ import { buildNewsRss, newsEntryUrl } from '../../server/utils/newsFeed'
 import { NEWS_AUTHOR, NEWS_REPLACED_SEED_SLUGS, NEWS_SUMMARY_MAX, NEWS_UNPUBLISHED_SEED_SLUG, hostnameMatches, isHttpUrl, isNewsSlug, publicNewsSource, rewriteNewsPrivateLinks, sourceNameFromUrl } from '../../utils/news'
 import { MAGGUUUI_CURSEFORGE_URL } from '../../utils/privateRepoLinks'
 import { displayRichText } from '../../utils/richText'
+import { FOREVER_PACK_ADDONS } from '../../utils/foreverWowup'
 import { appendSourcesToBody, parseNewsMarkdown } from '../../utils/newsMarkdown'
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '../../server/database/news-seed')
@@ -240,6 +241,7 @@ describe('embedded news seed catalog', () => {
   it('seeds the MagguuUI notes from GitHub sources, labels the client and names the release that contains them', () => {
     const slugs = [
       'magguuui-12-1-9-release',
+      'magguuui-12-1-10-release',
       'magguuui-wow-12-1-7-interface-120107',
       'magguuui-ellesmereui-10-0-7-check',
       'retail-wowup-optional-drops-premade-groups-filter',
@@ -261,6 +263,23 @@ describe('embedded news seed catalog', () => {
     }
     assert.equal(new Set(articles.map(article => article.slug)).size, articles.length)
     assert.equal(new Set(articles.map(article => article.title)).size, articles.length)
+  })
+
+  it('December 2026 notes: one client per MagguuUI note, unreleased work is called unreleased, no announcement', () => {
+    const get = (slug: string) => { const a = SEED_ARTICLES.find(entry => entry.slug === slug); assert.ok(a, slug); return a }
+    const check = get('retail-ellesmereui-10-2-3-check')
+    assert.match(check.body, /not in a release yet/)
+    assert.match(check.body, /latest MagguuUI release is v12\.1\.10/)
+    assert.ok(!check.tags.includes('wow-forever'))
+    const packs = get('forever-wowup-packs-december-2026')
+    assert.match(packs.body, /not in a MagguuUI release yet/)
+    assert.ok(!packs.tags.includes('retail'))
+    for (const name of FOREVER_PACK_ADDONS) assert.ok(packs.body.includes(name.replace(/ \(.*\)$/, '')), name)
+    const release = get('magguuui-12-1-10-release').body
+    assert.ok(release.indexOf('## Retail') > 0 && release.indexOf('## WoW Forever') > release.indexOf('## Retail'))
+    for (const article of SEED_ARTICLES) {
+      assert.doesNotMatch(`${article.title} ${article.summary} ${article.body}`, /12\.1\.11|Zygor|\bRXP\b/, article.slug)
+    }
   })
 
   it('publishes private MagguuUI citations as anonymous-reachable links', () => {
@@ -289,6 +308,7 @@ describe('embedded news seed catalog', () => {
     assert.equal(publicNewsSource(changelog, 'GitHub')?.label, 'Changelog')
     const slugs = [
       'magguuui-12-1-9-release',
+      'magguuui-12-1-10-release',
       'magguuui-wow-12-1-7-interface-120107',
       'magguuui-ellesmereui-10-0-7-check',
       'retail-wowup-optional-drops-premade-groups-filter',

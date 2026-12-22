@@ -1,15 +1,19 @@
+import overpass400 from '@fontsource/overpass/files/overpass-latin-400-normal.woff2?url'
+import overpass600 from '@fontsource/overpass/files/overpass-latin-600-normal.woff2?url'
+import overpass700 from '@fontsource/overpass/files/overpass-latin-700-normal.woff2?url'
+import overpass800 from '@fontsource/overpass/files/overpass-latin-800-normal.woff2?url'
 import jakarta400 from '@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-400-normal.woff2?url'
 import jakarta600 from '@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff2?url'
-import jakarta700 from '@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff2?url'
-import jakarta800 from '@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-800-normal.woff2?url'
 import mono400 from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url'
 import { fontFacesForPath, type FontFaceId } from '~/utils/fontPreload'
 
 const FACE_URLS: Record<FontFaceId, string> = {
-  'sans-400': jakarta400,
-  'sans-600': jakarta600,
-  'sans-700': jakarta700,
-  'sans-800': jakarta800,
+  'sans-400': overpass400,
+  'sans-600': overpass600,
+  'sans-700': overpass700,
+  'sans-800': overpass800,
+  'admin-400': jakarta400,
+  'admin-600': jakarta600,
   'mono-400': mono400,
 }
 

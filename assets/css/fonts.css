@@ -4,7 +4,7 @@
  * Why not @nuxt/fonts: its npm provider only ever emitted the 400 weight (every bold on the site was a synthetic bold)
  * and all four unicode subsets, with `font-display: swap` and no preload. A swap after first paint re-wrapped the hero
  * text on narrow screens (CLS 0.06 to 0.36 at 320 px). Here:
- *   - real weights, latin subset only (the site copy is English/German): Plus Jakarta Sans 400/600/700/800,
+ *   - real weights, latin subset only: Overpass 400/600/700/800 (public), Plus Jakarta Sans 400/600/700/800 (admin),
  *     JetBrains Mono 400/700. Only these weights are used by the public CSS (a test enforces it): 500 would resolve to the
  *     400 face and 650 to 700 anyway, so the code now says 400 and 700 instead of relying on that;
  *   - `font-display: optional`: a font that is not there at first render is never swapped in mid-page, so the layout
@@ -18,6 +18,49 @@
  *     Roboto Mono and Noto Sans Mono only (mono text is short and rarely above the fold).
  * `ui.fonts: false` in nuxt.config.ts keeps @nuxt/fonts out, so nothing else adds faces for the same two families.
  */
+/* Public pages: Overpass (SIL OFL). ascent/descent are overridden so capitals sit in the optical middle of the line box:
+   the font ships with its glyphs too high, which would put every button and table label off centre. */
+@font-face {
+  font-family: 'Overpass';
+  font-style: normal;
+  font-weight: 400;
+  font-display: optional;
+  ascent-override: 98.3%;
+  descent-override: 28.3%;
+  line-gap-override: 0%;
+  src: url('../../node_modules/@fontsource/overpass/files/overpass-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Overpass';
+  font-style: normal;
+  font-weight: 600;
+  font-display: optional;
+  ascent-override: 98.3%;
+  descent-override: 28.3%;
+  line-gap-override: 0%;
+  src: url('../../node_modules/@fontsource/overpass/files/overpass-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Overpass';
+  font-style: normal;
+  font-weight: 700;
+  font-display: optional;
+  ascent-override: 98.3%;
+  descent-override: 28.3%;
+  line-gap-override: 0%;
+  src: url('../../node_modules/@fontsource/overpass/files/overpass-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Overpass';
+  font-style: normal;
+  font-weight: 800;
+  font-display: optional;
+  ascent-override: 98.3%;
+  descent-override: 28.3%;
+  line-gap-override: 0%;
+  src: url('../../node_modules/@fontsource/overpass/files/overpass-latin-800-normal.woff2') format('woff2');
+}
+/* Admin: Plus Jakarta Sans. */
 @font-face {
   font-family: 'Plus Jakarta Sans';
   font-style: normal;
@@ -68,3 +111,6 @@
 @font-face { font-family: 'MG Mono Courier New'; src: local('Courier New'); size-adjust: 99.9837%; ascent-override: 102.017%; descent-override: 30.0049%; line-gap-override: 0%; }
 @font-face { font-family: 'MG Mono Roboto Mono'; src: local('Roboto Mono'); size-adjust: 99.9837%; ascent-override: 102.017%; descent-override: 30.0049%; line-gap-override: 0%; }
 @font-face { font-family: 'MG Mono Noto Sans Mono'; src: local('Noto Sans Mono'); size-adjust: 100%; ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
+@font-face { font-family: 'MG Pub Arial'; src: local('Arial'); size-adjust: 100.718%; ascent-override: 97.599%; descent-override: 28.098%; line-gap-override: 0%; }
+@font-face { font-family: 'MG Pub Segoe UI'; src: local('Segoe UI'); size-adjust: 101.273%; ascent-override: 97.065%; descent-override: 27.944%; line-gap-override: 0%; }
+@font-face { font-family: 'MG Pub Helvetica Neue'; src: local('Helvetica Neue'); size-adjust: 99.778%; ascent-override: 98.519%; descent-override: 28.363%; line-gap-override: 0%; }

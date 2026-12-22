@@ -13,6 +13,19 @@
     </a>
 
     <!-- z-[70] while the mobile menu is open: the overlay (z-[65]) must not cover the logo and the close button. -->
+    <!-- Scrolls away: the sticky header stays exactly --mg-header-h tall for everybody. -->
+    <div v-if="isLoggedIn" style="background: var(--mg-surface-2)">
+      <div class="mg-container py-2 flex items-center justify-between gap-3 mg-small">
+        <p class="mg-muted">
+          Logged in as <strong class="font-semibold" style="color: var(--mg-fg)">{{ user?.username }}</strong>
+        </p>
+        <div class="flex items-center gap-4">
+          <NuxtLink to="/admin" style="color: var(--mg-accent-text)">Admin Panel</NuxtLink>
+          <button type="button" class="mg-muted hover:underline" @click="handleLogout">Logout</button>
+        </div>
+      </div>
+    </div>
+
     <header class="mg-header" :class="mobileOpen ? 'z-[70]' : 'z-50'">
       <div class="mg-container mg-header__row">
         <NuxtLink to="/" class="mg-wordmark shrink-0">
@@ -86,18 +99,6 @@
               <NuxtLink v-if="primaryAction" :to="primaryAction.to" class="mg-btn mg-btn--primary mg-btn--lg w-full mt-4">{{ primaryAction.label }}</NuxtLink>
             </div>
           </details>
-        </div>
-      </div>
-
-      <div v-if="isLoggedIn" class="border-t" style="border-color: var(--mg-line)">
-        <div class="mg-container py-2 flex items-center justify-between gap-3 text-xs">
-          <p class="mg-muted">
-            Logged in as <strong class="font-semibold" style="color: var(--mg-fg)">{{ user?.username }}</strong>
-          </p>
-          <div class="flex items-center gap-4">
-            <NuxtLink to="/admin" style="color: var(--mg-accent-text)">Admin Panel</NuxtLink>
-            <button type="button" class="mg-muted hover:underline" @click="handleLogout">Logout</button>
-          </div>
         </div>
       </div>
     </header>

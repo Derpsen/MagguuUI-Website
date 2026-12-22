@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { HOME_HERO_EXTRA_DEFAULTS } from '../../utils/pageCopyDefaults'
 import { describe, it } from 'node:test'
 import { ADDON_DEFAULTS } from '../../server/database/addonMetadata'
 import { ADDON_ICONS, addonIconForName } from '../../utils/addonIcons'
@@ -71,8 +72,9 @@ describe('MagguuUI product facts copy', () => {
     assert.ok(feature1?.value.includes('Apply Magguu profiles'))
 
     const hero = DEFAULT_HOME_CONTENT.find(e => e.key === 'description' && e.locale === 'en')
-    assert.match(hero?.value || '', /Apply Magguu profiles/)
-    assert.match(hero?.value || '', /<code>\/mui<\/code>/)
+    assert.match(hero?.value || '', /EllesmereUI/)
+    assert.match(HOME_HERO_EXTRA_DEFAULTS.step_2, /<code>\/mui<\/code>/)
+    assert.match(HOME_HERO_EXTRA_DEFAULTS.step_3, /Apply Magguu profiles/)
     assert.match(hero?.value || '', /Designed for 4K/)
     assert.doesNotMatch(hero?.value || '', /Companion addons stay optional/)
     assert.doesNotMatch(hero?.value || '', /native 4K overhaul/i)

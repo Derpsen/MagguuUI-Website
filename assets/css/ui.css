@@ -100,7 +100,8 @@
   .mg-btn--ghost { color: var(--mg-fg-muted); font-weight: 600; }
   .mg-btn--ghost:hover:not(:disabled) { background: var(--mg-surface-2); color: var(--mg-fg); }
   /* State after a successful copy, on top of any variant. */
-  .mg-btn.is-copied { background: var(--mg-fg); border-color: var(--mg-fg); color: var(--mg-bg); }
+  .mg-btn.is-copied,
+  .mg-btn.is-copied:hover:not(:disabled) { background: var(--mg-fg); border-color: var(--mg-fg); color: var(--mg-bg); }
 
   /* ─── Lists, tabs, surfaces ───────────────────── */
   /* A row: picture, name with one line of detail, action. */

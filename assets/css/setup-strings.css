@@ -58,7 +58,6 @@
 /* ─── Copy button ─────────────────────────────────── */
 .string-copy { display: inline-flex; flex: none; }
 /* The pointer is still on the button right after the click: the state must win over the hover style. */
-.string-copy > .mg-btn.is-copied { background: var(--mg-fg); border-color: var(--mg-fg); color: var(--mg-bg); }
 .string-copy > .mg-btn[aria-busy] { opacity: 0.55; transition: opacity 0ms 250ms; }
 
 /* ─── Details of an open row ──────────────────────── */

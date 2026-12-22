@@ -104,7 +104,8 @@ test('caption stays off the marked part at medium widths', async ({ page }) => {
           Math.round(Math.max(0, Math.min(caption.bottom, bottom) - Math.max(caption.top, top))),
         ]
       })
-      expect(overlap[0] * overlap[1], `${width}x${height} part ${index + 1} overlaps ${overlap.join('×')}`).toBe(0)
+      const [across = 0, down = 0] = overlap
+      expect(across * down, `${width}x${height} part ${index + 1} overlaps ${across}×${down}`).toBe(0)
     }
   }
 })

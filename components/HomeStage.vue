@@ -22,7 +22,8 @@ const PAD = 8
 
 const active = ref(-1)
 const part = computed(() => PARTS[active.value] ?? null)
-const captionEnd = computed(() => part.value?.id === 'nameplates' || part.value?.id === 'frames' || part.value?.id === 'map')
+/** These two are marked in the upper part of the view, so their caption goes to the bottom of the picture. */
+const captionEnd = computed(() => part.value?.id === 'nameplates' || part.value?.id === 'map')
 const stage = ref<HTMLElement | null>(null)
 const view = ref<HTMLElement | null>(null)
 const camera = ref<HTMLElement | null>(null)
@@ -181,7 +182,7 @@ onBeforeUnmount(() => {
 .stage__caption { position: absolute; z-index: 2; top: clamp(1.5rem, 5vh, 3.75rem); left: max(var(--mg-gutter), calc((100% - var(--mg-container)) / 2 + var(--mg-gutter))); }
 .stage__copy { width: min(39rem, 46%); }
 .is-close .stage__copy { visibility: hidden; }
-.stage__caption { width: 24rem; padding: 1.25rem 1.5rem 1rem; border-radius: var(--mg-r-md); background: #0c1a1e; }
+.stage__caption { padding: 1.25rem 1.5rem 1rem; border-radius: var(--mg-r-md); background: #0c1a1e; }
 .stage__caption:empty,
 .stage:not(.is-close) .stage__caption { display: none; }
 .stage__caption p { margin-top: 0.375rem; line-height: 1.5; color: var(--mg-fg-muted); }
@@ -205,7 +206,7 @@ onBeforeUnmount(() => {
   .stage__bar button { font-size: 0.9375rem; gap: 0.6rem; }
 }
 /* From tablet up: a short window grows the picture so the headline stays above the bar.
-   Nameplates and Buffs and map move the caption down. It is 17rem, 20rem with the sentence. */
+   The caption always lies over the picture, never in a row of its own: the bar must not move when a part opens. */
 @media (min-width: 861px) {
   .stage { display: grid; grid-template-columns: minmax(0, 1fr); }
   .stage__view,
@@ -217,15 +218,13 @@ onBeforeUnmount(() => {
     min-height: 0;
     max-height: none;
   }
-  .stage__caption { top: clamp(0.5rem, 2vh, 1rem); width: 17rem; max-width: 17rem; }
-  .stage__caption:has(.stage__caption-text) { width: 20rem; max-width: 20rem; }
-  .is-caption-end .stage__caption {
-    position: static;
-    grid-row: 2;
-    width: min(20rem, calc(100% - 2 * var(--mg-gutter)));
-    max-width: none;
-    margin: 0.75rem var(--mg-gutter) 0;
-  }
+  .stage__caption { --edge: clamp(0.75rem, 3vh, 2.25rem); top: var(--edge); width: 20rem; }
+  .is-caption-end .stage__caption { top: auto; bottom: calc(var(--bar) + var(--edge)); }
+}
+/* Little or no free strip on the left: headline and version line stand on the picture and need a stronger veil. */
+@media (min-width: 861px) and (max-width: 1279px) {
+  .stage__caption { width: 17rem; }
+  .stage__view::before { background: linear-gradient(90deg, var(--stage) 6%, rgb(10 20 23 / 0.88) 40%, transparent 62%); }
 }
 /* Phone and tablet: copy, picture, bar and caption stack. */
 @media (max-width: 860px) {

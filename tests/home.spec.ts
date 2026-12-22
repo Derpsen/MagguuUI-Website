@@ -1,5 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+import sharp from 'sharp'
 import { hydrated } from './support/hydrated'
+
+/** Fresh load per window size: right after setViewportSize the stage still has its old height and camera position. */
+async function openHome(page: Page, width: number, height: number) {
+  await page.setViewportSize({ width, height })
+  await page.goto('/')
+  await hydrated(page)
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('.stage__camera img').evaluate((img: HTMLImageElement) => img.decode())
+}
+const settled = (page: Page) => page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
 
 /** Home: what it looks like, which class, how to install, what you need. */
 test('hero: one H1, CurseForge is the one gold button, three steps, link to the guide', async ({ page }) => {
@@ -78,32 +89,27 @@ test('hero bar: each part comes into view, keys 1 to 5 work over the picture, Es
 })
 
 test('caption stays off the marked part at medium widths', async ({ page }) => {
+  test.slow()
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/')
-  await hydrated(page)
   const hero = page.locator('section[aria-label="Hero"]')
   const parts = hero.getByRole('group', { name: 'Look closer at one part' }).getByRole('button')
   for (const [width, height] of [[861, 540], [900, 768], [1024, 768], [1100, 800], [1440, 900]] as const) {
-    await page.setViewportSize({ width, height })
+    await openHome(page, width, height)
     const clear = await hero.evaluate((el) => {
       const copy = el.querySelector('.stage__copy')!.getBoundingClientRect()
       const bar = el.querySelector('.stage__bar')!.getBoundingClientRect()
       return bar.top - copy.bottom >= -0.5 && document.documentElement.scrollWidth <= window.innerWidth + 1
     })
     expect(clear, `${width}x${height} headline covers the bar or the page overflows`).toBe(true)
-    const veil = await hero.locator('.stage__view').evaluate((el) => {
-      const box = el.getBoundingClientRect()
-      const bg = getComputedStyle(el, '::before').backgroundImage
-      const stops = [...bg.matchAll(/(-?[\d.]+)px/g)].map(match => Number(match[1]))
-      const solidEnd = stops.length > 1 && (stops[0] ?? 0) < 2 ? stops[1]! : (stops[0] ?? box.width)
-      return { height: box.height, width: box.width, solidEnd, bg: bg.slice(0, 180) }
-    })
-    expect(veil.height, `${width}x${height} stage has no height`).toBeGreaterThan(200)
-    expect(veil.solidEnd, `${width}x${height} veil covers the picture (${veil.bg})`).toBeLessThan(veil.width * 0.75)
+    // At rest the picture has to show: a veil over all of it leaves the right third one flat colour.
+    const box = (await hero.locator('.stage__view').boundingBox())!
+    const { channels } = await sharp(await page.screenshot({ clip: { x: box.x + box.width * 0.67, y: box.y, width: box.width * 0.33, height: Math.min(box.height, height - box.y) } })).stats()
+    expect(Math.max(...channels.map(channel => channel.stdev)), `${width}x${height} the resting picture is covered`).toBeGreaterThan(10)
     for (let index = 0; index < 5; index++) {
       const button = parts.nth(index)
       await button.click()
       await expect(hero.locator('.stage__caption h2')).toHaveText((await button.innerText()).replace(/^\d\s*/, '').trim())
+      await settled(page)
       const overlap = await hero.evaluate((el) => {
         const img = el.querySelector('.stage__camera img')!.getBoundingClientRect()
         const spot = el.querySelector('.stage__spot')!.getBoundingClientRect()
@@ -121,6 +127,30 @@ test('caption stays off the marked part at medium widths', async ({ page }) => {
       })
       const [across = 0, down = 0] = overlap
       expect(across * down, `${width}x${height} part ${index + 1} overlaps ${across}×${down}`).toBe(0)
+    }
+  }
+})
+
+test('the bar never moves: the caption lies over the picture, on the text edge', async ({ page }) => {
+  test.slow()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const hero = page.locator('section[aria-label="Hero"]')
+  const parts = hero.getByRole('group', { name: 'Look closer at one part' }).getByRole('button')
+  const measure = () => hero.evaluate((el) => {
+    const rect = (selector: string) => el.querySelector(selector)!.getBoundingClientRect()
+    const stage = el.getBoundingClientRect()
+    return { bar: Math.round(rect('.stage__bar').top - stage.top), stage: Math.round(stage.height), copyLeft: Math.round(rect('.stage__copy').left), captionLeft: Math.round(rect('.stage__caption').left) }
+  })
+  for (const [width, height] of [[861, 540], [1024, 768], [1440, 900], [1920, 1080], [2560, 1440]] as const) {
+    await openHome(page, width, height)
+    const rest = await measure()
+    for (let index = 0; index < 5; index++) {
+      await parts.nth(index).click()
+      await expect(parts.nth(index)).toHaveAttribute('aria-pressed', 'true')
+      await settled(page)
+      const open = await measure()
+      expect({ bar: open.bar, stage: open.stage }, `${width}x${height} part ${index + 1} moves the page`).toEqual({ bar: rest.bar, stage: rest.stage })
+      expect(open.captionLeft, `${width}x${height} part ${index + 1} caption is off the text edge`).toBe(rest.copyLeft)
     }
   }
 })

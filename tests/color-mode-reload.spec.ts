@@ -19,7 +19,9 @@ async function textColors(page: Page) {
       const el = document.querySelector(sel)
       return el ? getComputedStyle(el).color : ''
     }
-    return { h1: pick('main h1, h1'), p: pick('main p, p') }
+    // The home hero is dark in both themes, like the game. There the first section below it follows the theme.
+    const below = document.querySelector('#home-classes') ? '[data-testid="home-classes"] ' : ''
+    return { h1: pick(below ? '#home-classes' : 'main h1, h1'), p: pick(`${below || 'main '}p`) }
   })
 }
 

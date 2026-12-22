@@ -51,7 +51,7 @@ test('classes: picking one names its specs, the button copies exactly the string
   await hydrated(page)
   const section = page.getByTestId('home-classes')
   await section.getByRole('button', { name: row!.className, exact: true }).click()
-  await section.getByRole('button', { name: `Copy ${row!.className} layout` }).click()
+  await section.getByRole('button', { name: `Copy layout: ${row!.className}` }).click()
   await expect(section.getByRole('status')).toHaveText(`${row!.className} layout copied`)
   const full = await (await page.request.get(`/api/v1/layouts/${row!.id}`)).json() as { data: { importString: string } }
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(full.data.importString)

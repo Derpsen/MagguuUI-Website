@@ -75,7 +75,7 @@ onBeforeUnmount(() => clearTimeout(timer))
         </ul>
       </div>
       <p v-if="updated" class="mg-small mg-muted">Updated {{ updated }}</p>
-      <button v-if="current.shared" type="button" class="mg-btn mg-btn--secondary" :class="{ 'is-copied': copied }" :aria-label="`Copy ${current.name} layout`" @click="copy">
+      <button v-if="current.shared" type="button" class="mg-btn mg-btn--secondary" :class="{ 'is-copied': copied }" :aria-label="copied ? undefined : `Copy layout: ${current.name}`" @click="copy">
         {{ copied ? 'Copied' : 'Copy layout' }}
       </button>
       <NuxtLink v-else :to="`/strings?tab=layouts&class=${encodeURIComponent(current.name)}`" class="mg-btn mg-btn--secondary">Choose a spec</NuxtLink>

@@ -59,7 +59,7 @@
         <div v-for="pack in packs" :key="pack.key" class="home-pack">
           <div class="home-pack__head">
             <h3 class="mg-h3">{{ pack.title }}</h3>
-            <button v-if="pack.id" type="button" class="mg-btn mg-btn--secondary" :class="{ 'is-copied': copiedPack === pack.key }" :aria-label="`Copy ${pack.title} for WowUp`" @click="copyPack(pack.key, pack.id)">
+            <button v-if="pack.id" type="button" class="mg-btn mg-btn--secondary" :class="{ 'is-copied': copiedPack === pack.key }" :aria-label="copiedPack === pack.key ? undefined : `Copy for WowUp: ${pack.title}`" @click="copyPack(pack.key, pack.id)">
               {{ copiedPack === pack.key ? 'Copied' : 'Copy for WowUp' }}
             </button>
           </div>

@@ -133,6 +133,8 @@ test('a visitor submits through the form; hostile text is stored but never rende
   // Client-side checks come first.
   await page.getByTestId('submit-button').click()
   await expect(page.getByTestId('submit-error')).toContainText('at least 3 characters')
+  await expect(page.getByTestId('preset-name')).toBeFocused()
+  await expect(page.getByTestId('preset-addon')).toHaveAttribute('aria-invalid', 'true')
 
   await page.getByTestId('preset-name').fill(hostile())
   await page.getByTestId('preset-addon').selectOption(ADDON)
@@ -141,16 +143,22 @@ test('a visitor submits through the form; hostile text is stored but never rende
   await page.getByTestId('preset-note').fill('Note <b>bold</b> {{ 7*7 }} [x](javascript:window.__xss=1)')
   await page.getByTestId('submit-button').click()
   await expect(page.getByTestId('submit-success')).toContainText('review queue', { timeout: 20_000 })
-  await expect(page.getByTestId('preset-name')).toHaveValue('')
+  await expect(page.getByTestId('submit-form')).toHaveCount(0)
   expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)).toBeUndefined()
 
-  // The server rejects a bad version with a readable message.
+  // The server rejects a bad version with a readable message, shown at the field.
+  await page.getByTestId('submit-another').click()
+  await expect(page.getByTestId('preset-name')).toHaveValue('')
+  await expect(page.getByTestId('preset-name')).toBeFocused()
   await page.getByTestId('preset-name').fill(`E2E ${tag} bad version`)
   await page.getByTestId('preset-addon').selectOption(ADDON)
   await page.getByTestId('preset-string').fill(`${presetString()}-2`)
   await page.getByTestId('preset-version').fill('<b>1</b>')
   await page.getByTestId('submit-button').click()
   await expect(page.getByTestId('submit-error')).toContainText(/version/i, { timeout: 20_000 })
+  await expect(page.getByTestId('preset-version')).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByTestId('preset-version')).toBeFocused()
+  await expect(page.getByTestId('preset-name')).toHaveValue(`E2E ${tag} bad version`)
   await visitor.close()
 
   const rows = await queue()

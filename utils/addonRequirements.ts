@@ -1,17 +1,17 @@
 /**
  * Requirements shown on the site. Every value comes from Derpsen/MagguuUI main
- * (checked 2026-12-03 at MagguuUI `43936d6`); the source file is named next to each constant.
+ * (checked 2026-12-22 at MagguuUI `d380428`); the source file is named next to each constant.
  * Raise them only when that repo changes, never from memory.
  */
 
 /** `MagguuUI.toc` `## X-EllesmereUI-Min-Version` (all four TOCs share one Interface list). */
 export const EUI_MIN_VERSION = '9.0.6'
 
-/** Retail: EllesmereUI release the key-drift gate is pinned to (`tools/fixtures/addon-key-lists.json`, `EUI_BUNDLE_SOURCE` in `tools/lib/ellesmere-account.mjs`, `EUI_VERSION` in `.github/workflows/ci.yml`; MagguuUI `43936d6`). */
-export const EUI_TESTED_RETAIL = '10.0.7'
+/** Retail: EllesmereUI release the key-drift gate is pinned to (`tools/fixtures/addon-key-lists.json`, `EUI_BUNDLE_SOURCE` in `tools/lib/ellesmere-account.mjs`, `EUI_VERSION` in `.github/workflows/ci.yml`; MagguuUI `d380428`). */
+export const EUI_TESTED_RETAIL = '10.2.3'
 
 /** WoW Forever: `tools/fixtures/addon-key-lists-forever.json`. */
-export const EUI_TESTED_FOREVER = '9.9.6'
+export const EUI_TESTED_FOREVER = '10.2.2'
 
 /** Newest Retail Interface in the TOC `## Interface:` list (`120107` = WoW 12.1.7, MagguuUI MEMORY.md). */
 export const WOW_INTERFACE_RETAIL = '120107'

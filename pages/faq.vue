@@ -1,63 +1,49 @@
 <!--
-  FAQ Page — Frequently asked questions about MagguuUI
-  Grouped by category with accordion items, scroll-reveal, section dividers
+  FAQ: questions in groups, answers open in place. Every question has its own anchor (#faq-...).
 -->
 
 <template>
-  <div class="mg-container pt-10 pb-20">
-    <div v-if="isLoggedIn" class="flex justify-end mb-4">
-      <NuxtLink to="/admin/content/faq"
-        class="text-xs font-medium underline underline-offset-4"
-        :class="isDark ? 'text-silver-400 hover:text-white' : 'text-gray-500 hover:text-gray-950'">
-        Edit FAQ
-      </NuxtLink>
-    </div>
+  <div class="mg-page mg-container">
+    <p v-if="isLoggedIn" class="doc-edit"><NuxtLink to="/admin/content/faq" class="mg-link">Edit FAQ</NuxtLink></p>
 
-    <p class="font-mono text-[11px] uppercase tracking-[0.16em] mb-3" :class="isDark ? 'text-brand-300' : 'text-brand-700'">Reference</p>
-    <h1 class="mg-h1" :class="isDark ? 'text-white' : 'text-gray-950'">FAQ</h1>
-    <p class="mt-3 max-w-xl text-sm leading-relaxed" :class="isDark ? 'text-silver-400' : 'text-gray-600'">
-      Setup, profiles, and the problems that show up after the first login.
-    </p>
+    <header class="mg-page__head">
+      <h1 class="mg-h1">FAQ</h1>
+      <p class="mg-lead">Setup, profiles, and the problems that show up after the first login.</p>
+    </header>
 
-    <div v-if="hasFaqs" class="mt-12">
-      <section
-        v-for="section in sections"
-        :key="section.key"
-        class="mb-12"
-      >
-        <template v-if="faqData[section.key]?.length">
-          <h2 class="font-mono text-[11px] uppercase tracking-[0.14em]" :class="isDark ? 'text-brand-300' : 'text-brand-700'">
-            {{ section.label }}
-          </h2>
-          <p class="mt-2 mb-2 text-sm" :class="isDark ? 'text-silver-500' : 'text-gray-500'">
-            {{ section.description }}
+    <div class="mg-page__body">
+      <div v-if="hasFaqs" class="mg-split">
+        <nav class="doc-toc faq-groups mg-split__side" aria-label="Question groups">
+          <ul>
+            <li v-for="section in shownSections" :key="section.key">
+              <NuxtLink :to="`#${groupId(section.key)}`" :aria-current="activeGroup === groupId(section.key) ? 'true' : undefined">{{ section.label }}</NuxtLink>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="faq-main">
+          <section v-for="section in shownSections" :id="groupId(section.key)" :key="section.key" class="doc-section" :aria-labelledby="`${groupId(section.key)}-title`">
+            <h2 :id="`${groupId(section.key)}-title`" class="doc-section__title">{{ section.label }}</h2>
+            <div class="faq-list">
+              <FaqItem v-for="faq in faqData[section.key]" :key="faq.id" :question="faq.question" :answer="faq.answer" />
+            </div>
+          </section>
+          <p class="mt-10">
+            Still stuck? Read the <NuxtLink to="/guide" class="mg-link">Installation Guide</NuxtLink>
+            or <NuxtLink to="/about#contact" class="mg-link">get in touch</NuxtLink>.
           </p>
-          <div class="border-t" :class="isDark ? 'border-white/10' : 'border-gray-200'">
-            <FaqItem
-              v-for="faq in faqData[section.key]"
-              :key="faq.id"
-              :question="faq.question"
-              :answer="faq.answer"
-              :is-dark="isDark"
-            />
-          </div>
-        </template>
-      </section>
-      <p class="text-sm border-t pt-6" :class="isDark ? 'border-white/10 text-silver-500' : 'border-gray-200 text-gray-500'">
-        Still stuck? Read the
-        <NuxtLink to="/guide" class="underline underline-offset-4" :class="isDark ? 'text-white' : 'text-gray-950'">Installation Guide</NuxtLink>
-        or
-        <NuxtLink to="/about#contact" class="underline underline-offset-4" :class="isDark ? 'text-white' : 'text-gray-950'">get in touch</NuxtLink>.
-      </p>
-    </div>
+        </div>
+      </div>
 
-    <p v-if="pending && !hasFaqs" class="mt-10 text-sm" role="status" aria-live="polite" :class="isDark ? 'text-silver-400' : 'text-gray-500'">Loading FAQ…</p>
-    <p v-else-if="!pending && !hasFaqs" class="mt-10 text-sm" :class="isDark ? 'text-silver-400' : 'text-gray-500'">No FAQ entries yet.</p>
+      <p v-else-if="pending" class="mg-muted" role="status" aria-live="polite">Loading FAQ…</p>
+      <p v-else class="mg-muted">No FAQ entries yet.</p>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-const isDark = useIsDark()
+import '~/assets/css/doc.css'
+
 const { isLoggedIn } = useAuth()
 usePublicPageSeo({
   title: 'FAQ',
@@ -66,37 +52,21 @@ usePublicPageSeo({
 })
 
 const sections = [
-  {
-    key: 'general',
-    label: 'General',
-    description: 'What MagguuUI is, how it works, and what you get.',
-    icon: 'i-heroicons-information-circle',
-  },
-  {
-    key: 'installation',
-    label: 'Installation & Setup',
-    description: 'Getting started — from download to first login.',
-    icon: 'i-heroicons-wrench-screwdriver',
-  },
-  {
-    key: 'addons',
-    label: 'Addons & Profiles',
-    description: 'Import strings, profile management, and addon compatibility.',
-    icon: 'i-heroicons-puzzle-piece',
-  },
-  {
-    key: 'troubleshooting',
-    label: 'Troubleshooting',
-    description: 'Common issues and how to fix them.',
-    icon: 'i-heroicons-exclamation-triangle',
-  },
+  { key: 'general', label: 'General' },
+  { key: 'installation', label: 'Installation & Setup' },
+  { key: 'addons', label: 'Addons & Profiles' },
+  { key: 'troubleshooting', label: 'Troubleshooting' },
 ]
 
 interface FaqEntry { id: number, question: string, answer: string, [k: string]: unknown }
 type FaqByCategory = Record<string, FaqEntry[]>
-const { data: rawData, pending } = useFetch<{ data: FaqByCategory }>('/api/v1/faqs')
+// Awaited: a link from another page to one question (#faq-...) can only scroll to it when the list is there. Bounded like /changelog.
+const { data: rawData, pending } = await useFetch<{ data: FaqByCategory }>('/api/v1/faqs', { timeout: 8000 })
 const faqData = computed<FaqByCategory>(() => rawData.value?.data || {})
 const hasFaqs = computed(() => Object.values(faqData.value).some(arr => arr?.length > 0))
+const shownSections = computed(() => sections.filter(section => faqData.value[section.key]?.length))
+const groupId = (key: string) => `questions-${key}`
+const activeGroup = useActiveAnchor(() => shownSections.value.map(section => groupId(section.key)))
 
 // FAQ JSON-LD structured data for rich snippets
 useHead({
@@ -122,3 +92,14 @@ useHead({
   ],
 })
 </script>
+
+<style scoped>
+.faq-main { max-width: 52rem; min-width: 0; }
+.faq-list { border-top: 1px solid var(--mg-line); }
+/* Few groups: on small screens they stay as a row of links above the questions. */
+@media (max-width: 1023px) {
+  .faq-groups { display: block; }
+  .faq-groups ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; border: 0; }
+  .faq-groups a { min-height: 2.75rem; padding: 0; align-items: center; border: 0; color: var(--mg-accent-text); font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+}
+</style>

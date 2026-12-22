@@ -213,7 +213,7 @@ test('changelog entry is live on /changelog and home Latest', async () => {
   }))
   try {
     await expectLive('/changelog', version)
-    await expectLive('/', version)
+    await expectLive('/', `New in ${version.slice(1)}`)
   } finally {
     await json(await api.delete(`/api/v1/admin/changelogs/${created.id}`))
   }

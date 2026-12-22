@@ -7,16 +7,12 @@ const DOWNLOADS = [
   'https://www.wowinterface.com/downloads/info27061',
 ]
 
-test('home: one primary button, the three real download links, closing CTA', async ({ page }) => {
+test('home: the three real download links, CurseForge first', async ({ page }) => {
   await page.goto('/')
   await hydrated(page)
-  const hero = page.locator('section[aria-label="Hero"]')
-  await expect(hero.locator('.btn-gradient')).toHaveCount(1)
-  await expect(hero.getByTestId('download-buttons').locator('a')).toHaveCount(3)
-  expect(await hero.getByTestId('download-buttons').locator('a').evaluateAll(a => a.map(x => (x as HTMLAnchorElement).href))).toEqual(DOWNLOADS)
-  const closing = page.getByTestId('home-closing-cta')
-  await expect(closing.locator('.btn-gradient')).toHaveCount(1)
-  await expect(closing.locator('.btn-gradient')).toHaveText(/CurseForge/)
+  const links = page.locator('section[aria-label="Hero"]').getByTestId('download-buttons').locator('a')
+  expect(await links.evaluateAll(a => a.map(x => (x as HTMLAnchorElement).href))).toEqual(DOWNLOADS)
+  await expect(links.first()).toHaveClass(/mg-btn--primary/)
 })
 
 test('guide and forever offer the same download row', async ({ page }) => {
@@ -24,7 +20,7 @@ test('guide and forever offer the same download row', async ({ page }) => {
     await page.goto(path)
     expect(await page.getByTestId('download-buttons').first().locator('a').evaluateAll(a => a.map(x => (x as HTMLAnchorElement).href))).toEqual(DOWNLOADS)
   }
-  await expect(page.getByTestId('forever-next-step').getByRole('link', { name: 'Retail changelog' })).toHaveAttribute('href', '/changelog')
+  await expect(page.getByTestId('forever-next-step').getByRole('link', { name: 'changelog' })).toHaveAttribute('href', '/changelog')
 })
 
 test('screenshot lightbox: focus moves in, Tab stays in, Escape closes and restores focus', async ({ page }) => {
@@ -45,7 +41,7 @@ test('screenshot lightbox: focus moves in, Tab stays in, Escape closes and resto
   await expect(trigger).toBeFocused()
 })
 
-test('home addon rows carry an icon, a badge and Whisper Messenger, never WIM', async ({ page }) => {
+test('home addon lists carry icons and Whisper Messenger, never WIM; EllesmereUI is marked as required', async ({ page }) => {
   await page.goto('/')
   const list = page.getByTestId('home-addon-list')
   await expect(list.locator('li').first()).toContainText('Required')

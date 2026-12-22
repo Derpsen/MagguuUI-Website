@@ -83,7 +83,7 @@ code, pre, .font-mono {
 /* Page background behind the shell (overscroll, error pages). Same value as --mg-bg in tokens.css. The muted silver
    tokens for the legacy page classes are set there too. */
 html.dark body {
-  background: #06090d;
+  background: #0c1a1e;
 }
 
 /* ─── App Shells ────────────────────────────────── */
@@ -115,31 +115,15 @@ html, body, #__nuxt {
 
 /* ─── Plain copy button for import strings ───────── */
 
-/* ─── Primary CTA (legacy class name, design-system look) ──────────────── */
-/* Padding, radius and size stay with the page's utilities; colour and glow come from the tokens (same as .mg-btn--primary). */
+/* ─── Primary CTA (legacy class name) ──────────── */
 .btn-gradient {
   background: var(--mg-accent, #0cd29d);
   color: var(--mg-on-accent, #03221a);
-  box-shadow: var(--mg-cta-shadow);
   font-weight: 700;
-  border-radius: var(--mg-r-md, 0.625rem);
-  transition: background-color 160ms var(--mg-ease, ease), transform 160ms var(--mg-ease, ease), box-shadow 160ms var(--mg-ease, ease);
+  border-radius: var(--mg-r-md, 0.25rem);
+  transition: background-color 150ms ease;
 }
-.btn-gradient:hover { background: color-mix(in srgb, var(--mg-accent, #0cd29d) 88%, #fff); transform: translateY(-1px); }
-.btn-gradient:active { transform: none; }
-
-/* Download row: outlined buttons, quiet hover (no lift, the filled one keeps its own). */
-.dl-btn {
-  min-height: 2.5rem;
-  border-radius: var(--mg-r-md, 0.625rem);
-  border-color: var(--mg-line-strong, rgb(148 163 184 / 0.35));
-  background: var(--mg-surface, transparent);
-  color: var(--mg-fg, inherit);
-  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
-}
-.dl-btn:hover { background: var(--mg-surface-2, transparent); border-color: var(--mg-fg-subtle, currentColor); }
-.dl-btn.btn-gradient { border-color: transparent; background: var(--mg-accent, #0cd29d); }
-.dl-btn.btn-gradient:hover { background: color-mix(in srgb, var(--mg-accent, #0cd29d) 88%, #fff); }
+.btn-gradient:hover { background: color-mix(in srgb, var(--mg-accent, #0cd29d) 82%, #fff); }
 
 /* Public section headings: one size for every H2 on the marketing pages (same scale as .mg-h2). */
 .home-h2 {
@@ -422,25 +406,12 @@ html.light .prose-custom hr { border-top-color: rgba(8, 143, 111, 0.15); }
 
 /* ─── Guide Content (rendered HTML from TipTap) ──── */
 
-.guide-content p { margin-bottom: 0.5em; }
-.guide-content ol, .guide-content ul { margin: 0.5em 0; padding-left: 1.5em; }
-.guide-content li { margin-bottom: 0.25em; }
-.guide-content strong { color: #C0C8D4; }
-.guide-content a { color: #0CD29D; text-decoration: underline; }
-.guide-content a:hover { color: #45e0bb; }
-
-html.light .guide-content { color: #475569; }
-html.light .guide-content strong { color: #1e293b; }
-html.light .guide-content :is(h1, h2, h3, h4) { color: #0f172a; }
-html.light .guide-content a { color: #0AA882; }
-html.light .guide-content a:hover { color: #088F6F; }
-
 /* ═══════════════════════════════════════════════════
    LIGHT THEME
    ═══════════════════════════════════════════════════ */
 
 html.light body {
-  background: #f5f7fa;
+  background: #edf2f1;
 }
 
 /* Muted text tokens for the legacy gray-* page classes in light mode (stock gray-400/500 sat at 2.4:1 / 4.4:1). */
@@ -468,28 +439,6 @@ html.dark .public-shell h1 {
 }
 
 /* Guide/Strings: force readable titles under html.light (beats leftover text-white / silver-*) */
-html.light .guide-step-title,
-html.light .guide-step h3 {
-  color: #0f172a;
-}
-html.light .strings-accordion-title {
-  color: #0f172a;
-}
-html.light .guide-toc-label {
-  color: #566579;
-}
-html.light .guide-jump {
-  color: #475569;
-}
-html.light .guide-jump:hover {
-  color: #0f172a;
-  background: rgba(12, 210, 157, 0.06);
-}
-html.light .guide-jump .guide-jump-num {
-  background: #ecfdf5;
-  color: #0AA882;
-}
-
 html.light .admin-grid-overlay::before {
   opacity: 0.14;
 }
@@ -678,11 +627,6 @@ html.light input[type="checkbox"] {
 }
 
 /* ─── Post-P1: public sticky setup nav + light-nav contrast ─── */
-
-html.light .public-setup-nav__shell {
-  background: rgba(255, 255, 255, 0.96);
-  border-color: #cbd5e1;
-}
 
 /* Theme switch: all colours change in the same frame, no half-faded text on a half-faded background. */
 html.theme-switching *,

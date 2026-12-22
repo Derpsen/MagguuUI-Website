@@ -26,3 +26,18 @@ export function wowClassIcon(className: string): string | null {
 export function wowClassColor(className: string): string {
   return wowClassMeta(className)?.color ?? '#8090A4'
 }
+
+/** Class colours as text: the game colours where they are readable on the public page background, tuned where they are not. */
+const CLASS_TEXT_DARK: Record<string, string> = { 'Death Knight': '#ee5a6f', 'Demon Hunter': '#c668e6', Evoker: '#45b39c', Shaman: '#4a9cf5' }
+const CLASS_TEXT_LIGHT: Record<string, string> = {
+  'Death Knight': '#a5142c', 'Demon Hunter': '#86209f', Druid: '#9a4300', Evoker: '#1b6354', Hunter: '#456619', Mage: '#0a6782',
+  Monk: '#006b43', Paladin: '#a5316a', Priest: '#475458', Rogue: '#6b5d00', Shaman: '#0058ad', Warlock: '#5250c4', Warrior: '#73522b',
+}
+
+/** Inline style for an element with class `mg-class` (assets/css/ui.css picks the variable for the theme, so no isDark binding). */
+export function wowClassTextStyle(className: string): Record<string, string> {
+  return {
+    '--class-dark': CLASS_TEXT_DARK[className] ?? wowClassMeta(className)?.color ?? 'var(--mg-fg)',
+    '--class-light': CLASS_TEXT_LIGHT[className] ?? 'var(--mg-fg)',
+  }
+}

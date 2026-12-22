@@ -96,16 +96,9 @@ test('/imprint shows contact link and separate disclaimer', async ({ page }) => 
   await expect(disclaimer).toContainText('not officially affiliated')
 })
 
-test('home module cards show copyable /mui badges', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+test('home names what is in the addon: three topics from Admin, with the optional profiles', async ({ page }) => {
   await visitWithoutConsoleErrors(page, '/')
   const features = page.getByRole('region', { name: 'Features' })
   await expect(features.locator('article')).toHaveCount(3)
-  const badge = features.getByRole('button', { name: 'Copy /mui tools' })
-  await badge.scrollIntoViewIfNeeded()
-  await badge.click()
-  await expect(badge).toHaveAttribute('data-copied', 'true')
-  await expect(page.getByText('Copied /mui tools', { exact: true })).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('/mui tools')
   await expect(features.getByRole('list', { name: 'Optional Magguu profiles' }).getByText('Whisper Messenger')).toBeVisible()
 })

@@ -20,6 +20,7 @@ test('since filter shows only newer releases, is shareable and keeps the input',
 test('submitting the form updates the URL and tolerates dev-build formats', async ({ page }) => {
   await page.goto('/changelog')
   await page.getByLabel('My installed version').fill('v0.9.2-Dev-16')
+  await page.getByText('More filters').click()
   await page.getByLabel('To version').fill('0.9.9')
   await page.getByRole('button', { name: 'Show', exact: true }).click()
   await expect(page).toHaveURL(/since=v0\.9\.2-Dev-16/)
@@ -48,6 +49,30 @@ test('version range and mention filter combine', async ({ page }) => {
   await expect(release(page, 'v0-9-2')).toHaveCount(0)
   await page.getByRole('link', { name: 'Reset' }).click()
   await expect(page).toHaveURL(/\/changelog$/)
+})
+
+test('older releases open in place, and a link to one opens it', async ({ page }) => {
+  await page.goto('/changelog')
+  await hydrated(page)
+  const old = release(page, 'v0-9-2')
+  await expect(old.locator('.changelog-notes')).toBeHidden()
+  await old.locator('summary').click()
+  await expect(old.locator('.changelog-notes')).toBeVisible()
+  await page.goto('/changelog#release-v0-9-1')
+  await hydrated(page)
+  await expect(release(page, 'v0-9-1').locator('details')).toHaveAttribute('open', '')
+})
+
+test('Retail and WoW Forever tabs are links that keep the other filters', async ({ page }) => {
+  await page.goto('/changelog?since=0.9.1')
+  await hydrated(page)
+  const tabs = page.getByTestId('changelog-clients')
+  await expect(tabs.getByRole('link', { name: 'All changes' })).toHaveAttribute('aria-current', 'page')
+  await tabs.getByRole('link', { name: 'Retail', exact: true }).click()
+  await expect(page).toHaveURL(/since=0\.9\.1&client=retail/)
+  await expect(tabs.getByRole('link', { name: 'Retail', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(release(page, 'v0-9-3')).toBeVisible()
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
 })
 
 test('filter works without JavaScript (server-rendered GET form)', async ({ browser }) => {

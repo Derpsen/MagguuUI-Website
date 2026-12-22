@@ -499,7 +499,7 @@ for (const [name, viewport] of VIEWPORTS) {
       await withoutScripts(page)
       await page.goto('/')
       await expect(banner(page)).toBeVisible()
-      await expect(banner(page)).toHaveCSS('background-color', mode === 'dark' ? 'rgb(11, 17, 24)' : 'rgb(255, 255, 255)')
+      await expect(banner(page)).toHaveCSS('background-color', mode === 'dark' ? 'rgb(16, 33, 38)' : 'rgb(247, 250, 249)')
       expect(await names(context)).toEqual([])
       await context.close()
     }

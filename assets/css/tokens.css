@@ -1,12 +1,15 @@
 /**
- * MagguuUI design system, PR 1 — tokens.
+ * MagguuUI design tokens.
  *
- * Scope: the public shell (`.public-shell`, layouts/default.vue) and, since redesign PR 5a, the admin shell
- * (`.admin-shell`, layouts/admin.vue; admin.css maps its `--admin-*` variables onto these tokens). Colours follow `html.dark` / `html:not(.dark)` (set by @nuxtjs/color-mode before first paint),
- * never an `isDark` class binding, so no-JS pages and a reload in light mode render correctly.
+ * Two scopes with the same names: `.public-shell` (layouts/default.vue) is the public look, `.admin-shell`
+ * (layouts/admin.vue, aliased by admin.css) is the work tool and keeps its own neutral palette. Colours follow
+ * `html.dark` / `html:not(.dark)` (set by @nuxtjs/color-mode before first paint), never an `isDark` class binding, so
+ * no-JS pages and a reload in light mode render correctly.
  *
- * Every text/background pair below is AA (>= 4.5:1, large text >= 3:1). tests/unit/designTokens.test.ts parses this
- * file and fails the build when a pair drops under AA. Change a hex here and the table in AGENTS.md follows.
+ * Public look: petrol ground like the addon window in game, gold only for the one action that matters on a page
+ * (the colour of "Apply Magguu profiles"), teal for links. No glow, no gradients, no shadows.
+ *
+ * Every text/background pair is AA (>= 4.5:1). tests/unit/designTokens.test.ts parses this file.
  */
 
 /* Tailwind utilities for the tokens: bg-mg-surface, text-mg-fg-muted, border-mg-line, ... They only reference the
@@ -28,9 +31,91 @@
   --color-mg-danger: var(--mg-danger);
 }
 
-/* ─── Theme-independent tokens ─────────────────── */
-.admin-shell,
+/* ═══ Public ══════════════════════════════════════ */
 .public-shell {
+  /* Layout */
+  --mg-container: 92rem;
+  --mg-container-narrow: 44rem;                 /* reading measure */
+  --mg-gutter: clamp(1.25rem, 4vw, 4rem);
+  --mg-header-h: 3.75rem;                       /* sticky header; sticky page parts sit below it */
+
+  /* Radius: small, like the frames in game */
+  --mg-r-sm: 0.1875rem;
+  --mg-r-md: 0.25rem;
+  --mg-r-lg: 0.25rem;
+  --mg-r-xl: 0.375rem;
+
+  /* Type: Overpass, four steps for headings, body 17px */
+  --mg-fs-display: clamp(2.5rem, 1.35rem + 3.4vw, 4.6rem);   /* home hero only */
+  --mg-fs-h1: clamp(2.1rem, 1.5rem + 1.9vw, 3.25rem);
+  --mg-fs-h2: clamp(1.6rem, 1.3rem + 0.95vw, 2.25rem);
+  --mg-fs-h3: 1.25rem;
+  --mg-fs-lead: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);
+  --mg-fs-body: 1.0625rem;
+  --mg-fs-small: 0.9375rem;
+  --mg-fs-micro: 0.875rem;
+  --mg-lh-tight: 1.15; /* descenders (g/y/p/q/j) must stay inside the line box */
+  --mg-lh-heading: 1.15;
+  --mg-lh-body: 1.6;
+  --mg-track-display: -0.022em;
+  --mg-track-heading: -0.015em;
+
+  /* Rhythm */
+  --mg-gap-page: clamp(2.25rem, 4.5vw, 4rem);     /* above a page title, below a page */
+  --mg-gap-section: clamp(3.5rem, 7vw, 6.5rem);   /* between sections */
+
+  /* Motion */
+  --mg-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --mg-dur: 150ms;
+}
+
+html.dark .public-shell {
+  color-scheme: dark;
+  --mg-bg: #0c1a1e;
+  --mg-surface: #102126;
+  --mg-surface-2: #14292e;
+  --mg-surface-3: #1b353c;
+  --mg-fg: #f1f4f1;
+  --mg-fg-muted: #a9bcc0;
+  --mg-fg-subtle: #93a8ad;
+  --mg-accent: #efb04a;
+  --mg-accent-text: #6fdccb;
+  --mg-on-accent: #221502;
+  --mg-warn: #f5b94a;
+  --mg-danger: #ff9d94;
+  --mg-focus: #6fdccb;
+  --mg-line: #22393f;
+  --mg-line-strong: #3a5a62;
+  --mg-header-bg: #0c1a1e;
+
+  /* Legacy bridge: some pages still use Tailwind silver-* classes. */
+  --color-silver-500: #93a8ad;
+  --color-silver-600: #93a8ad;
+}
+
+html:not(.dark) .public-shell {
+  color-scheme: light;
+  --mg-bg: #edf2f1;
+  --mg-surface: #f7faf9;
+  --mg-surface-2: #e2eae9;
+  --mg-surface-3: #d5e0de;
+  --mg-fg: #0d1f24;
+  --mg-fg-muted: #3f565c;
+  --mg-fg-subtle: #475f65;
+  --mg-accent: #efb04a;
+  --mg-accent-text: #075e55;
+  --mg-on-accent: #221502;
+  --mg-warn: #734500;
+  --mg-danger: #a01f18;
+  --mg-focus: #075e55;
+  --mg-line: #c6d4d2;
+  --mg-line-strong: #8fa5a4;
+  --mg-header-bg: #edf2f1;
+}
+
+/* ═══ Admin ═══════════════════════════════════════ */
+/* ─── Theme-independent tokens ─────────────────── */
+.admin-shell {
   /* Layout */
   --mg-container: 72rem;          /* page column; also remaps Tailwind max-w-5xl inside the shell (see ui.css) */
   --mg-container-narrow: 46rem;   /* long-form reading column */
@@ -66,8 +151,7 @@
 }
 
 /* ─── Dark (default) ───────────────────────────── */
-html.dark .admin-shell,
-html.dark .public-shell {
+html.dark .admin-shell {
   color-scheme: dark;
   --mg-bg: #06090d;
   --mg-surface: #0c1118;
@@ -97,8 +181,7 @@ html.dark .public-shell {
 }
 
 /* ─── Light ────────────────────────────────────── */
-html:not(.dark) .admin-shell,
-html:not(.dark) .public-shell {
+html:not(.dark) .admin-shell {
   color-scheme: light;
   --mg-bg: #f5f7fa;
   --mg-surface: #ffffff;

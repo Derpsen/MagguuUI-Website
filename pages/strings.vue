@@ -1,277 +1,183 @@
 <!--
-  Strings Page — Browse/copy import strings + inline edit for admins
+  Import Strings: one row per string (cooldown layout, addon profile, WowUp pack), copy in the row, details on demand.
+  The address opens a row (utils/stringsDeepLink.ts). Signed-in admins can edit a string in place.
 -->
 
 <template>
-  <div class="setup-page mg-container pt-8 pb-20">
+  <div class="mg-page mg-container">
     <PublicSetupNav />
 
-    <header class="setup-head">
-      <p class="mg-kicker setup-rise" style="--i: 0">Workbench</p>
-      <h1 class="mg-display mg-title-grad mt-3 setup-rise" style="--i: 1">Import Strings</h1>
-      <p class="setup-head__lead mg-lead setup-rise" style="--i: 2">{{ tabSubtitle }}</p>
+    <header class="mg-page__head">
+      <h1 class="mg-h1">Import Strings</h1>
+      <p class="mg-lead">
+        Copy one, then paste it into the addon in game. Only needed for a single import: Apply Magguu profiles
+        already covers these for the addons you have installed. <a href="#how-to-import" class="mg-link">How to import</a>
+      </p>
     </header>
 
-    <details class="strings-intro group">
-      <summary>
-        <span class="strings-accordion-title">New here? What is an import string?</span>
-        <UIcon name="i-heroicons-chevron-down" class="strings-intro__chev w-4 h-4" aria-hidden="true" />
-      </summary>
-      <div class="strings-intro__body">
-        <p>
-          An <strong>import string</strong> is a short text snippet that
-          contains a complete addon configuration. You copy it from here, paste it into the addon's import window in
-          WoW, and the addon recreates the exact setup it describes.
-        </p>
-        <p>
-          <strong>You usually do not need this page.</strong>
-          Open <code>/mui</code> and run Apply Magguu profiles from
-          <NuxtLink to="/guide">the installation guide</NuxtLink>.
-          This page is a backup if you want to import a single profile by hand, share one, or check what is shipped.
-        </p>
-        <p>
-          <strong>How to use a string manually:</strong>
-          pick the addon below, click <em>Copy String</em>, then in WoW open the addon's settings, find its
-          <em>Import Profile</em> dialog (most addons have one), paste, and confirm.
-        </p>
-      </div>
-    </details>
-
-    <div class="mt-10">
-      <!-- Tabs -->
-      <div class="strings-tabs strings-sticky-tabs" role="tablist" aria-label="Import string categories">
-        <button v-for="tab in tabs" :key="tab.value"
-          type="button"
-          role="tab"
-          :id="`tab-${tab.value}`"
-          :aria-selected="activeTab === tab.value"
-          :aria-controls="`tabpanel-${tab.value}`"
-          class="strings-tab"
-          @click="pick(() => activeTab = tab.value)">
-          {{ tab.label }}
-          <span v-if="tab.count > 0" class="strings-tab__count">{{ tab.count }}</span>
-        </button>
-      </div>
-
-      <!-- ═══ Cooldown Layouts ═══ -->
-      <div v-if="activeTab === 'layouts'" role="tabpanel" id="tabpanel-layouts" aria-labelledby="tab-layouts" tabindex="0">
-        <div v-if="layoutList.length" class="strings-panel space-y-6">
-          <StringsClassSpecPicker
-            :classes="layoutClasses"
-            :selected-class="selectedClass"
-            :specs="layoutSpecs"
-            :selected-spec="selectedSpec"
-            :shares-specs="layoutSharesSpecs"
-            :shared-spec-list="sharedSpecList"
-            @select-class="cls => pick(() => { selectedClass = cls; pickedSpec = '' })"
-            @select-spec="spec => pick(() => selectedSpec = spec)"
-          />
-          <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 translate-y-2" enter-to-class="opacity-100 translate-y-0">
-            <StringsStringCard
-              v-if="selectedLayout"
-              :copied="layoutCopied"
-              edit-aria-label="Edit layout"
-              :stamp-label="stampFor(selectedLayout.updatedAt).label"
-              :stamp-title="stampTitle(selectedLayout.updatedAt)"
-              :size-label="stringSizeLabel(layoutSize(selectedLayout))"
-              :preview="layoutPreview(selectedLayout)"
-              :show-ellipsis="layoutShowsEllipsis(selectedLayout)"
-              :is-mac="isMac"
-              @copy="copyLayout"
-              @edit="editLayout(selectedLayout)"
-            />
-          </Transition>
-        </div>
-        <div v-else class="strings-empty">
-          <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
-          </svg>
-          <p>No layouts available yet.</p>
-        </div>
-      </div>
-
-      <!-- ═══ Addon Profiles ═══ -->
-      <div v-if="activeTab === 'profiles'" role="tabpanel" id="tabpanel-profiles" aria-labelledby="tab-profiles" tabindex="0">
-        <div v-if="profileList.length" class="strings-panel space-y-6">
-          <div>
-            <span class="strings-label">Addon</span>
-            <div class="wow-class-chip-list" role="listbox" aria-label="Addon profiles">
-              <button
-                v-for="addon in profileAddons"
-                :key="addon"
-                type="button"
-                role="option"
-                :aria-selected="selectedAddon === addon"
-                class="wow-class-chip"
-                :class="selectedAddon === addon ? 'is-active' : ''"
-                @click="pick(() => selectedAddon = addon)"
-              >
-                <img
-                  v-if="addonIconForName(addon)"
-                  :src="addonIconForName(addon)"
-                  alt=""
-                  class="wow-class-chip__icon"
-                  width="24"
-                  height="24"
-                  loading="lazy"
-                />
-                <span v-else class="wow-class-chip__icon inline-flex items-center justify-center text-sm" aria-hidden="true">{{ emojiForAddonName(profileAddonLabel(addon)) }}</span>
-                <span>{{ profileAddonLabel(addon) }}</span>
-              </button>
-            </div>
-          </div>
-          <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1" enter-to-class="opacity-100 translate-y-0">
-            <div v-if="selectedAddon && addonProfiles.length > 1">
-              <span class="strings-label">Profile</span>
-              <div class="wow-class-chip-list" role="listbox" aria-label="Profiles">
-                <button
-                  v-for="p in addonProfiles"
-                  :key="p.id"
-                  type="button"
-                  role="option"
-                  :aria-selected="selectedProfileId === String(p.id)"
-                  class="wow-class-chip"
-                  :class="selectedProfileId === String(p.id) ? 'is-active' : ''"
-                  @click="pick(() => selectedProfileId = String(p.id))"
-                >
-                  <span>{{ p.profile }}</span>
-                </button>
-              </div>
-            </div>
-          </Transition>
-          <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 translate-y-2" enter-to-class="opacity-100 translate-y-0">
-            <StringsStringCard
-              v-if="selectedProfile"
-              :copied="profileCopied"
-              edit-aria-label="Edit profile"
-              :stamp-label="stampFor(selectedProfile.updatedAt).label"
-              :stamp-title="stampTitle(selectedProfile.updatedAt)"
-              :size-label="stringSizeLabel(profileSize(selectedProfile))"
-              :preview="profilePreview(selectedProfile)"
-              :show-ellipsis="profileShowsEllipsis(selectedProfile)"
-              :is-mac="isMac"
-              @copy="copyProfile"
-              @edit="editProfile(selectedProfile)"
-            />
-          </Transition>
-        </div>
-        <div v-else class="strings-empty">
-          <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
-          </svg>
-          <p>No addon profiles available yet.</p>
-        </div>
-      </div>
-
-      <!-- ═══ WowUp ═══ -->
-      <div v-if="activeTab === 'wowup'" role="tabpanel" id="tabpanel-wowup" aria-labelledby="tab-wowup" tabindex="0">
-        <p class="strings-note">
-          Same packs Magguu Setup copies. Paste in WowUp. MagguuUI does not install addons.
-        </p>
-        <div v-if="wowupList.length" class="strings-panel space-y-6">
-          <div>
-            <span class="strings-label">Package</span>
-            <div class="wow-class-chip-list" role="listbox" aria-label="WowUp packages">
-              <button
-                v-for="pack in wowupPacks"
-                :key="pack.name"
-                type="button"
-                role="option"
-                :aria-selected="selectedWowupName === pack.name"
-                class="wow-class-chip"
-                :class="selectedWowupName === pack.name ? 'is-active' : ''"
-                @click="pick(() => selectedWowupName = pack.name)"
-              >
-                <img src="/addon-icons/thumb/magguuui.webp" alt="" class="wow-class-chip__icon" width="24" height="24" loading="lazy" decoding="async" />
-                <span>{{ wowupLabel(pack.name) }}</span>
-              </button>
-            </div>
-          </div>
-          <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 translate-y-2" enter-to-class="opacity-100 translate-y-0">
-            <StringsStringCard
-              v-if="selectedWowup"
-              :copied="wowupCopied"
-              edit-aria-label="Edit WowUp package"
-              :stamp-label="stampFor(selectedWowup.updatedAt).label"
-              :stamp-title="stampTitle(selectedWowup.updatedAt)"
-              :size-label="stringSizeLabel(wowupStrings[selectedWowup.id]?.length || selectedWowup.stringLength || 0)"
-              :preview="selectedWowup.preview || ''"
-              :show-ellipsis="(selectedWowup.stringLength || 0) > 200"
-              :is-mac="isMac"
-              @copy="copyWowup"
-              @edit="editWowup(selectedWowup)"
+    <div class="mg-page__body">
+      <!-- The bar only sticks while the list is on screen. -->
+      <div class="strings-list">
+        <div class="strings-tabs">
+          <div class="mg-tabs strings-tabs__list" role="tablist" aria-label="Import string categories" @keydown="onTabKey">
+            <button
+              v-for="tab in TABS"
+              :id="`tab-${tab.value}`"
+              :key="tab.value"
+              type="button"
+              role="tab"
+              class="mg-tab"
+              :aria-selected="activeTab === tab.value"
+              :aria-controls="`tabpanel-${tab.value}`"
+              :tabindex="activeTab === tab.value ? 0 : -1"
+              @click="selectTab(tab.value)"
             >
-              <div>
-                <span class="strings-label">Addons</span>
-                <div class="wow-class-chip-list">
-                  <span
-                    v-for="raw in selectedWowupAddons"
-                    :key="raw"
-                    class="wow-class-chip"
+              {{ tab.label }}
+            </button>
+          </div>
+          <input
+            v-model="filter"
+            type="search"
+            class="mg-input strings-filter"
+            aria-label="Filter the list"
+            placeholder="Class, spec or addon"
+            autocomplete="off"
+            spellcheck="false"
+            data-testid="strings-filter"
+          >
+        </div>
+
+        <div :id="`tabpanel-${activeTab}`" ref="panel" class="strings-panel" role="tabpanel" :aria-labelledby="`tab-${activeTab}`">
+          <p v-if="activeTab === 'wowup'" class="strings-note mg-muted">
+            Paste a pack into WowUp, not into the game. WowUp installs the addons, MagguuUI does not. These are the same packs Magguu Setup copies.
+          </p>
+
+          <ul v-if="visible.length" class="string-rows" data-testid="string-rows">
+            <li v-for="row in visible" :id="`string-${row.key}`" :key="row.key" class="string-row" :data-open="openKey === row.key ? '' : undefined">
+              <div class="string-row__head">
+                <img v-if="row.img" :src="row.img" alt="" class="string-row__img" width="44" height="44" loading="lazy" decoding="async">
+                <span v-else class="string-row__img string-row__img--none" aria-hidden="true">{{ row.title.slice(0, 1) }}</span>
+
+                <div class="string-row__text">
+                  <button
+                    type="button"
+                    class="string-row__toggle"
+                    :aria-expanded="openKey === row.key"
+                    :aria-controls="openKey === row.key ? `string-panel-${row.key}` : undefined"
+                    @click="toggleRow(row)"
                   >
-                    <img
-                      v-if="addonIconForName(raw)"
-                      :src="addonIconForName(raw)"
-                      alt=""
-                      class="wow-class-chip__icon"
-                      width="24"
-                      height="24"
-                      loading="lazy"
-                    />
-                    <span v-else class="wow-class-chip__icon inline-flex items-center justify-center text-sm" aria-hidden="true">{{ emojiForAddonName(raw) }}</span>
-                    <span>{{ displayAddonName(raw) }}</span>
-                  </span>
+                    <b v-if="row.className" class="mg-class" :style="wowClassTextStyle(row.className)">{{ row.title }}</b>
+                    <b v-else>{{ row.title }}</b>
+                    <svg class="string-row__chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4" /></svg>
+                  </button>
+                  <p class="string-row__detail">{{ row.type === 'wowup' && openKey === row.key && row.items.length ? `${row.items.length} addons` : row.detail }}</p>
                 </div>
+
+                <span class="string-row__icons" aria-hidden="true">
+                  <img v-for="src in row.icons" :key="src" :src="src" alt="" width="28" height="28" loading="lazy" decoding="async">
+                </span>
+                <span v-if="row.date" class="string-row__date"><span class="sr-only">Updated </span>{{ row.date }}</span>
+
+                <StringCopyButton
+                  class="string-row__copy"
+                  text="Copy"
+                  :label="`Copy string: ${row.copyName}`"
+                  :copied="copiedKey === row.key"
+                  :busy="busyKey === row.key"
+                  @copy="copyRow(row)"
+                  @pointerenter="preload(row)"
+                  @focusin="preload(row)"
+                />
               </div>
-            </StringsStringCard>
-          </Transition>
+
+              <StringsStringCard
+                v-if="openKey === row.key"
+                :id="`string-panel-${row.key}`"
+                :edit-aria-label="EDIT_LABEL[row.type]"
+                :stamp-label="stampFor(row.updatedAt).label"
+                :stamp-title="stampTitle(row.updatedAt)"
+                :size-label="`${stringSize(row).toLocaleString('en-US')} characters`"
+                :preview="stringPreview(row)"
+                :show-ellipsis="failedKey !== row.key && stringSize(row) > PREVIEW_LENGTH"
+                :is-mac="isMac"
+                @edit="editRow(row)"
+              >
+                <p v-if="failedKey === row.key" class="string-card__failed" role="alert">
+                  The browser blocked the clipboard. Select the full string below and copy it by hand.
+                </p>
+                <p v-if="row.type === 'layout' && row.items.length > 1">This one string covers {{ formatList(row.items.map(i => i.label)) }}.</p>
+                <ul v-if="row.type === 'wowup' && row.items.length" class="string-card__items"  aria-label="Addons in this pack">
+                  <li v-for="item in row.items" :key="item.label">
+                    <img v-if="item.img" :src="item.img" alt="" width="24" height="24" loading="lazy" decoding="async">
+                    <span v-else class="string-row__img--none" aria-hidden="true">{{ item.label.slice(0, 1) }}</span>
+                    {{ item.label }}
+                  </li>
+                </ul>
+              </StringsStringCard>
+            </li>
+          </ul>
+
+          <div v-else class="strings-empty" role="status">
+            <template v-if="rows[activeTab].length">
+              <p>Nothing in {{ tabLabel(activeTab) }} matches “{{ filter.trim() }}”.</p>
+              <p v-if="otherMatches.length" class="strings-empty__more">
+                <button v-for="hit in otherMatches" :key="hit.value" type="button" class="mg-btn mg-btn--secondary" @click="selectTab(hit.value)">
+                  {{ hit.count }} in {{ tabLabel(hit.value) }}
+                </button>
+              </p>
+              <button v-else type="button" class="mg-btn mg-btn--secondary" @click="filter = ''">Show all</button>
+            </template>
+            <p v-else-if="listStatus === 'pending'">Loading strings…</p>
+            <template v-else-if="listStatus === 'error'">
+              <p>The strings could not be loaded.</p>
+              <button type="button" class="mg-btn mg-btn--secondary" @click="reload">Try again</button>
+            </template>
+            <p v-else>{{ EMPTY_TEXT[activeTab] }}</p>
+          </div>
         </div>
-        <div v-else class="strings-empty">
-          <svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-          </svg>
-          <p>No WowUp strings available yet.</p>
-        </div>
+      </div>
+
+      <div class="strings-more">
+        <section id="how-to-import" class="strings-howto" aria-labelledby="how-to-import-title">
+          <h2 id="how-to-import-title" class="mg-h2">How to import a string</h2>
+          <div class="mg-prose">
+            <p>An import string is text that holds a complete addon configuration. The addon reads it and recreates that setup.</p>
+            <ol>
+              <li>Copy the string for your addon.</li>
+              <li>In game, open the settings of that addon and look for Import or Import Profile. Most addons have it.</li>
+              <li>Paste the string and confirm.</li>
+            </ol>
+            <p>
+              To set up everything at once instead, type <code>/mui</code> and press Apply Magguu profiles. The
+              <NuxtLink to="/guide">installation guide</NuxtLink> shows each step.
+            </p>
+          </div>
+        </section>
+
+        <LazyCommunityPresets />
       </div>
     </div>
 
-    <LazyCommunityPresets />
-
-    <!-- ═══ Inline Edit Modal ═══ -->
-    <UModal v-model:open="editModal" :ui="{ content: 'max-w-2xl' }" :title="'Edit'" aria-labelledby="edit-modal-title">
+    <!-- Edit dialog (admins). It is teleported to <body>, so it brings its own .public-shell for the tokens. -->
+    <UModal v-model:open="editModal" :ui="{ content: 'max-w-2xl' }" title="Edit string" aria-labelledby="edit-modal-title">
       <template #content>
-        <div class="relative w-full rounded-2xl p-6 max-h-[90vh] overflow-y-auto"
-          :class="isDark ? 'bg-brand-800 border border-brand-400/15' : 'bg-white shadow-2xl border border-gray-200'">
-          <h2 id="edit-modal-title" class="text-lg font-semibold mb-6" :class="isDark ? 'text-white' : 'text-gray-900'">Edit</h2>
-          <div class="space-y-4">
-            <div v-if="editForm.type === 'profile'" class="grid grid-cols-2 gap-4">
-              <div><label class="block text-sm font-medium mb-1.5" :class="isDark ? 'text-silver-300' : 'text-gray-700'">Addon</label>
-                <input v-model="editForm.addon" class="w-full px-3 py-2 rounded-lg text-sm" :class="inputClass" /></div>
-              <div><label class="block text-sm font-medium mb-1.5" :class="isDark ? 'text-silver-300' : 'text-gray-700'">Profile Name</label>
-                <input v-model="editForm.profile" class="w-full px-3 py-2 rounded-lg text-sm" :class="inputClass" /></div>
-            </div>
-            <div v-if="editForm.type === 'wowup'">
-              <label class="block text-sm font-medium mb-1.5" :class="isDark ? 'text-silver-300' : 'text-gray-700'">Name</label>
-              <input v-model="editForm.name" class="w-full px-3 py-2 rounded-lg text-sm" :class="inputClass" />
-            </div>
-            <div v-if="editForm.type === 'layout'" class="grid grid-cols-2 gap-4">
-              <div><label class="block text-sm font-medium mb-1.5" :class="isDark ? 'text-silver-300' : 'text-gray-700'">Class</label>
-                <input v-model="editForm.className" class="w-full px-3 py-2 rounded-lg text-sm" :class="inputClass" /></div>
-              <div><label class="block text-sm font-medium mb-1.5" :class="isDark ? 'text-silver-300' : 'text-gray-700'">Specialization</label>
-                <input v-model="editForm.spec" class="w-full px-3 py-2 rounded-lg text-sm" :class="inputClass" /></div>
-            </div>
-            <div>
-              <label class="block text-sm font-medium mb-1.5" :class="isDark ? 'text-silver-300' : 'text-gray-700'">Import String</label>
-              <textarea v-model="editForm.string" rows="8" class="w-full px-3 py-2 rounded-lg text-xs font-mono" :class="inputClass" />
-            </div>
+        <form class="public-shell string-edit" @submit.prevent="saveEdit">
+          <h2 id="edit-modal-title" class="mg-h3">Edit string</h2>
+          <div v-if="editForm.type === 'profile'" class="string-edit__pair">
+            <label>Addon<input v-model="editForm.addon" class="mg-input"></label>
+            <label>Profile name<input v-model="editForm.profile" class="mg-input"></label>
           </div>
-          <div class="flex justify-end gap-3 mt-6 pt-4" :class="isDark ? 'border-t border-brand-400/10' : 'border-t border-gray-100'">
-            <button class="btn-ghost" @click="editModal = false">Cancel</button>
-            <button class="btn-primary" :disabled="editSaving" @click="saveEdit">
-              {{ editSaving ? 'Loading...' : 'Save' }}
-            </button>
+          <label v-if="editForm.type === 'wowup'">Name<input v-model="editForm.name" class="mg-input"></label>
+          <div v-if="editForm.type === 'layout'" class="string-edit__pair">
+            <label>Class<input v-model="editForm.className" class="mg-input"></label>
+            <label>Specialization<input v-model="editForm.spec" class="mg-input"></label>
           </div>
-        </div>
+          <label>Import string<textarea v-model="editForm.string" rows="8" class="mg-input string-edit__string" spellcheck="false" /></label>
+          <div class="string-edit__actions">
+            <button type="button" class="mg-btn mg-btn--ghost" @click="editModal = false">Cancel</button>
+            <button type="submit" class="mg-btn mg-btn--primary" :disabled="editSaving">{{ editSaving ? 'Saving…' : 'Save' }}</button>
+          </div>
+        </form>
       </template>
     </UModal>
   </div>
@@ -282,19 +188,15 @@ import '~/assets/css/setup.css'
 import '~/assets/css/setup-strings.css'
 import { trackCopy } from '~/utils/beacon'
 import { addonIconForName } from '~/utils/addonIcons'
-import { layoutSpecChoices, SHARED_LAYOUT_SPEC } from '~/utils/wowSpecs'
-import {
-  displayAddonName,
-  emojiForAddonName,
-  parseWowupAddonNames,
-  wowupLabel,
-} from '~/utils/addonChipMeta'
+import { layoutSpecChoices, SHARED_LAYOUT_SPEC, wowSpecIcon } from '~/utils/wowSpecs'
+import { wowClassIcon, wowClassTextStyle } from '~/utils/wowClassIcons'
+import { displayAddonName, parseWowupAddonNames, wowupLabel } from '~/utils/addonChipMeta'
+import { addonThumbPath } from '~/utils/featureCardMeta'
 import { compareProfileAddons, compareProfileNames, profileAddonLabel } from '~/utils/profileLabels'
 import { buildStringStamp, type ReleaseStamp } from '~/utils/stringStamp'
 import { copyTextToClipboard } from '~/utils/clipboard'
-import { initialStringsTab, queryFromStringsState, queryText } from '~/utils/stringsDeepLink'
+import { initialStringsTab, queryFromStringsState, queryText, type StringsLinkState, type StringsTab } from '~/utils/stringsDeepLink'
 
-const isDark = useIsDark()
 const { apiFetch } = useApi()
 usePublicPageSeo({
   title: 'Import Strings',
@@ -302,424 +204,390 @@ usePublicPageSeo({
   path: '/strings',
 })
 
-const inputClass = computed(() => isDark.value
-  ? 'bg-brand-900/50 border border-brand-400/15 text-white focus:border-brand-400/30 focus:outline-none'
-  : 'bg-gray-50 border border-gray-200 text-gray-900 focus:border-brand-300 focus:outline-none')
-
 const route = useRoute()
 const router = useRouter()
 
-const activeTab = ref(initialStringsTab(route.query))
+const TABS: Array<{ value: StringsTab, label: string }> = [
+  { value: 'layouts', label: 'Cooldown layouts' },
+  { value: 'profiles', label: 'Addon profiles' },
+  { value: 'wowup', label: 'WowUp packs' },
+]
+const EMPTY_TEXT: Record<StringsTab, string> = {
+  layouts: 'No cooldown layouts are published right now.',
+  profiles: 'No addon profiles are published right now.',
+  wowup: 'No WowUp packs are published right now.',
+}
+const tabLabel = (tab: StringsTab) => TABS.find(t => t.value === tab)!.label
 
-const tabSubtitle = computed(() => {
-  switch (activeTab.value) {
-    case 'layouts': return 'Pick your class and spec, then copy the Cooldown Viewer layout.'
-    case 'profiles': return 'Copy one Magguu profile. Apply Magguu profiles in /mui loads these when the addon is installed.'
-    case 'wowup': return 'Same packs Magguu Setup copies — starter plus optional extras. EllesmereUI is still required.'
-    default: return 'Choose your category and class to copy the import string.'
-  }
-})
-const pickedClass = ref(queryText(route.query.class)); const pickedSpec = ref(queryText(route.query.spec)); const layoutCopied = ref(false)
-const selectedAddon = ref(queryText(route.query.addon)); const selectedProfileId = ref(queryText(route.query.profile)); const profileCopied = ref(false)
-const selectedWowupName = ref(queryText(route.query.pack)); const wowupCopied = ref(false)
-
+// ─── Data ────────────────────────────
 interface PublicProfile {
   id: number
   profile: string
-  description?: string | null
+  updatedAt?: string | null
   stringLength?: number | null
   preview?: string | null
-  [k: string]: unknown
 }
 interface PublicLayout {
   id: number
-  name?: string
   className?: string | null
   spec?: string | null
-  description?: string | null
+  name?: string
+  updatedAt?: string | null
   importLength?: number | null
   preview?: string | null
-  [k: string]: unknown
 }
 interface PublicWowup {
   id: number
-  description?: string | null
+  updatedAt?: string | null
   stringLength?: number | null
   preview?: string | null
   addonNames?: string[]
-  [k: string]: unknown
 }
 type ProfileGroupedPublic = Record<string, PublicProfile[]>
 type WowupKeyedPublic = Record<string, PublicWowup>
 
-const { data: profileData, refresh: refreshProfiles } = useFetch<{ data: ProfileGroupedPublic }>('/api/v1/profiles?view=meta')
-const { data: wowupData, refresh: refreshWowup } = useFetch<{ data: WowupKeyedPublic }>('/api/v1/wowup?view=meta')
-const { data: layoutData, refresh: refreshLayouts } = useFetch<{ data: PublicLayout[] }>('/api/v1/layouts?view=meta')
+const { data: profileData, status: profileStatus, refresh: refreshProfiles } = useFetch<{ data: ProfileGroupedPublic }>('/api/v1/profiles?view=meta')
+const { data: wowupData, status: wowupStatus, refresh: refreshWowup } = useFetch<{ data: WowupKeyedPublic }>('/api/v1/wowup?view=meta')
+const { data: layoutData, status: layoutStatus, refresh: refreshLayouts } = useFetch<{ data: PublicLayout[] }>('/api/v1/layouts?view=meta')
 
 // Published releases, used to stamp each string with the version that was
 // current when it was last updated (utils/stringStamp.ts). Failure just means
 // the stamp shows the date only.
 const { data: releaseData } = useFetch<{ data: ReleaseStamp[] }>('/api/v1/release-stamps')
-function stampFor(updatedAt: unknown) {
-  return buildStringStamp(updatedAt as string | number | Date | null, releaseData.value?.data)
+function stampFor(updatedAt: string | null) {
+  return buildStringStamp(updatedAt, releaseData.value?.data)
 }
-function stampTitle(updatedAt: unknown): string {
+function stampTitle(updatedAt: string | null): string {
   return stampFor(updatedAt).version
     ? 'Newest MagguuUI release published on or before the day this string was last updated'
     : 'Day this string was last updated'
 }
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+/** "17 Oct 2026" from the UTC day of the stamp. Own month names: the server and the browser may carry different ICU data. */
+function shortDate(updatedAt: string | null): string {
+  const [year, month, day] = (buildStringStamp(updatedAt, null).date ?? '').split('-').map(Number)
+  return year && month && day ? `${day} ${MONTHS[month - 1]} ${year}` : ''
+}
 
-const profileStrings = ref<Record<number, string>>({})
-const layoutStrings = ref<Record<number, string>>({})
-const wowupStrings = ref<Record<number, string>>({})
+// ─── Rows ────────────────────────────
+type StringType = 'layout' | 'profile' | 'wowup'
+interface StringRow {
+  key: string
+  type: StringType
+  id: number
+  title: string
+  detail: string
+  /** Distinct accessible name of the copy button. */
+  copyName: string
+  className?: string
+  img?: string
+  icons: string[]
+  items: Array<{ label: string, img?: string }>
+  date: string
+  updatedAt: string | null
+  length: number
+  preview: string
+  link: Partial<StringsLinkState>
+  search: string
+}
+const EDIT_LABEL: Record<StringType, string> = { layout: 'Edit layout', profile: 'Edit profile', wowup: 'Edit WowUp package' }
 
-type FlatProfile = PublicProfile & { addon: string }
+function formatList(names: string[]): string {
+  return names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+}
 
-const profileList = computed<FlatProfile[]>(() => {
+const strings = ref<Record<string, string>>({})
+
+function makeRow(row: Omit<StringRow, 'key' | 'date' | 'search'>, extraSearch: string[] = []): StringRow {
+  return {
+    ...row,
+    key: `${row.type}-${row.id}`,
+    date: shortDate(row.updatedAt),
+    search: [row.title, row.detail, ...row.items.map(i => i.label), ...extraSearch].join(' ').toLowerCase(),
+  }
+}
+
+const layoutRows = computed<StringRow[]>(() => {
+  const list = Array.isArray(layoutData.value?.data) ? layoutData.value.data : []
+  return list.map((l) => {
+    const className = l.className || ''
+    const shared = !l.spec || l.spec === SHARED_LAYOUT_SPEC
+    // A shared row is one string for every spec of the class.
+    const specs = shared ? layoutSpecChoices(className, []) : [l.spec!]
+    const items = specs.map(label => ({ label, img: wowSpecIcon(className, label) ?? undefined }))
+    return makeRow({
+      type: 'layout',
+      id: l.id,
+      title: className || l.name || 'Cooldown layout',
+      detail: specs.join(', ') || 'All specializations',
+      copyName: shared ? className || l.name || 'cooldown layout' : `${className}, ${l.spec}`,
+      className: className || undefined,
+      img: wowClassIcon(className) ?? undefined,
+      icons: items.flatMap(i => i.img ? [i.img] : []),
+      items,
+      updatedAt: l.updatedAt ?? null,
+      length: l.importLength || 0,
+      preview: l.preview || '',
+      link: { tab: 'layouts', className, spec: shared ? '' : l.spec! },
+    })
+  }).sort((a, b) => a.title.localeCompare(b.title) || a.detail.localeCompare(b.detail))
+})
+const profileRows = computed<StringRow[]>(() => {
   const grouped = profileData.value?.data
   if (!grouped || typeof grouped !== 'object') return []
-  const flat: FlatProfile[] = []
-  for (const [addon, profiles] of Object.entries(grouped)) {
-    for (const p of profiles) flat.push({ ...p, addon })
-  }
-  return flat
+  return Object.keys(grouped).sort(compareProfileAddons).flatMap(addon =>
+    [...grouped[addon]!].sort((a, b) => compareProfileNames(a.profile, b.profile)).map(p => makeRow({
+      type: 'profile',
+      id: p.id,
+      title: profileAddonLabel(addon),
+      detail: p.profile === 'Default' ? 'Default profile' : p.profile,
+      copyName: `${profileAddonLabel(addon)}, ${p.profile}`,
+      img: addonIconForName(addon),
+      icons: [],
+      items: [],
+      updatedAt: p.updatedAt ?? null,
+      length: p.stringLength || 0,
+      preview: p.preview || '',
+      link: { tab: 'profiles', addon, profileId: String(p.id) },
+    }, [addon])))
 })
-type FlatWowup = PublicWowup & { name: string }
-const wowupList = computed<FlatWowup[]>(() => {
+const wowupRows = computed<StringRow[]>(() => {
   const keyed = wowupData.value?.data
   if (!keyed || typeof keyed !== 'object') return []
-  return Object.entries(keyed).map(([name, data]) => ({ name, ...data }))
-})
-const layoutList = computed<PublicLayout[]>(() => {
-  const data = layoutData.value?.data
-  return Array.isArray(data) ? data : []
-})
-
-const tabs = computed(() => [
-  { label: 'Cooldown Layouts', value: 'layouts', count: layoutList.value.length },
-  { label: 'Addon Profiles', value: 'profiles', count: profileList.value.length },
-  { label: 'WowUp Packages', value: 'wowup', count: wowupList.value.length },
-])
-
-const layoutClasses = computed(() => [...new Set(layoutList.value.map(l => l.className).filter((c): c is string => Boolean(c)))].sort())
-// Derived, not watched: SSR does not re-run watchers after useFetch resolves,
-// so a watcher-set default rendered no active chip on the server but one on
-// the client (wow-class-chip hydration mismatch).
-const selectedClass = computed({
-  get: () => (pickedClass.value && layoutClasses.value.includes(pickedClass.value)) ? pickedClass.value : (layoutClasses.value[0] || pickedClass.value),
-  set: (value: string) => { pickedClass.value = value },
-})
-const layoutSpecs = computed(() => {
-  if (!selectedClass.value) return []
-  const stored = layoutList.value
-    .filter(l => l.className === selectedClass.value)
-    .map(l => l.spec)
-  return layoutSpecChoices(selectedClass.value, stored)
-})
-const selectedSpec = computed({
-  get: () => {
-    const specs = layoutSpecs.value
-    if (!specs.length) return pickedSpec.value
-    return specs.includes(pickedSpec.value) ? pickedSpec.value : (specs[0] || '')
-  },
-  set: (value: string) => { pickedSpec.value = value },
-})
-const selectedLayout = computed(() => {
-  if (!selectedClass.value || !selectedSpec.value) return null
-  const rows = layoutList.value.filter(l => l.className === selectedClass.value)
-  return rows.find(l => l.spec === selectedSpec.value)
-    ?? rows.find(l => l.spec === SHARED_LAYOUT_SPEC || !l.spec)
-    ?? null
-})
-const layoutSharesSpecs = computed(() => {
-  const row = selectedLayout.value
-  if (!row || layoutSpecs.value.length < 2) return false
-  return row.spec !== selectedSpec.value
-})
-const sharedSpecList = computed(() => formatSpecList(layoutSpecs.value))
-
-function formatSpecList(specs: string[]): string {
-  if (specs.length <= 1) return specs[0] || ''
-  if (specs.length === 2) return `${specs[0]} and ${specs[1]}`
-  return `${specs.slice(0, -1).join(', ')}, and ${specs[specs.length - 1]}`
-}
-
-const profileAddons = computed(() => [...new Set(profileList.value.map(p => p.addon))].sort(compareProfileAddons))
-const addonProfiles = computed(() => {
-  if (!selectedAddon.value) return []
-  return profileList.value
-    .filter(p => p.addon === selectedAddon.value)
-    .sort((a, b) => compareProfileNames(a.profile, b.profile))
-})
-const selectedProfile = computed(() => {
-  if (!selectedProfileId.value) return null
-  return profileList.value.find(p => p.id === Number(selectedProfileId.value)) ?? null
-})
-watch(() => selectedAddon.value, (addon, prev) => {
-  if (prev === undefined || addon === prev) return
-  const keep = addonProfiles.value.some(p => String(p.id) === selectedProfileId.value)
-  if (!keep) selectedProfileId.value = addonProfiles.value[0]?.id?.toString() || ''
-})
-const selectedWowup = computed(() => {
-  if (!selectedWowupName.value) return null
-  return wowupList.value.find(w => w.name === selectedWowupName.value) ?? null
-})
-
-const selectedWowupAddons = computed(() => {
-  const row = selectedWowup.value
-  if (!row) return [] as string[]
-  const full = wowupStrings.value[row.id]
-  return full ? parseWowupAddonNames(full) : (row.addonNames ?? [])
-})
-
-const wowupPacks = computed(() => {
-  return [...wowupList.value].sort((a, b) => {
-    if (a.name === b.name) return 0
-    if (a.name === 'Required') return -1
-    if (b.name === 'Required') return 1
-    return a.name.localeCompare(b.name)
+  const order = (name: string) => name === 'Required' ? 0 : 1
+  return Object.entries(keyed).sort(([a], [b]) => order(a) - order(b) || a.localeCompare(b)).map(([name, w]) => {
+    const full = strings.value[`wowup-${w.id}`]
+    const addons = full ? parseWowupAddonNames(full) : (w.addonNames ?? [])
+    const items = addons.map(raw => ({ label: displayAddonName(raw), img: addonThumbPath(addonIconForName(raw)) }))
+    return makeRow({
+      type: 'wowup',
+      id: w.id,
+      title: wowupLabel(name),
+      detail: items.map(i => i.label).join(', ') || 'WowUp pack',
+      copyName: wowupLabel(name),
+      img: '/addon-icons/magguuui.png',
+      icons: [],
+      items,
+      updatedAt: w.updatedAt ?? null,
+      length: w.stringLength || 0,
+      preview: w.preview || '',
+      link: { tab: 'wowup', pack: name },
+    }, addons)
   })
 })
+const rows = computed<Record<StringsTab, StringRow[]>>(() => ({ layouts: layoutRows.value, profiles: profileRows.value, wowup: wowupRows.value }))
 
-
-// Auto-select first item in each category (respect URL params)
-watch(profileAddons, (addons) => { if (addons.length && !selectedAddon.value) selectedAddon.value = addons[0] }, { immediate: true })
-watch(profileList, (list) => {
-  const wantedId = queryText(route.query.profile)
-  if (!wantedId) return
-  const match = list.find(p => String(p.id) === wantedId)
-  if (!match) return
-  selectedProfileId.value = wantedId
-  if (selectedAddon.value !== match.addon) selectedAddon.value = match.addon
-}, { immediate: true })
-watch(wowupList, (list) => {
-  if (!list.length) return
-  const wanted = queryText(route.query.pack)
-  if (selectedWowupName.value && list.some(w => w.name === selectedWowupName.value)) return
-  selectedWowupName.value = list.some(w => w.name === wanted) ? wanted : list[0].name
-}, { immediate: true })
-
-// Defaults (first class/spec, first addon, first pack) live in component
-// state only. The URL changes once the user actually picks something, so a
-// bare /strings never redirects and SSR/client render the same markup.
-const userPicked = ref(false)
-function pick(apply: () => void) {
-  userPicked.value = true
-  apply()
+const listStatus = computed(() => ({ layouts: layoutStatus, profiles: profileStatus, wowup: wowupStatus })[activeTab.value].value)
+function reload() {
+  void ({ layouts: refreshLayouts, profiles: refreshProfiles, wowup: refreshWowup })[activeTab.value]()
 }
 
-function syncUrl() {
-  if (!userPicked.value) return
-  const tab = activeTab.value === 'profiles' || activeTab.value === 'wowup' ? activeTab.value : 'layouts'
-  const query = queryFromStringsState({
-    tab,
-    className: selectedClass.value,
-    spec: selectedSpec.value,
-    addon: selectedAddon.value,
-    profileId: selectedProfileId.value,
-    pack: selectedWowupName.value,
-  })
-  const current: Record<string, string> = {}
-  for (const [key, value] of Object.entries(route.query)) {
-    const text = queryText(value)
-    if (text) current[key] = text
+const filter = ref('')
+function matching(tab: StringsTab): StringRow[] {
+  const words = filter.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  return words.length ? rows.value[tab].filter(r => words.every(w => r.search.includes(w))) : rows.value[tab]
+}
+
+// ─── Tab, open row and address ───────
+const activeTab = ref<StringsTab>(initialStringsTab(route.query))
+const visible = computed(() => matching(activeTab.value))
+const otherMatches = computed(() => TABS
+  .filter(t => t.value !== activeTab.value)
+  .map(t => ({ value: t.value, count: matching(t.value).length }))
+  .filter(t => t.count > 0))
+
+/**
+ * The row the address asks for. Derived, not watched: SSR does not re-run watchers after useFetch resolves, so a
+ * watcher-set row would be closed on the server and open in the browser (hydration mismatch).
+ */
+const linkQuery = shallowRef(route.query)
+const linkedKey = computed(() => {
+  const q = linkQuery.value
+  const list = rows.value[activeTab.value]
+  if (activeTab.value === 'profiles') {
+    const [id, addon] = [queryText(q.profile), queryText(q.addon)]
+    return (list.find(r => id && r.link.profileId === id) ?? list.find(r => addon && r.link.addon === addon))?.key ?? ''
   }
-  const keys = new Set([...Object.keys(current), ...Object.keys(query)])
-  const same = [...keys].every(key => current[key] === query[key])
-  if (!same) router.replace({ query })
-}
-watch([activeTab, selectedClass, selectedSpec, selectedAddon, selectedProfileId, selectedWowupName], syncUrl)
+  if (activeTab.value === 'wowup') return list.find(r => r.link.pack === queryText(q.pack))?.key ?? ''
+  const ofClass = list.filter(r => r.link.className && r.link.className === queryText(q.class))
+  return (ofClass.find(r => r.link.spec === queryText(q.spec)) ?? ofClass.find(r => !r.link.spec) ?? ofClass[0])?.key ?? ''
+})
+/** What the visitor opened or closed ('' = nothing). null: the address decides. */
+const picked = ref<string | null>(null)
+const openKey = computed(() => picked.value ?? linkedKey.value)
 
-function stringSizeLabel(len: number): string {
-  return `${len.toLocaleString('en-US')} characters`
+// The address changes only when the visitor picks something, so a bare /strings never redirects.
+let written = ''
+const signature = (query: Record<string, unknown>) => JSON.stringify(Object.entries(query).map(([k, v]) => [k, queryText(v)]).filter(([, v]) => v).sort())
+function writeAddress(link: Partial<StringsLinkState>) {
+  const query = queryFromStringsState({ tab: activeTab.value, className: '', spec: '', addon: '', profileId: '', pack: '', ...link })
+  written = signature(query)
+  if (written !== signature(route.query)) void router.replace({ query })
+}
+function selectTab(tab: StringsTab) {
+  if (tab === activeTab.value) return
+  activeTab.value = tab
+  picked.value = ''
+  writeAddress({})
+  void listToTop()
+}
+/** A new tab or filter while the bar is stuck: start at the first row instead of somewhere below the new, shorter list. */
+const panel = ref<HTMLElement | null>(null)
+async function listToTop() {
+  await nextTick()
+  if (panel.value && panel.value.getBoundingClientRect().top < 0) panel.value.scrollIntoView({ block: 'start', behavior: 'instant' })
+}
+watch(filter, listToTop)
+function toggleRow(row: StringRow) {
+  const opening = openKey.value !== row.key
+  picked.value = opening ? row.key : ''
+  writeAddress(opening ? row.link : {})
+  if (opening) void loadString(row)
+}
+function onTabKey(event: KeyboardEvent) {
+  const at = TABS.findIndex(t => t.value === activeTab.value)
+  const next = ({ ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: TABS.length - 1 } as Record<string, number>)[event.key]
+  if (next === undefined) return
+  event.preventDefault()
+  const tab = TABS[(next + TABS.length) % TABS.length]!.value
+  selectTab(tab)
+  document.getElementById(`tab-${tab}`)?.focus()
 }
 
+/** A link to one string brings its row into view, once, unless the visitor already moved on. */
+let revealed = false
+async function revealLinked() {
+  if (revealed || picked.value !== null || !linkedKey.value || route.hash) return
+  revealed = true
+  await nextTick()
+  requestAnimationFrame(() => {
+    const el = document.getElementById(`string-${linkedKey.value}`)
+    if (!el) return
+    const box = el.getBoundingClientRect()
+    if (box.top < 0 || box.bottom > window.innerHeight) el.scrollIntoView({ block: 'center', behavior: 'instant' })
+  })
+}
+// Another string picked in the site search while this page is open.
+watch(() => route.query, (query) => {
+  if (signature(query) === written) return
+  written = ''
+  filter.value = ''
+  activeTab.value = initialStringsTab(query)
+  linkQuery.value = query
+  picked.value = null
+  revealed = false
+  void revealLinked()
+})
+
+// ─── Strings: loaded one at a time ───
+const PREVIEW_LENGTH = 200
+const pending = new Map<string, Promise<string | null>>()
+
+async function fetchString(type: StringType, id: number): Promise<string | null> {
+  if (type === 'layout') return (await $fetch<{ data?: { importString?: string } }>(`/api/v1/layouts/${id}`)).data?.importString || null
+  if (type === 'profile') return (await $fetch<{ data?: { string?: string } }>(`/api/v1/profiles/${id}`)).data?.string || null
+  return (await $fetch<{ data?: { string?: string } }>(`/api/v1/wowup/${id}`)).data?.string || null
+}
+function loadString(row: StringRow): Promise<string | null> {
+  const cached = strings.value[row.key]
+  if (cached) return Promise.resolve(cached)
+  let job = pending.get(row.key)
+  if (!job) {
+    job = fetchString(row.type, row.id)
+      .then((text) => {
+        if (text) strings.value = { ...strings.value, [row.key]: text }
+        return text
+      })
+      .catch(() => null)
+      .finally(() => pending.delete(row.key))
+    pending.set(row.key, job)
+  }
+  return job
+}
+/** Pointer or focus on a copy button: fetch ahead, so the click copies at once (long strings are over 100 KB). */
+function preload(row: StringRow) {
+  void loadString(row)
+}
+function stringSize(row: StringRow): number {
+  return strings.value[row.key]?.length || row.length
+}
+function stringPreview(row: StringRow): string {
+  const text = strings.value[row.key] || row.preview
+  return failedKey.value === row.key ? text : text.slice(0, PREVIEW_LENGTH)
+}
+
+// ─── Copy ────────────────────────────
 const toast = useToast()
-const isMac = ref(false)
-function handleCopyShortcut(e: KeyboardEvent) {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
-    const selection = window.getSelection()?.toString()
-    if (selection && selection.length > 0) return
-    if (editModal.value) return
+const copiedKey = ref('')
+const busyKey = ref('')
+/** Row whose string could not reach the clipboard: it opens and shows the full string for copying by hand. */
+const failedKey = ref('')
+let copiedTimer: ReturnType<typeof setTimeout> | undefined
 
-    e.preventDefault()
-    if (activeTab.value === 'layouts' && selectedLayout.value) copyLayout()
-    else if (activeTab.value === 'profiles' && selectedProfile.value) copyProfile()
-    else if (activeTab.value === 'wowup' && selectedWowup.value) copyWowup()
+async function copyRow(row: StringRow) {
+  busyKey.value = row.key
+  const text = await loadString(row)
+  if (busyKey.value === row.key) busyKey.value = ''
+  if (!text) {
+    toast.add({ title: 'Could not copy: the string did not load. Please try again.', color: 'error' })
+    return
   }
+  if (!(await copyTextToClipboard(text))) {
+    failedKey.value = row.key
+    if (openKey.value !== row.key) toggleRow(row)
+    return
+  }
+  failedKey.value = ''
+  copiedKey.value = row.key
+  trackCopy(row.type, row.id)
+  clearTimeout(copiedTimer)
+  copiedTimer = setTimeout(() => { copiedKey.value = '' }, 2000)
+}
+
+const isMac = ref(false)
+/** Ctrl/Cmd+C copies the open row, unless text is selected or the visitor is typing. */
+function handleCopyShortcut(e: KeyboardEvent) {
+  if (!(e.ctrlKey || e.metaKey) || e.key !== 'c' || editModal.value) return
+  if (window.getSelection()?.toString() || (e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return
+  const row = visible.value.find(r => r.key === openKey.value)
+  if (!row) return
+  e.preventDefault()
+  void copyRow(row)
 }
 
 onMounted(() => {
   isMac.value = navigator.platform.toUpperCase().includes('MAC')
   window.addEventListener('keydown', handleCopyShortcut)
+  watch(linkedKey, revealLinked, { immediate: true })
 })
-
 onUnmounted(() => {
   window.removeEventListener('keydown', handleCopyShortcut)
+  clearTimeout(copiedTimer)
 })
-
-async function doCopy(text: string): Promise<boolean> {
-  const ok = await copyTextToClipboard(text)
-  if (!ok) toast.add({ title: 'Could not copy. Select the string and copy it manually.', color: 'error' })
-  return ok
-}
-
-function profilePreview(row: PublicProfile | null): string {
-  if (!row) return ''
-  return (profileStrings.value[row.id] || row.preview || '').substring(0, 200)
-}
-function profileShowsEllipsis(row: PublicProfile | null): boolean {
-  if (!row) return false
-  const full = profileStrings.value[row.id]
-  if (full) return full.length > 200
-  return (row.stringLength || 0) > 200
-}
-function profileSize(row: PublicProfile | null): number {
-  if (!row) return 0
-  const full = profileStrings.value[row.id]
-  if (full) return full.length
-  return row.stringLength || 0
-}
-function layoutPreview(row: PublicLayout | null): string {
-  if (!row) return ''
-  return (layoutStrings.value[row.id] || row.preview || '').substring(0, 200)
-}
-function layoutShowsEllipsis(row: PublicLayout | null): boolean {
-  if (!row) return false
-  const full = layoutStrings.value[row.id]
-  if (full) return full.length > 200
-  return (row.importLength || 0) > 200
-}
-function layoutSize(row: PublicLayout | null): number {
-  if (!row) return 0
-  const full = layoutStrings.value[row.id]
-  if (full) return full.length
-  return row.importLength || 0
-}
-
-async function loadProfileString(id: number): Promise<string | null> {
-  const cached = profileStrings.value[id]
-  if (cached) return cached
-  try {
-    const res = await $fetch<{ data?: { string?: string } }>(`/api/v1/profiles/${id}`)
-    const text = res.data?.string
-    if (!text) return null
-    profileStrings.value = { ...profileStrings.value, [id]: text }
-    return text
-  } catch {
-    return null
-  }
-}
-async function loadLayoutString(id: number): Promise<string | null> {
-  const cached = layoutStrings.value[id]
-  if (cached) return cached
-  try {
-    const res = await $fetch<{ data?: { importString?: string } }>(`/api/v1/layouts/${id}`)
-    const text = res.data?.importString
-    if (!text) return null
-    layoutStrings.value = { ...layoutStrings.value, [id]: text }
-    return text
-  } catch {
-    return null
-  }
-}
-
-async function loadWowupString(id: number): Promise<string | null> {
-  const cached = wowupStrings.value[id]
-  if (cached) return cached
-  try {
-    const res = await $fetch<{ data?: { string?: string } }>(`/api/v1/wowup/${id}`)
-    const text = res.data?.string
-    if (!text) return null
-    wowupStrings.value = { ...wowupStrings.value, [id]: text }
-    return text
-  } catch {
-    return null
-  }
-}
-
-watch(selectedProfile, (row) => {
-  if (!import.meta.client || !row || profileStrings.value[row.id]) return
-  void loadProfileString(row.id)
-})
-watch(selectedLayout, (row) => {
-  if (!import.meta.client || !row || layoutStrings.value[row.id]) return
-  void loadLayoutString(row.id)
-})
-
-async function copyLayout() {
-  const row = selectedLayout.value
-  if (!row) return
-  const text = await loadLayoutString(row.id)
-  if (!text) {
-    toast.add({ title: 'Could not copy', color: 'error' })
-    return
-  }
-  if (!(await doCopy(text))) return
-  layoutCopied.value = true
-  toast.add({ title: 'Copied', icon: 'i-heroicons-check-circle', color: 'success', duration: 2000 })
-  trackCopy('layout', row.id)
-  setTimeout(() => { layoutCopied.value = false }, 2000)
-}
-async function copyProfile() {
-  const row = selectedProfile.value
-  if (!row) return
-  const text = await loadProfileString(row.id)
-  if (!text) {
-    toast.add({ title: 'Could not copy', color: 'error' })
-    return
-  }
-  if (!(await doCopy(text))) return
-  profileCopied.value = true
-  toast.add({ title: 'Copied', icon: 'i-heroicons-check-circle', color: 'success', duration: 2000 })
-  trackCopy('profile', row.id)
-  setTimeout(() => { profileCopied.value = false }, 2000)
-}
-async function copyWowup() {
-  const row = selectedWowup.value
-  if (!row) return
-  const text = await loadWowupString(row.id)
-  if (!text) {
-    toast.add({ title: 'Could not copy', color: 'error' })
-    return
-  }
-  if (!(await doCopy(text))) return
-  wowupCopied.value = true
-  toast.add({ title: 'Copied', icon: 'i-heroicons-check-circle', color: 'success', duration: 2000 })
-  trackCopy('wowup', row.id)
-  setTimeout(() => { wowupCopied.value = false }, 2000)
-}
 
 // ─── Inline Edit ─────────────────────
 const editModal = ref(false)
 const editSaving = ref(false)
-const editForm = reactive({ type: '' as 'profile' | 'wowup' | 'layout', id: 0, addon: '', profile: '', name: '', className: '', spec: '', string: '' })
+const editForm = reactive({ type: '' as '' | StringType, id: 0, addon: '', profile: '', name: '', className: '', spec: '', string: '' })
 
-async function editProfile(p: FlatProfile) {
-  const text = await loadProfileString(p.id)
+async function editRow(row: StringRow) {
+  const text = await loadString(row)
   if (!text) {
     toast.add({ title: 'Could not load string', color: 'error' })
     return
   }
-  Object.assign(editForm, { type: 'profile', id: p.id, addon: p.addon, profile: p.profile, string: text })
-  editModal.value = true
-}
-async function editWowup(w: FlatWowup) {
-  const text = await loadWowupString(w.id)
-  if (!text) {
-    toast.add({ title: 'Could not load string', color: 'error' })
-    return
-  }
-  Object.assign(editForm, { type: 'wowup', id: w.id, name: w.name, string: text })
-  editModal.value = true
-}
-async function editLayout(l: PublicLayout) {
-  const text = await loadLayoutString(l.id)
-  if (!text) {
-    toast.add({ title: 'Could not load string', color: 'error' })
-    return
-  }
-  Object.assign(editForm, { type: 'layout', id: l.id, className: l.className || '', spec: l.spec || '', string: text })
+  const profile = Object.values(profileData.value?.data ?? {}).flat().find(p => p.id === row.id)?.profile ?? ''
+  const spec = layoutData.value?.data?.find(l => l.id === row.id)?.spec ?? ''
+  Object.assign(editForm, {
+    type: row.type,
+    id: row.id,
+    addon: row.link.addon ?? '',
+    profile: row.type === 'profile' ? profile : '',
+    name: row.link.pack ?? '',
+    className: row.link.className ?? '',
+    spec: row.type === 'layout' ? spec : '',
+    string: text,
+  })
   editModal.value = true
 }
 
@@ -728,17 +596,15 @@ async function saveEdit() {
   try {
     if (editForm.type === 'profile') {
       await apiFetch(`/api/v1/admin/profiles/${editForm.id}`, { method: 'PUT', body: { addon: editForm.addon, profile: editForm.profile, string: editForm.string } })
-      profileStrings.value = { ...profileStrings.value, [editForm.id]: editForm.string }
-      await refreshProfiles()
     } else if (editForm.type === 'wowup') {
       await apiFetch(`/api/v1/admin/wowup/${editForm.id}`, { method: 'PUT', body: { name: editForm.name, string: editForm.string } })
-      wowupStrings.value = { ...wowupStrings.value, [editForm.id]: editForm.string }
-      await refreshWowup()
     } else if (editForm.type === 'layout') {
       await apiFetch(`/api/v1/admin/layouts/${editForm.id}`, { method: 'PUT', body: { className: editForm.className, spec: editForm.spec, importString: editForm.string } })
-      layoutStrings.value = { ...layoutStrings.value, [editForm.id]: editForm.string }
-      await refreshLayouts()
     }
+    strings.value = { ...strings.value, [`${editForm.type}-${editForm.id}`]: editForm.string }
+    if (editForm.type === 'profile') await refreshProfiles()
+    else if (editForm.type === 'wowup') await refreshWowup()
+    else if (editForm.type === 'layout') await refreshLayouts()
     editModal.value = false
   } catch { toast.add({ title: 'Error saving', color: 'error' }) }
   finally { editSaving.value = false }

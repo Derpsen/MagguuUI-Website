@@ -13,16 +13,25 @@
     </a>
 
     <!-- z-[70] while the mobile menu is open: the overlay (z-[65]) must not cover the logo and the close button. -->
+    <!-- Scrolls away: the sticky header stays exactly --mg-header-h tall for everybody. -->
+    <div v-if="isLoggedIn" style="background: var(--mg-surface-2)">
+      <div class="mg-container py-2 flex items-center justify-between gap-3 mg-small">
+        <p class="mg-muted">
+          Logged in as <strong class="font-semibold" style="color: var(--mg-fg)">{{ user?.username }}</strong>
+        </p>
+        <div class="flex items-center gap-4">
+          <NuxtLink to="/admin" style="color: var(--mg-accent-text)">Admin Panel</NuxtLink>
+          <button type="button" class="mg-muted hover:underline" @click="handleLogout">Logout</button>
+        </div>
+      </div>
+    </div>
+
     <header class="mg-header" :class="mobileOpen ? 'z-[70]' : 'z-50'">
       <div class="mg-container mg-header__row">
         <NuxtLink to="/" class="mg-wordmark shrink-0">
-          <img src="/favicon-32.png" alt="" width="24" height="24" class="w-6 h-6" />
-          <span>Magguu<span class="mg-wordmark__ui">UI</span></span>
+          <img src="/icon-192.png" alt="" width="30" height="30" />
+          <span>MagguuUI</span>
         </NuxtLink>
-
-        <nav class="mg-segment hidden xl:inline-flex shrink-0" aria-label="Product" data-testid="product-switch">
-          <NuxtLink v-for="p in PRODUCT_SWITCH" :key="p.product" :to="p.to" :aria-current="product === p.product ? 'page' : undefined" :data-product="p.product">{{ p.label }}</NuxtLink>
-        </nav>
 
         <nav class="mg-nav hidden xl:flex" aria-label="Primary">
           <NuxtLink
@@ -35,6 +44,9 @@
         </nav>
 
         <div class="ml-auto flex items-center gap-1 sm:gap-2 shrink-0">
+          <nav class="mg-segment hidden xl:inline-flex shrink-0 mr-2" aria-label="Product" data-testid="product-switch">
+          <NuxtLink v-for="p in PRODUCT_SWITCH" :key="p.product" :to="p.to" :aria-current="product === p.product ? 'page' : undefined" :data-product="p.product">{{ p.label }}</NuxtLink>
+        </nav>
           <button
             type="button"
             class="mg-icon-btn"
@@ -57,9 +69,8 @@
             <UIcon v-if="isDark" name="i-heroicons-sun" class="w-[18px] h-[18px]" />
             <UIcon v-else name="i-heroicons-moon" class="w-[18px] h-[18px]" />
           </button>
-          <NuxtLink v-if="isLoggedIn" to="/admin" class="mg-nav-link hidden sm:inline-flex">Admin</NuxtLink>
-          <NuxtLink v-else to="/admin/login" class="mg-nav-link hidden sm:inline-flex">Login</NuxtLink>
-          <NuxtLink v-if="primaryAction" :to="primaryAction.to" data-cta="header-setup" class="mg-btn mg-btn--primary mg-btn--sm hidden sm:inline-flex">
+          <NuxtLink v-if="isLoggedIn" to="/admin" class="mg-nav-link hidden sm:inline-flex px-2">Admin</NuxtLink>
+          <NuxtLink v-if="primaryAction" :to="primaryAction.to" data-cta="header-setup" class="mg-btn mg-btn--secondary mg-btn--sm ml-1 hidden sm:inline-flex">
             {{ primaryAction.label }}
           </NuxtLink>
           <button
@@ -79,8 +90,8 @@
               <UIcon name="i-heroicons-bars-3" class="w-5 h-5" />
             </summary>
             <div class="mg-sheet mg-nojs-menu__panel">
-              <nav class="mg-segment grid grid-cols-2 w-full mb-3" aria-label="Product (menu)">
-                <NuxtLink v-for="p in PRODUCT_SWITCH" :key="p.product" :to="p.to" :aria-current="product === p.product ? 'page' : undefined" class="min-h-11 flex items-center justify-center">{{ p.label }}</NuxtLink>
+              <nav class="mg-segment w-full mb-2" aria-label="Product (menu)">
+                <NuxtLink v-for="p in PRODUCT_SWITCH" :key="p.product" :to="p.to" :aria-current="product === p.product ? 'page' : undefined" class="min-h-11">{{ p.label }}</NuxtLink>
               </nav>
               <nav aria-label="Site menu" class="grid">
                 <NuxtLink v-for="link in navLinks" :key="link.to" :to="link.to" class="mg-sheet-link" :aria-current="isActive(link.to) ? 'page' : undefined">{{ link.label }}</NuxtLink>
@@ -88,18 +99,6 @@
               <NuxtLink v-if="primaryAction" :to="primaryAction.to" class="mg-btn mg-btn--primary mg-btn--lg w-full mt-4">{{ primaryAction.label }}</NuxtLink>
             </div>
           </details>
-        </div>
-      </div>
-
-      <div v-if="isLoggedIn" class="border-t" style="border-color: var(--mg-line)">
-        <div class="mg-container py-2 flex items-center justify-between gap-3 text-xs">
-          <p class="mg-muted">
-            Logged in as <strong class="font-semibold" style="color: var(--mg-fg)">{{ user?.username }}</strong>
-          </p>
-          <div class="flex items-center gap-4">
-            <NuxtLink to="/admin" style="color: var(--mg-accent-text)">Admin Panel</NuxtLink>
-            <button type="button" class="mg-muted hover:underline" @click="handleLogout">Logout</button>
-          </div>
         </div>
       </div>
     </header>
@@ -121,9 +120,9 @@
 
         <div ref="mobileMenuPanel" class="absolute inset-x-3 top-16 max-h-[calc(100dvh-5rem)] overflow-y-auto">
           <div class="mg-sheet p-4">
-            <nav class="mg-segment grid grid-cols-2 w-full mb-3" aria-label="Product" data-testid="product-switch-mobile">
+            <nav class="mg-segment w-full mb-2" aria-label="Product" data-testid="product-switch-mobile">
               <NuxtLink v-for="p in PRODUCT_SWITCH" :key="p.product" :to="p.to" :aria-current="product === p.product ? 'page' : undefined" :data-product="p.product"
-                class="min-h-11 flex items-center justify-center"
+                class="min-h-11"
                 @click="mobileOpen = false">{{ p.label }}</NuxtLink>
             </nav>
             <div class="grid">
@@ -181,7 +180,6 @@
               </p>
             </div>
             <span class="mg-badge shrink-0 hidden sm:inline-flex" :class="maintenanceMode ? '' : 'mg-badge--accent'">
-              <span class="inline-block w-1.5 h-1.5 rounded-full" :style="{ background: maintenanceMode ? 'var(--mg-warn)' : 'var(--mg-accent)' }" />
               {{ siteStatusLabel }}
             </span>
           </div>
@@ -196,15 +194,15 @@
       <LazyAdBanner placement="footer" />
     </div>
 
-    <footer class="mg-footer mt-16 sm:mt-24">
-      <div class="mg-container py-10 sm:py-14">
-        <div class="grid gap-10 md:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))]">
+    <footer class="mg-footer mt-12 sm:mt-20">
+      <div class="mg-container py-10 sm:py-12">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] [&>div]:col-span-2 md:[&>div]:col-span-1">
           <div>
             <NuxtLink to="/" class="mg-wordmark" aria-label="MagguuUI home">
-              <img src="/favicon-32.png" alt="" width="24" height="24" class="w-6 h-6" />
+              <img src="/icon-192.png" alt="" width="30" height="30" loading="lazy" />
               <span>{{ siteName }}</span>
             </NuxtLink>
-            <p class="mt-3 max-w-xs text-sm leading-relaxed mg-muted">Ellesmere setup for WoW Retail.</p>
+            <p class="mt-3 max-w-xs mg-muted">An EllesmereUI setup for World of Warcraft.</p>
             <div class="mt-4 flex items-center gap-1 -ml-2">
               <a v-if="socialLinks.github" :href="socialLinks.github" target="_blank" rel="noopener noreferrer"
                 class="mg-icon-btn" title="GitHub" aria-label="GitHub">
@@ -222,7 +220,7 @@
           </div>
 
           <nav v-for="group in footerGroups" :key="group.title" :aria-label="`Footer: ${group.title}`">
-            <p class="mg-kicker mb-3">{{ group.title }}</p>
+            <p class="mg-kicker mb-1.5">{{ group.title }}</p>
             <ul class="mg-footer-list">
               <li v-for="link in group.links" :key="link.label">
                 <NuxtLink v-if="link.to" :to="link.to">{{ link.label }}</NuxtLink>
@@ -247,10 +245,9 @@
           </nav>
         </div>
 
-        <div class="mt-10 pt-6 border-t" style="border-color: var(--mg-line)">
-          <p class="text-xs mg-subtle">
-            &copy; {{ new Date().getFullYear() }} {{ siteName }} &mdash; All rights reserved.
-          </p>
+        <div class="mt-10 flex flex-wrap items-center gap-x-6 gap-y-1 mg-small">
+          <p class="mg-subtle">&copy; {{ new Date().getFullYear() }} {{ siteName }}</p>
+          <NuxtLink v-if="!isLoggedIn" to="/admin/login">Admin login</NuxtLink>
         </div>
       </div>
     </footer>

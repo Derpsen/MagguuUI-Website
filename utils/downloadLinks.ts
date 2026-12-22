@@ -2,6 +2,9 @@ import { SITE_SETTINGS_DEFAULTS, WAGO_ADDON_URL, WOWINTERFACE_ADDON_URL } from '
 
 export interface DownloadLink { id: 'curseforge' | 'wago' | 'wowinterface', label: string, href: string }
 
+/** EllesmereUI, the addon MagguuUI needs (same page as its row in the addon catalogue). */
+export const ELLESMEREUI_URL = 'https://www.curseforge.com/wow/addons/ellesmereui'
+
 /** The three real MagguuUI download pages. CurseForge follows the admin setting, the other two are fixed. */
 export function retailDownloadLinks(curseforgeSetting?: string | null): DownloadLink[] {
   return [

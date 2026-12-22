@@ -43,9 +43,9 @@ test.describe('security + cache headers', () => {
 test.describe('homepage screenshots', () => {
   test('serve AVIF/WebP srcsets', async ({ page }) => {
     await page.goto('/')
-    // HUD sits in the hero, Edit Mode and Setup in the "In game" section.
+    // HUD fills the hero, Setup sits next to the install steps.
     const sources = page.locator('main picture source[type="image/avif"]')
-    await expect(sources).toHaveCount(3)
+    await expect(sources).toHaveCount(2)
     await expect(sources.first()).toHaveAttribute('srcset', /hud-800\.avif 800w/)
     const avif = await page.request.get('/screenshots/hud-1280.avif')
     expect(avif.ok()).toBe(true)
@@ -76,6 +76,6 @@ test.describe('lazy import strings', () => {
     await page.getByRole('button', { name: /Copy string/ }).first().click()
     const res = await one
     expect(res.ok()).toBe(true)
-    await expect(page.getByRole('button', { name: /Copied/ }).first()).toBeVisible()
+    await expect(page.getByRole('button', { name: /Copy string/ }).first()).toHaveText('Copied')
   })
 })

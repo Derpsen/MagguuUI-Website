@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { hydrated } from './support/hydrated'
 
-/** Redesign PR 3: Guide, Strings and Addons. Real boxes (overflow-x: clip hides overflow from scrollWidth) and the late-font swap. */
+/** Guide, Strings and Addons. Real boxes (overflow-x: clip hides overflow from scrollWidth) and the late-font swap. */
 const PAGES = [
   { path: '/guide', ready: 'ol.guide-steps' },
   { path: '/strings', ready: '[role="tablist"]' },
@@ -24,6 +24,7 @@ for (const { path, ready } of PAGES) {
             const r = el.getBoundingClientRect()
             if (r.width === 0 && r.height === 0) continue
             if (r.width <= 1 && r.height <= 1) continue // sr-only
+            if (el.closest('.guide-shot .shot-trigger') && !el.matches('.shot-trigger')) continue // zoomed picture, cropped by its button on purpose
             if (r.right > vw + 0.5 || r.left < -0.5) {
               const cls = (el.getAttribute('class') || '').split(/\s+/).slice(0, 2).join('.')
               out.push(`${el.tagName.toLowerCase()}${cls ? '.' + cls : ''} ${Math.round(r.left)}..${Math.round(r.right)}`)
@@ -54,7 +55,7 @@ for (const { path } of PAGES) {
       await page.waitForFunction(() => { const el = document.querySelector('h1'); return !!el && getComputedStyle(el).fontWeight === '800' })
       const probe = () => page.evaluate(() => {
         const h1 = document.querySelector('h1')!.getBoundingClientRect()
-        const lead = document.querySelector('.setup-head__lead')!.getBoundingClientRect()
+        const lead = document.querySelector('main .mg-lead')!.getBoundingClientRect()
         return { h1Height: Math.round(h1.height), leadHeight: Math.round(lead.height), h1ToLead: Math.round(lead.top - h1.top) }
       })
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -70,12 +71,12 @@ for (const { path } of PAGES) {
   })
 }
 
-test('the font preload set follows the route: public pages preload five faces, the admin login three', async ({ page }) => {
+test('the font preload set follows the route: public pages preload four faces, the admin login three', async ({ page }) => {
   const preloads = async (path: string) => {
     await page.goto(path)
     return page.evaluate(() => Array.from(document.querySelectorAll('link[rel="preload"][as="font"]')).map(l => (l as HTMLLinkElement).href))
   }
-  expect(await preloads('/guide')).toHaveLength(5)
-  expect(await preloads('/addons')).toHaveLength(5)
+  expect(await preloads('/guide')).toHaveLength(4)
+  expect(await preloads('/addons')).toHaveLength(4)
   expect(await preloads('/admin/login')).toHaveLength(3)
 })

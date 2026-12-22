@@ -10,13 +10,15 @@ import { retentionDays } from './settingNumber'
 export type PageCopyDefaults = Record<string, Record<string, string>>
 
 /** Home heading line 2: what you get, not what it is. */
-export const HOME_HERO_TITLE2_DEFAULT = 'Full UI setup in one click.'
+export const HOME_HERO_TITLE2_DEFAULT = 'One click, and your screen looks like this.'
+
+export const HOME_HERO_DESCRIPTION_DEFAULT = 'MagguuUI sets up EllesmereUI and the addons around it: frames, cooldowns, action bars and boss timers. Built for WoW Retail at 4K.'
 
 export const HOME_HERO_EXTRA_DEFAULTS = {
-  eyebrow: 'WoW Retail · EllesmereUI',
-  step_1: 'Download EllesmereUI and MagguuUI from CurseForge, Wago, or WoWInterface.',
-  step_2: 'Open <code>/mui</code>.',
-  step_3: 'Run <strong>Apply Magguu profiles</strong>.',
+  eyebrow: 'Free for WoW Retail',
+  step_1: 'Install EllesmereUI and MagguuUI.',
+  step_2: 'In game, type <code>/mui</code>.',
+  step_3: 'Press <strong>Apply Magguu profiles</strong>. Addons you do not have are skipped.',
 } as const
 
 export const ABOUT_DEFAULTS: PageCopyDefaults = {

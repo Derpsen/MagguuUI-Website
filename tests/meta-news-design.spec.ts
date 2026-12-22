@@ -7,7 +7,7 @@ import { hydrated } from './support/hydrated'
  * from scrollWidth), axe in both themes, and no heading/lead movement while the late woff2 files arrive.
  */
 const PAGES = [
-  { path: '/news', ready: 'ul.divide-y' },
+  { path: '/news', ready: '.news-list' },
   { path: '/news/midnight-season-2-mythic-plus-pool', ready: '.news-body' },
 ]
 

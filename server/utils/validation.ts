@@ -175,13 +175,6 @@ export const contentDraftPagesSchema = z.object({
   pages: z.array(draftPageSchema).min(1).max(10),
 })
 
-// ─── API Keys ─────────────────────────────────────
-
-export const apiKeyCreateSchema = z.object({
-  name: z.string().min(1).max(200),
-  permissions: z.enum(['read', 'write', 'admin']).optional(),
-})
-
 // ─── Field Definitions ────────────────────────────
 
 export const fieldDefinitionCreateSchema = z.object({

@@ -16,8 +16,8 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 
 function enforceSameOrigin(event: Parameters<Parameters<typeof defineEventHandler>[0]>[0]) {
   const origin = getHeader(event, 'origin')
-  // Server-to-server callers (API key flows, curl) typically omit Origin —
-  // they're still gated by the JWT/API-key check downstream. Only mismatched
+  // Server-to-server callers (curl, scripts) typically omit Origin —
+  // they're still gated by the JWT check downstream. Only mismatched
   // Origin headers are rejected here.
   if (!origin) return
 

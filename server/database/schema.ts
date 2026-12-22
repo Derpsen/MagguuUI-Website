@@ -286,7 +286,8 @@ export const webauthnChallenges = sqliteTable('webauthn_challenges', {
 }))
 
 // ─── API Keys ──────────────────────────────────────
-// Keys for external access (GitHub Actions, sync scripts)
+// Unused since 2026-12-22: the admin page and its routes are gone, and nothing ever checked these keys.
+// Keep the definition: without it `drizzle-kit push` would drop the table and its rows.
 
 export const apiKeys = sqliteTable('api_keys', {
   id: integer('id').primaryKey({ autoIncrement: true }),

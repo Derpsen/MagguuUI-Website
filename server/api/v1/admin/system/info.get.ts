@@ -32,7 +32,7 @@ export default defineEventHandler(async (event) => {
   const ALLOWED_TABLES = [
     'profiles', 'wowup_strings', 'character_layouts', 'changelogs',
     'users', 'sessions', 'login_attempts', 'passkeys', 'activity_log',
-    'api_keys', 'page_views', 'copy_events',
+    'page_views', 'copy_events',
   ] as const
 
   const safeTableCount = (table: string): number => {
@@ -52,7 +52,6 @@ export default defineEventHandler(async (event) => {
     loginAttempts: safeTableCount('login_attempts'),
     passkeys: safeTableCount('passkeys'),
     activityLog: safeTableCount('activity_log'),
-    apiKeys: safeTableCount('api_keys'),
     pageViews: safeTableCount('page_views'),
     copyEvents: safeTableCount('copy_events'),
   }

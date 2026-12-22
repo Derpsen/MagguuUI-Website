@@ -250,7 +250,6 @@ const typeOptions = [
   { label: "Addon", value: "addon" },
   { label: "FAQ", value: "faq" },
   { label: "User", value: "user" },
-  { label: "API Key", value: "api-key" },
   { label: "Field", value: "field" },
   { label: "Setting", value: "setting" },
 ]

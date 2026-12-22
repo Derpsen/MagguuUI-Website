@@ -20,7 +20,6 @@ interface LogOptions {
     | 'faq'
     | 'news'
     | 'user'
-    | 'api-key'
     | 'field'
     | 'setting'
   entityId?: number

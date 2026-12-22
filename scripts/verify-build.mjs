@@ -635,19 +635,6 @@ async function verifyAdminAuthFlow() {
 
   assertPrivateApiHeaders(statsResponse, '/api/v1/admin/stats')
 
-  const apiKeysResponse = await fetch(`${baseUrl}/api/v1/admin/api-keys`, {
-    headers: {
-      cookie: authCookie,
-    },
-  })
-  const apiKeysBody = await apiKeysResponse.json()
-
-  if (!apiKeysResponse.ok || !apiKeysBody?.success || !Array.isArray(apiKeysBody?.data)) {
-    fail(`Expected admin api keys lookup to succeed, got ${apiKeysResponse.status}`)
-  }
-
-  assertPrivateApiHeaders(apiKeysResponse, '/api/v1/admin/api-keys')
-
   const githubStatusResponse = await fetch(`${baseUrl}/api/v1/admin/github/status`, {
     headers: {
       cookie: authCookie,
@@ -961,7 +948,6 @@ async function verifyAdminAuthFlow() {
   console.log('[verify] /api/v1/admin/settings -> ' + adminSettingsResponse.status)
   console.log('[verify] /api/v1/admin/notifications -> ' + notificationsResponse.status)
   console.log('[verify] /api/v1/admin/stats -> ' + statsResponse.status)
-  console.log('[verify] /api/v1/admin/api-keys -> ' + apiKeysResponse.status)
   console.log('[verify] /api/v1/admin/github/status -> ' + githubStatusResponse.status)
   console.log('[verify] /api/v1/admin/content/home -> ' + contentResponse.status)
   console.log('[verify] /api/v1/admin/faqs -> ' + faqsAdminResponse.status)

@@ -196,14 +196,6 @@ const adminSections: AdminNavSection[] = [
         hint: 'Keep repo connectivity, release checks and import/export workflows in one quiet utility page.',
       },
       {
-        to: '/admin/system/api-keys',
-        label: 'API Keys',
-        heading: 'API Keys',
-        icon: 'i-heroicons-key',
-        description: 'External integration tokens for the public API.',
-        hint: 'Keep integrations narrow: name every key clearly and delete unused access fast.',
-      },
-      {
         to: '/admin/system/fields',
         label: 'Fields',
         heading: 'Custom Fields',

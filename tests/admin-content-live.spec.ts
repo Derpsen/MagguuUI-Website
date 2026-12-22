@@ -496,8 +496,8 @@ test.describe('admin command palette (Ctrl/Cmd+K)', () => {
 
   test('typing filters, arrows move the active option, Enter navigates', async () => {
     await page.keyboard.press('Control+k')
-    await box().fill('api keys')
-    await expect(page.getByRole('option').first()).toContainText('API Keys')
+    await box().fill('github sync')
+    await expect(page.getByRole('option').first()).toContainText('GitHub')
     const n = await page.getByRole('option').count()
     await expect(page.getByRole('status').filter({ hasText: 'result' })).toHaveText(`${n} ${n === 1 ? 'result' : 'results'}`)
     await box().fill('settings')

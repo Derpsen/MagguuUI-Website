@@ -6,7 +6,7 @@
  *  - page (default 1)
  *  - limit (default 25, max 100)
  *  - action (created|updated|deleted)
- *  - type (profile|wowup|layout|addon|changelog|content|faq|user|api-key|field|setting)
+ *  - type (profile|wowup|layout|addon|changelog|content|faq|user|field|setting)
  *  - dateFrom (ISO date string, e.g. "2026-01-01")
  *  - dateTo (ISO date string, e.g. "2026-02-19")
  *  - search (matches entity name or details)
@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
   // not listed here is silently dropped instead of returning unfiltered rows.
   const ALLOWED_TYPES = [
     'profile', 'wowup', 'layout', 'addon', 'changelog', 'content',
-    'faq', 'user', 'api-key', 'field', 'setting',
+    'faq', 'user', 'field', 'setting',
   ] as const
 
   // Build where conditions

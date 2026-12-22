@@ -308,3 +308,12 @@ test('settings: Ctrl+S saves the edit, and nothing is sent without one', async (
   expect(puts).toBe(2)
   await page.close()
 })
+
+test('visitor log and Web Vitals carry their own name in breadcrumb, tab and sidebar', async () => {
+  for (const [path, heading, name] of [['/admin/system/visitors', /^Visitors$/, 'Visitor log'], ['/admin/system/vitals', /^Web Vitals$/, 'Web Vitals']] as const) {
+    const page = await open(path, heading)
+    await expect(page.getByTestId('admin-breadcrumb-current')).toHaveText(name)
+    await expect(page.locator('aside').getByRole('link', { name, exact: true })).toBeVisible()
+    await page.close()
+  }
+})

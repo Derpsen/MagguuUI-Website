@@ -380,7 +380,6 @@ function formatDateFull(value: string | number | null) {
 }
 
 // CRUD
-const route = useRoute()
 
 async function load() {
   loading.value = true
@@ -389,10 +388,8 @@ async function load() {
   finally { loading.value = false }
 }
 
-onMounted(() => {
-  load()
-  if (route.query.action === "create") nextTick(() => openCreate())
-})
+onMounted(load)
+useCreateAction(openCreate)
 
 function openCreate() {
   editing.value = null

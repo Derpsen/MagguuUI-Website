@@ -272,7 +272,7 @@ async function load() {
     if (form.utm.trim()) keep.utm = form.utm.trim()
     if (form.visitor) keep.visitor = form.visitor
     if (pageNo.value > 1) keep.p = String(pageNo.value)
-    // The admin layout keys its content by route.fullPath, so router.replace would remount this page and drop what is being typed.
+    // Shareable URL without a router navigation: the filter form is the source of truth, not the query.
     window.history.replaceState(window.history.state, '', `${route.path}?${new URLSearchParams(keep).toString()}`)
   } catch {
     error.value = 'The visitor list could not be loaded.'

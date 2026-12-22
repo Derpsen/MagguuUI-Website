@@ -298,8 +298,6 @@ async function loadTraffic() {
   traffic.value = null
   traffic.value = await apiFetch<TrafficReport>(`/api/v1/admin/stats/traffic?days=${range.value}`)
 }
-const route = useRoute()
-const router = useRouter()
 const loading = ref(true)
 const stats = ref<StatsData | null>(null)
 const tabs: Array<{ id: TabId; label: string }> = [
@@ -309,17 +307,7 @@ const tabs: Array<{ id: TabId; label: string }> = [
   { id: 'routes', label: 'Routes' },
   { id: 'api', label: 'API' },
 ]
-const validTabs = tabs.map(t => t.id) as string[]
-const activeTab = ref<TabId>(validTabs.includes(route.query.tab as string) ? route.query.tab as TabId : 'overview')
-
-watch(activeTab, (tab) => {
-  if (route.query.tab === tab) return
-  router.replace({ query: { ...route.query, tab } })
-})
-
-watch(() => route.query.tab, (tab) => {
-  if (validTabs.includes(tab as string)) activeTab.value = tab as TabId
-})
+const activeTab = useRouteTab<TabId>(tabs.map(t => t.id), 'overview')
 
 const lastLoaded = ref<Date | null>(null)
 const lastUpdatedText = ref('')

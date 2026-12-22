@@ -310,7 +310,8 @@
 
         <!-- Content -->
         <main class="admin-main min-h-[calc(100vh-88px)] px-6 py-6 bg-mg-bg">
-          <div :key="route.fullPath" class="mx-auto max-w-[1600px]">
+          <!-- Keyed by path, not fullPath: a tab or filter in the query must not remount the page and drop what was typed. -->
+          <div :key="route.path" class="mx-auto max-w-[1600px]">
             <slot />
           </div>
         </main>

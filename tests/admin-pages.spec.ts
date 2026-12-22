@@ -233,3 +233,58 @@ test('settings: edits show the save bar, Save stores them, Reset only touches th
     await page.close()
   }
 })
+
+test('query changes keep the page: unsaved settings survive a tab switch, the activity search keeps focus', async () => {
+  const page = await open('/admin/system/settings', /^Settings$/)
+  await page.getByPlaceholder('New update is live').fill(`Kept ${tag}`)
+  await page.getByRole('tab', { name: 'SEO & Links' }).click()
+  await expect(page).toHaveURL(/tab=seo/)
+  await expect(page.getByText('Unsaved changes')).toBeVisible()
+  await page.getByRole('tab', { name: 'General' }).click()
+  await expect(page.getByPlaceholder('New update is live')).toHaveValue(`Kept ${tag}`)
+  await page.close()
+
+  const log = await open('/admin/system/activity', /^Activity$/)
+  const search = log.getByPlaceholder('Search...')
+  await search.click()
+  await log.keyboard.type('ad')
+  await expect(log).toHaveURL(/search=ad/)
+  await log.keyboard.type('min')
+  await expect(log).toHaveURL(/search=admin/)
+  await expect(search).toBeFocused()
+  await expect(search).toHaveValue('admin')
+  await log.locator('aside').getByRole('button', { name: 'System' }).click()
+  await log.locator('aside').getByRole('link', { name: 'Activity', exact: true }).click()
+  await expect(search).toHaveValue('')
+  await log.close()
+})
+
+test('the palette action "New Update" opens the form again on a page that is already open', async () => {
+  const page = await open('/admin/content/changelog?action=create', /^Changelog$/)
+  await expect(dialog(page)).toContainText('New Entry')
+  await expect(page).toHaveURL(/\/admin\/content\/changelog$/)
+  await dialog(page).getByRole('button', { name: 'Cancel' }).click()
+  await expect(dialog(page)).toHaveCount(0)
+  await page.keyboard.press('Control+k')
+  await page.getByRole('combobox', { name: 'Search admin pages and actions' }).fill('New Update')
+  await page.keyboard.press('Enter')
+  // The palette is a dialog too and is still closing.
+  await expect(dialog(page).filter({ hasText: 'New Entry' })).toBeVisible()
+  await page.close()
+})
+
+test('users: the second role is one the API accepts', async () => {
+  const name = `${tag}viewer`
+  const page = await open('/admin/system/users', /^Users$/)
+  await page.getByRole('button', { name: 'New User' }).click()
+  await dialog(page).getByPlaceholder('admin').fill(name)
+  await dialog(page).locator('input[type="password"]').fill('Test-Password-1')
+  await dialog(page).getByRole('combobox').click()
+  await page.getByRole('option').nth(1).click()
+  await dialog(page).getByRole('button', { name: 'Create' }).click()
+  await expect(row(page, name)).toContainText('viewer')
+  const user = (await get<Array<{ id: number, username: string, role: string }>>('/api/v1/admin/users')).find(u => u.username === name)
+  expect(user?.role).toBe('viewer')
+  expect((await context.request.delete(`/api/v1/admin/users/${user!.id}`)).ok()).toBe(true)
+  await page.close()
+})

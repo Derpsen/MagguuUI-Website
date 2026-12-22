@@ -201,11 +201,8 @@ async function load() {
     loading.value = false
   }
 }
-const route = useRoute()
-onMounted(async () => {
-  await load()
-  if (route.query.action === 'create') openCreate()
-})
+onMounted(load)
+useCreateAction(openCreate)
 
 // ─── create / edit ─────────────────────────────────────────────────────
 

@@ -25,7 +25,6 @@ interface StringManagerConfig<T extends StringItem> {
 export function useStringManager<T extends StringItem = StringItem>(config: StringManagerConfig<T>) {
   const { apiFetch } = useApi()
   const toast = useToast()
-  const route = useRoute()
 
   // ---------------------------------------------------------------------------
   // State
@@ -277,12 +276,10 @@ export function useStringManager<T extends StringItem = StringItem>(config: Stri
   // ---------------------------------------------------------------------------
 
   function setupLifecycle() {
+    useCreateAction(openCreate)
     onMounted(() => {
       load()
       lastUpdatedTimer = setInterval(updateLastUpdatedText, 10000)
-      if (route.query.action === 'create') {
-        nextTick(() => openCreate())
-      }
     })
 
     onUnmounted(() => {

@@ -131,9 +131,7 @@ const pageTabs: Array<{ key: EditablePageKey, label: string, path: string }> = [
   { key: 'privacy', label: 'Privacy', path: '/privacy' },
 ]
 
-const route = useRoute()
-const initialPage = pageTabs.some(p => p.key === route.query.page) ? route.query.page as EditablePageKey : 'about'
-const page = ref<EditablePageKey>(initialPage)
+const page = useRouteTab<EditablePageKey>(pageTabs.map(p => p.key), 'about', 'page')
 const currentPath = computed(() => pageTabs.find(p => p.key === page.value)?.path || '')
 
 const loading = ref(true)

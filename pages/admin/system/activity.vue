@@ -381,6 +381,12 @@ function syncQueryParams() {
   router.replace({ query })
 }
 
+// Following the plain sidebar link while filters are set shows the unfiltered log again.
+const path = route.path
+watch(() => route.query, (query) => {
+  if (route.path === path && !Object.keys(query).length && (hasActiveFilters.value || page.value > 1)) { clearFilters(); page.value = 1 }
+})
+
 let searchTimeout: ReturnType<typeof setTimeout>
 
 watch(searchQuery, () => {

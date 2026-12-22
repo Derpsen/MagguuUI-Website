@@ -15,7 +15,7 @@
         <button
           v-for="f in filters" :key="f.value" type="button" role="tab" :aria-selected="filter === f.value"
           class="border-b-2 pb-1" :class="filter === f.value ? 'border-emerald-600 text-slate-950 dark:border-emerald-400 dark:text-white' : 'border-transparent text-slate-500 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white'"
-          :data-testid="`community-filter-${f.value}`" @click="setFilter(f.value)"
+          :data-testid="`community-filter-${f.value}`" @click="filter = f.value"
         >
           {{ f.label }}<span v-if="f.value !== 'all'" class="ml-1 font-mono text-xs">{{ counts[f.value as Status] }}</span>
         </button>
@@ -120,14 +120,12 @@ interface AdminPreset {
 
 const STATUS_LABEL: Record<Status, string> = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' }
 const toast = useToast()
-const route = useRoute()
 const { apiFetch } = useApi()
 
 const filters: Array<{ value: Filter, label: string }> = [
   { value: 'pending', label: 'Pending' }, { value: 'approved', label: 'Approved' }, { value: 'rejected', label: 'Rejected' }, { value: 'all', label: 'All' },
 ]
-const initial = String(route.query.status ?? 'pending')
-const filter = ref<Filter>((['pending', 'approved', 'rejected', 'all'].includes(initial) ? initial : 'pending') as Filter)
+const filter = useRouteTab<Filter>(['pending', 'approved', 'rejected', 'all'], 'pending', 'status')
 const items = ref<AdminPreset[]>([])
 const counts = ref<Record<Status, number>>({ pending: 0, approved: 0, rejected: 0 })
 const loading = ref(true)
@@ -152,7 +150,7 @@ async function load() {
   }
 }
 onMounted(load)
-function setFilter(v: Filter) { filter.value = v; loading.value = true; load() }
+watch(filter, () => { loading.value = true; load() })
 
 async function setStatus(p: AdminPreset, status: Status) {
   try {

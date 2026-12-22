@@ -48,7 +48,7 @@
           :class="activeTab === tab.id ? 'admin-segmented__button--active' : ''"
           role="tab"
           :aria-selected="activeTab === tab.id"
-          @click="switchTab(tab.id)"
+          @click="activeTab = tab.id"
         >
           <UIcon :name="tab.icon" class="h-4 w-4" />
           {{ tab.label }}
@@ -355,7 +355,6 @@ definePageMeta({ layout: "admin" })
 
 const toast = useToast()
 const { apiFetch } = useApi()
-const router = useRouter()
 
 const loading = ref(true)
 const saving = ref(false)
@@ -376,13 +375,7 @@ const versionLabel = computed(() => sysInfo.value?.app?.versionLabel || sysInfo.
 
 type TabId = 'general' | 'seo' | 'security' | 'ads' | 'data'
 
-const route = useRoute()
-const validTabs: TabId[] = ['general', 'seo', 'security', 'ads', 'data']
-const activeTab = ref<TabId>(validTabs.includes(route.query.tab as TabId) ? route.query.tab as TabId : 'general')
-
-watch(() => route.query.tab, (tab) => {
-  if (validTabs.includes(tab as TabId)) activeTab.value = tab as TabId
-})
+const activeTab = useRouteTab<TabId>(['general', 'seo', 'security', 'ads', 'data'], 'general')
 const tabs: Array<{ id: TabId; label: string; icon: string }> = [
   { id: 'general', label: 'General', icon: 'i-heroicons-cog-6-tooth' },
   { id: 'seo', label: 'SEO & Links', icon: 'i-heroicons-globe-alt' },
@@ -390,11 +383,6 @@ const tabs: Array<{ id: TabId; label: string; icon: string }> = [
   { id: 'ads', label: 'Ads', icon: 'i-heroicons-megaphone' },
   { id: 'data', label: 'Data & Backup', icon: 'i-heroicons-circle-stack' },
 ]
-
-function switchTab(tab: TabId) {
-  activeTab.value = tab
-  router.replace({ query: { ...route.query, tab } })
-}
 
 const statusCards = computed(() => [
   { label: "Version", value: versionLabel.value || "-", icon: "i-heroicons-server-stack", tone: "brand" as const, hint: "App version and live image SHA (GIT_SHA)" },
@@ -553,12 +541,5 @@ async function downloadBackup() {
 
 onMounted(load)
 
-onBeforeRouteLeave((_to, _from, next) => {
-  if (hasChanges.value) {
-    next(window.confirm("You have unsaved changes. Leave anyway?"))
-    return
-  }
-
-  next()
-})
+useUnsavedGuard(() => hasChanges.value)
 </script>

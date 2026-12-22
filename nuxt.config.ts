@@ -323,6 +323,7 @@ export default defineNuxtConfig({
       // that reload hit unrelated tests running in the other Playwright worker. No effect on the production build.
       optimizeDeps: {
         include: [
+          '@simplewebauthn/browser',
           '@tiptap/extension-link', '@tiptap/extension-text-align', '@tiptap/extension-underline',
           'echarts/core', 'echarts/charts', 'echarts/components', 'echarts/renderers', 'vue-echarts',
         ],

@@ -104,6 +104,12 @@ describe('redaction', () => {
 })
 
 describe('diff', () => {
+  it('does not invent lines on the missing side of a snapshot', () => {
+    assert.deepEqual(diffSnapshots(null, { title: 'New' })[0]?.lines, [{ type: 'add', text: 'New' }])
+    assert.deepEqual(diffSnapshots({ title: 'Old' }, null)[0]?.lines, [{ type: 'del', text: 'Old' }])
+    assert.deepEqual(auditLineDiff('a\n\nb', 'a\nb')[1], { type: 'del', text: '' })
+  })
+
   it('produces a line diff and field changes', () => {
     assert.deepEqual(auditLineDiff('a\nb\nc', 'a\nx\nc').map(l => `${l.type}:${l.text}`), ['same:a', 'del:b', 'add:x', 'same:c'])
     const changes = diffSnapshots({ title: 'Old', body: 'same', gone: 'x' }, { title: 'New', body: 'same', added: 'y' })

@@ -6,6 +6,13 @@ import { contrastRatio } from '../../utils/contrast'
 
 /** Redesign PR 5a: the admin shell sits on the `--mg-*` tokens (visual only; no auth, session or routing code). */
 const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
+
+it('uses bundled icons for loading and closing', () => {
+  const config = read('app.config.ts')
+  assert.match(config, /loading: 'i-heroicons-arrow-path'/)
+  assert.match(config, /close: 'i-heroicons-x-mark'/)
+})
+
 const tokens = read('assets/css/tokens.css')
 const admin = read('assets/css/admin.css')
 const layout = read('components/admin/shell/Header.vue') + read('components/admin/shell/Sidebar.vue') + read('components/admin/shell/Notifications.vue') + read('layouts/admin.vue')

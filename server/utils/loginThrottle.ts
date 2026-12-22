@@ -35,7 +35,8 @@ export function recordLoginFailure(key: string, cfg: BackoffConfig, now = Date.n
     upsertStmt.run(key, next.failures, next.lastFailureAt, next.blockedUntil, now)
     return next
   })
-  return tx()
+  // As in checkRateLimit, acquire the writer before reading the previous count.
+  return tx.immediate()
 }
 
 export function clearLoginFailures(key: string) {

@@ -75,6 +75,14 @@ describe('sign-in attempts: address and user agent do not outlive 24 hours (Priv
     assert.equal(detectSuspiciousLogin(sqlite, { ...other, username: 'nobody' }, NOW).reason, 'new_device')
   })
 
+  it('reserves the SQLite writer before reading counters on both login paths', async () => {
+    const { readFileSync } = await import('node:fs')
+    for (const file of ['rateLimit', 'loginThrottle']) {
+      const src = readFileSync(new URL(`../../server/utils/${file}.ts`, import.meta.url), 'utf8')
+      assert.match(src, /const (\w+) = sqlite\.transaction\([\s\S]*?\b\1\.immediate\(\)/, file)
+    }
+  })
+
   it('the account lock and the throttles do not read login_attempts (no auth behaviour depends on the scrubbed columns)', async () => {
     const { readFileSync } = await import('node:fs')
     for (const f of ['server/utils/loginThrottle.ts', 'server/utils/loginBackoff.ts']) {

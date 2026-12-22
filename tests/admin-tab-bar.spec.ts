@@ -100,6 +100,11 @@ for (const { width, theme } of cases) {
         await expect(page.getByTestId('admin-tab-fade-left')).toBeVisible()
       }
       await revealCommunity(page)
+      const picker = page.getByRole('combobox', { name: 'Switch open page' })
+      await expect(picker).toHaveValue('/admin/strings/community')
+      await picker.selectOption('/admin/system/activity')
+      await expect(page).toHaveURL(/\/admin\/system\/activity$/)
+      await expect(page.getByTestId('admin-tab').filter({ hasText: 'Activity' })).toBeInViewport({ ratio: 1 })
     } finally {
       await page.close()
     }

@@ -31,6 +31,8 @@ Report only to Buddy. Direct to `main`. Never force-push. Tags and `release.yml`
 
 ## Security / privacy
 
+- Rate-limit and login-failure counters use immediate SQLite transactions. In WAL mode a deferred read followed by a competing commit can fail on write with `SQLITE_BUSY_SNAPSHOT` despite `busy_timeout`.
+
 - Every admin handler starts with `requireAdminAccess` or `requireAdmin`. `canonicalRequestPath`: decode until stable, else 400 after 5 rounds. Private no-store headers before auth, including 401 (`admin-path-bypass.spec.ts`).
 - Login backs off; it does not set `isLocked`. IP: 5 free, then 30s doubling to 15 min, burst 20/min, reset 1h. Account: `LOGIN_ACCOUNT_BACKOFF` 10 / `max_login_attempts`, cap `lockout_duration_minutes`. Existing sessions stay. Both successes use `loginSuccess.ts`. Proton Pass is the passkey smoke; a desktop that cannot do Proton passkeys is not a failure. `@simplewebauthn/browser` 14. Sessions bind browser+OS. `/api/v1/auth/session` returns null, not 401. `login_attempts` drops IP/UA after 23h. `new_ip` uses only that window. WebAuthn needs both `NUXT_WEBAUTHN_RP_ID` and `NUXT_WEBAUTHN_ORIGIN`, or neither.
 - Trust forwarded IPs only from `NUXT_TRUSTED_PROXIES`. Default `loopback`. `private` is opt-in. Live `192.168.178.19`. br0 is LAN-reachable, so unpinned `private` allows spoofing. `anonymousRateKey` (IPv6 /64, daily salt). Never key the full IPv6. `rateLimitGroupKey` is /48 (IPv4 /24).

@@ -1,5 +1,9 @@
 export default defineAppConfig({
   ui: {
+    icons: {
+      loading: 'i-heroicons-arrow-path',
+      close: 'i-heroicons-x-mark',
+    },
     colors: {
       primary: 'brand',
       neutral: 'slate',

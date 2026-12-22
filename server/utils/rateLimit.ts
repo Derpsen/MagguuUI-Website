@@ -93,7 +93,8 @@ export function checkRateLimit(
     }
   })
 
-  run()
+  // Reserve the writer before SELECT: a competing WAL commit would invalidate the snapshot.
+  run.immediate()
   return result
 }
 

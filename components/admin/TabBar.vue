@@ -28,6 +28,14 @@ function scrollBehavior(): ScrollBehavior {
   return 'smooth'
 }
 
+function switchPage(event: Event) {
+  const picker = event.target as HTMLSelectElement
+  const target = picker.value
+  // Keep the current selection if a dirty form cancels navigation.
+  picker.value = route.path
+  void router.push(target)
+}
+
 function scrollTabs(dir: -1 | 1) {
   const el = scroller.value
   if (!el) return
@@ -153,7 +161,7 @@ watch(() => route.path, () => {
       <div
         ref="scroller"
         data-testid="admin-tab-scroller"
-        class="flex h-[38px] items-center overflow-x-auto overflow-y-hidden scrollbar-hide"
+        class="flex h-[38px] items-center overflow-x-auto overflow-y-hidden scrollbar-hide scroll-px-7"
         :class="[canScrollLeft ? 'pl-7' : '', canScrollRight ? 'pr-7' : '']"
         @scroll="updateOverflow"
       >
@@ -217,6 +225,22 @@ watch(() => route.path, () => {
         <UIcon name="i-heroicons-chevron-right" class="h-4 w-4" />
       </button>
     </div>
+
+    <label
+      v-if="canScrollLeft || canScrollRight"
+      class="relative flex h-full w-9 shrink-0 items-center justify-center border-l border-mg-line text-mg-fg-muted hover:text-mg-fg focus-within:ring-2 focus-within:ring-inset focus-within:ring-primary"
+      title="Switch open page"
+    >
+      <UIcon name="i-heroicons-chevron-down" class="size-4" />
+      <select
+        :value="route.path"
+        aria-label="Switch open page"
+        class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        @change="switchPage"
+      >
+        <option v-for="tab in tabs" :key="tab.path" :value="tab.path">{{ tab.label }}</option>
+      </select>
+    </label>
 
     <button
       v-if="tabs.some(t => !t.pinned)"

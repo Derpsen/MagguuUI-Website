@@ -20,8 +20,8 @@ const show = (v: unknown): string | null => {
 
 /** Line diff via LCS. Inputs are capped, so the O(n*m) table stays small. */
 export function auditLineDiff(before: string, after: string): AuditDiffLine[] {
-  const a = before.split('\n').slice(0, 400)
-  const b = after.split('\n').slice(0, 400)
+  const a = before ? before.split('\n').slice(0, 400) : []
+  const b = after ? after.split('\n').slice(0, 400) : []
   const dp: number[][] = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0))
   for (let i = a.length - 1; i >= 0; i--) {
     for (let j = b.length - 1; j >= 0; j--) {

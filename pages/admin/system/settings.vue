@@ -1,354 +1,84 @@
 <template>
-  <div class="space-y-6">
-    <AdminPageHeader
-      icon="i-heroicons-cog-6-tooth"
-      eyebrow="System"
-      title="Settings"
-      description="One place for site defaults, access rules and operational switches."
-    >
-      <template #meta>
-        <span v-if="versionLabel" class="admin-pill" data-testid="admin-settings-build">App {{ versionLabel }}</span>
+  <div class="admin-page">
+    <AdminPageHeader title="Settings" description="Site defaults, access rules and tracking.">
+      <template v-if="sysInfo" #meta>
+        <span v-if="versionLabel" data-testid="admin-settings-build">App {{ versionLabel }}</span>
+        <span v-if="sysInfo.app?.uptimeFormatted">Up {{ sysInfo.app.uptimeFormatted }}</span>
+        <span>Active sessions: {{ sysInfo.activeSessions || 0 }}</span>
       </template>
     </AdminPageHeader>
 
+    <p v-if="loading" class="admin-loading">Loading…</p>
+    <!-- No form without the stored values: saving it would overwrite them with the defaults. -->
+    <AdminEmptyState v-else-if="loadError" title="Could not load the settings" :description="loadError">
+      <template #actions><UButton color="neutral" variant="soft" @click="load">Try again</UButton></template>
+    </AdminEmptyState>
 
-    <AdminStickyBar :show="hasChanges" description="There are unsaved settings changes waiting to be applied.">
-      <template #actions>
-        <UButton icon="i-heroicons-check" :loading="saving" @click="save">
-          Save
-        </UButton>
-      </template>
-    </AdminStickyBar>
+    <div v-else>
+      <AdminTabs v-model="activeTab" :tabs="tabs" label="Settings sections" />
 
-    <AdminPanel v-if="loading" title="Settings" description="Loading site configuration." icon="i-heroicons-cog-6-tooth">
-      <div class="py-12 text-center">
-        <UIcon name="i-heroicons-arrow-path" class="mx-auto h-8 w-8 animate-spin text-blue-500" />
-      </div>
-    </AdminPanel>
+      <div class="admin-form">
+        <template v-if="activeTab === 'general'">
+          <AdminField label="Site name"><UInput v-model="form.site_name" :disabled="saving" placeholder="MagguuUI" /></AdminField>
+          <AdminField label="Description"><UInput v-model="form.site_description" :disabled="saving" placeholder="World of Warcraft UI Configuration" /></AdminField>
+          <AdminField label="Banner text" hint="Shown on every public page. Empty hides it."><UInput v-model="form.banner_text" :disabled="saving" placeholder="New update is live" /></AdminField>
+          <AdminField label="Contact email" hint="Used in the legal notice."><UInput v-model="form.contact_email" :disabled="saving" placeholder="contact@magguu.xyz" /></AdminField>
+          <AdminSwitch :model-value="form.maintenance_mode === 'true'" label="Maintenance mode" description="Shows a maintenance banner on the public site." :disabled="saving" @update:model-value="setFlag('maintenance_mode', $event)" />
+        </template>
 
-    <template v-else>
-      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <AdminMetricCard
-          v-for="card in statusCards"
-          :key="card.label"
-          :label="card.label"
-          :value="card.value"
-          :icon="card.icon"
-          :tone="card.tone"
-          :hint="card.hint"
-        />
-      </div>
+        <template v-else-if="activeTab === 'seo'">
+          <AdminField label="Meta title" :hint="`${form.meta_title?.length || 0}/70`" :over="(form.meta_title?.length || 0) > 70"><UInput v-model="form.meta_title" :disabled="saving" placeholder="MagguuUI - WoW UI Profiles" /></AdminField>
+          <AdminField label="Meta description" :hint="`${form.meta_description?.length || 0}/160`" :over="(form.meta_description?.length || 0) > 160"><UTextarea v-model="form.meta_description" :disabled="saving" :rows="3" placeholder="Standalone WoW Retail setup with optional addon integrations..." /></AdminField>
+          <AdminField label="OG image URL"><UInput v-model="form.og_image_url" :disabled="saving" placeholder="https://ui.magguu.xyz/og-image.png" /></AdminField>
+          <AdminField v-for="link in linkFields" :key="link.key" :label="`${link.label} link`">
+            <UInput v-model="form[link.key]" :disabled="saving" :placeholder="link.placeholder" />
+            <template v-if="form[link.key]" #hint><a :href="form[link.key]" target="_blank" rel="noopener" class="admin-textlink">Open {{ link.label }}</a></template>
+          </AdminField>
+        </template>
 
-      <div class="admin-segmented" role="tablist" aria-label="Settings sections">
-        <button
-          v-for="tab in tabs"
-          :key="tab.id"
-          type="button"
-          class="admin-segmented__button"
-          :class="activeTab === tab.id ? 'admin-segmented__button--active' : ''"
-          role="tab"
-          :aria-selected="activeTab === tab.id"
-          @click="activeTab = tab.id"
-        >
-          <UIcon :name="tab.icon" class="h-4 w-4" />
-          {{ tab.label }}
-        </button>
-      </div>
+        <template v-else-if="activeTab === 'security'">
+          <AdminField label="Session timeout"><USelect v-model="form.session_timeout_hours" aria-label="Session timeout" :items="sessionTimeoutOptions" value-key="value" :disabled="saving" /></AdminField>
+          <AdminField label="Max login attempts"><USelect v-model="form.max_login_attempts" aria-label="Max login attempts" :items="loginAttemptOptions" value-key="value" :disabled="saving" /></AdminField>
+          <AdminField
+            label="Max login delay"
+            :hint="`After ${form.max_login_attempts} failed attempts, password login for that account slows down (doubling delay, up to ${form.lockout_duration_minutes} minutes). Signed-in sessions stay valid.`"
+          >
+            <USelect v-model="form.lockout_duration_minutes" aria-label="Max login delay" :items="lockoutOptions" value-key="value" :disabled="saving" />
+          </AdminField>
+          <AdminSwitch :model-value="form.tracking_pageviews_enabled === 'true'" label="Page view tracking" description="Anonymous traffic collection for analytics." :disabled="saving" @update:model-value="setFlag('tracking_pageviews_enabled', $event)" />
+          <AdminSwitch :model-value="form.tracking_copyevents_enabled === 'true'" label="Copy tracking" description="Tracks string copy events for demand signals." :disabled="saving" @update:model-value="setFlag('tracking_copyevents_enabled', $event)" />
+        </template>
 
-      <div>
+        <template v-else-if="activeTab === 'ads'">
+          <AdminSwitch :model-value="form.adsense_enabled === 'true'" label="Enable ads" description="Show Google AdSense ads on public pages." :disabled="saving" @update:model-value="setFlag('adsense_enabled', $event)" />
+          <p v-if="form.adsense_enabled === 'true' && !form.adsense_publisher_id" class="admin-note admin-note--warn">Ads are enabled but no publisher ID is set. Ads won't show until a valid publisher ID is configured.</p>
+          <AdminField label="Publisher ID" hint="From your AdSense dashboard."><UInput v-model="form.adsense_publisher_id" :disabled="saving" placeholder="ca-pub-XXXXXXXXXXXXXXXX" /></AdminField>
+          <AdminField label="Header slot" hint="Above the main content on public pages."><UInput v-model="form.adsense_slot_header" :disabled="saving" placeholder="1234567890" /></AdminField>
+          <AdminField label="Content slot" hint="Between content sections, for example below strings and in guides."><UInput v-model="form.adsense_slot_content" :disabled="saving" placeholder="1234567890" /></AdminField>
+          <AdminField label="Footer slot" hint="Above the footer on all public pages."><UInput v-model="form.adsense_slot_footer" :disabled="saving" placeholder="1234567890" /></AdminField>
+        </template>
 
-      <!-- General Tab -->
-      <template v-if="activeTab === 'general'">
-        <AdminPanel title="Site Identity" description="Core public metadata and display options." icon="i-heroicons-globe-alt">
-          <div class="space-y-5">
-            <div class="admin-form-grid admin-form-grid--2">
-              <div class="admin-field">
-                <label class="admin-field__label">Site name</label>
-                <UInput v-model="form.site_name" :disabled="saving" placeholder="MagguuUI" />
-              </div>
-
-              <div class="admin-field">
-                <label class="admin-field__label">Description</label>
-                <UInput v-model="form.site_description" :disabled="saving" placeholder="World of Warcraft UI Configuration" />
-              </div>
-            </div>
-
-            <div class="admin-field">
-              <label class="admin-field__label">Banner text</label>
-              <UInput v-model="form.banner_text" :disabled="saving" placeholder="New update is live" />
-            </div>
-
-            <div v-if="form.banner_text" class="admin-inline-note">
-              <UIcon name="i-heroicons-megaphone" class="h-4 w-4 text-blue-500" />
-              <span class="text-sm text-slate-600 dark:text-slate-400">{{ form.banner_text }}</span>
-            </div>
-
-            <div class="admin-switch-row">
-              <div class="admin-switch-row__content">
-                <p class="admin-switch-row__title">Maintenance mode</p>
-                <p class="admin-switch-row__description">Shows a maintenance banner on the public site.</p>
-              </div>
-              <USwitch
-                aria-label="Maintenance mode"
-                :model-value="form.maintenance_mode === 'true'"
-                :disabled="saving"
-                @update:model-value="form.maintenance_mode = $event ? 'true' : 'false'"
-              />
-            </div>
-          </div>
-        </AdminPanel>
-
-        <AdminPanel title="Legal & Contact" description="Contact information for the legal notice." icon="i-heroicons-identification">
-          <div class="space-y-4">
-            <div class="admin-field">
-              <label class="admin-field__label">Contact email</label>
-              <UInput v-model="form.contact_email" :disabled="saving" placeholder="contact@magguu.xyz" />
-            </div>
-          </div>
-        </AdminPanel>
-      </template>
-
-      <!-- SEO & Links Tab -->
-      <template v-else-if="activeTab === 'seo'">
-        <AdminPanel title="SEO" description="Search engine and social sharing metadata." icon="i-heroicons-magnifying-glass">
-          <div class="space-y-4">
-            <div class="admin-field">
-              <label class="admin-field__label">Meta title</label>
-              <UInput v-model="form.meta_title" :disabled="saving" placeholder="MagguuUI - WoW UI Profiles" />
-              <p class="admin-field__hint" :class="counterClass(form.meta_title?.length || 0, 70)">
-                {{ form.meta_title?.length || 0 }}/70
-              </p>
-            </div>
-
-            <div class="admin-field">
-              <label class="admin-field__label">Meta description</label>
-              <UTextarea v-model="form.meta_description" :disabled="saving" :rows="3" placeholder="Standalone WoW Retail setup with optional addon integrations..." />
-              <p class="admin-field__hint" :class="counterClass(form.meta_description?.length || 0, 160)">
-                {{ form.meta_description?.length || 0 }}/160
-              </p>
-            </div>
-
-            <div class="admin-field">
-              <label class="admin-field__label">OG image URL</label>
-              <UInput v-model="form.og_image_url" :disabled="saving" placeholder="https://ui.magguu.xyz/og-image.png" />
-            </div>
-          </div>
-        </AdminPanel>
-
-        <AdminPanel title="Links" description="Outbound links shown in the public footer and about page." icon="i-heroicons-link">
-          <div class="space-y-3">
-            <div v-for="link in linkFields" :key="link.key" class="admin-field">
-              <label class="admin-field__label">{{ link.label }}</label>
-              <div class="flex items-center gap-2">
-                <UInput v-model="(form as Record<string, string>)[link.key]" :disabled="saving" :placeholder="link.placeholder" class="flex-1" />
-                <UButton
-                  v-if="(form as Record<string, string>)[link.key]"
-                  :href="(form as Record<string, string>)[link.key]"
-                  target="_blank"
-                  icon="i-heroicons-arrow-top-right-on-square"
-                  color="neutral"
-                  variant="ghost"
-                  size="sm"
-                />
-              </div>
-            </div>
-          </div>
-        </AdminPanel>
-      </template>
-
-      <!-- Security Tab -->
-      <template v-else-if="activeTab === 'security'">
-        <AdminPanel title="Access" description="Session, login and lockout defaults." icon="i-heroicons-shield-check">
-          <div class="space-y-4">
-            <div class="admin-field">
-              <label class="admin-field__label">Session timeout</label>
-              <USelect v-model="form.session_timeout_hours" aria-label="Session timeout" :items="sessionTimeoutOptions" value-key="value" :disabled="saving" />
-            </div>
-
-            <div class="admin-field">
-              <label class="admin-field__label">Max login attempts</label>
-              <USelect v-model="form.max_login_attempts" aria-label="Max login attempts" :items="loginAttemptOptions" value-key="value" :disabled="saving" />
-            </div>
-
-            <div class="admin-field">
-              <label class="admin-field__label">Max login delay</label>
-              <USelect v-model="form.lockout_duration_minutes" aria-label="Max login delay" :items="lockoutOptions" value-key="value" :disabled="saving" />
-            </div>
-
-            <div class="admin-inline-note">
-              <UIcon name="i-heroicons-information-circle" class="h-4 w-4 text-amber-500" />
-              <span class="text-sm text-slate-600 dark:text-slate-400">
-                After {{ form.max_login_attempts }} failed attempts, password login for that account slows down (doubling delay, up to {{ form.lockout_duration_minutes }} minutes). Signed-in sessions stay valid.
-              </span>
-            </div>
-          </div>
-        </AdminPanel>
-
-        <AdminPanel title="Tracking" description="Tracking and analytics should stay explicit." icon="i-heroicons-bolt">
-          <div class="space-y-3">
-            <div class="admin-switch-row">
-              <div class="admin-switch-row__content">
-                <p class="admin-switch-row__title">Page view tracking</p>
-                <p class="admin-switch-row__description">Anonymous traffic collection for analytics.</p>
-              </div>
-              <USwitch
-                aria-label="Page view tracking"
-                :model-value="form.tracking_pageviews_enabled === 'true'"
-                :disabled="saving"
-                @update:model-value="form.tracking_pageviews_enabled = $event ? 'true' : 'false'"
-              />
-            </div>
-
-            <div class="admin-switch-row">
-              <div class="admin-switch-row__content">
-                <p class="admin-switch-row__title">Copy tracking</p>
-                <p class="admin-switch-row__description">Tracks string copy events for demand signals.</p>
-              </div>
-              <USwitch
-                aria-label="Copy tracking"
-                :model-value="form.tracking_copyevents_enabled === 'true'"
-                :disabled="saving"
-                @update:model-value="form.tracking_copyevents_enabled = $event ? 'true' : 'false'"
-              />
-            </div>
-          </div>
-        </AdminPanel>
-      </template>
-
-      <!-- Ads Tab -->
-      <template v-else-if="activeTab === 'ads'">
-        <AdminPanel title="Google AdSense" description="Manage ad placements and revenue settings." icon="i-heroicons-megaphone">
-          <div class="space-y-5">
-            <div class="admin-switch-row">
-              <div class="admin-switch-row__content">
-                <p class="admin-switch-row__title">Enable ads</p>
-                <p class="admin-switch-row__description">Show Google AdSense ads on public pages.</p>
-              </div>
-              <USwitch
-                aria-label="Enable ads"
-                :model-value="form.adsense_enabled === 'true'"
-                :disabled="saving"
-                @update:model-value="form.adsense_enabled = $event ? 'true' : 'false'"
-              />
-            </div>
-
-            <div class="admin-field">
-              <label class="admin-field__label">Publisher ID</label>
-              <UInput v-model="form.adsense_publisher_id" :disabled="saving" placeholder="ca-pub-XXXXXXXXXXXXXXXX" />
-              <p class="admin-field__hint">Your Google AdSense publisher ID. Found in your AdSense dashboard.</p>
-            </div>
-          </div>
-        </AdminPanel>
-
-        <AdminPanel title="Ad Slots" description="Paste the slot IDs from your AdSense ad units." icon="i-heroicons-rectangle-group">
-          <div class="space-y-5">
-            <div class="admin-field">
-              <label class="admin-field__label">Header slot</label>
-              <UInput v-model="form.adsense_slot_header" :disabled="saving" placeholder="1234567890" />
-              <p class="admin-field__hint">Shown above the main content on public pages.</p>
-            </div>
-
-            <div class="admin-field">
-              <label class="admin-field__label">Content slot</label>
-              <UInput v-model="form.adsense_slot_content" :disabled="saving" placeholder="1234567890" />
-              <p class="admin-field__hint">Shown between content sections (e.g. below strings, in guides).</p>
-            </div>
-
-            <div class="admin-field">
-              <label class="admin-field__label">Footer slot</label>
-              <UInput v-model="form.adsense_slot_footer" :disabled="saving" placeholder="1234567890" />
-              <p class="admin-field__hint">Shown above the footer on all public pages.</p>
-            </div>
-          </div>
-        </AdminPanel>
-
-        <div v-if="form.adsense_enabled === 'true' && !form.adsense_publisher_id" class="admin-inline-note">
-          <UIcon name="i-heroicons-exclamation-triangle" class="h-4 w-4 text-amber-500" />
-          <span class="text-sm text-slate-600 dark:text-slate-400">
-            Ads are enabled but no publisher ID is set. Ads won't show until a valid publisher ID is configured.
-          </span>
-        </div>
-      </template>
-
-      <!-- Data & Backup Tab -->
-      <template v-else>
-        <AdminPanel title="Retention" description="How long operational data is kept." icon="i-heroicons-archive-box">
-          <div class="admin-field">
-            <label class="admin-field__label">Data retention</label>
+        <template v-else>
+          <AdminField label="Data retention" hint="Anonymous page-view and copy detail rows are always deleted after 14 days, independent of this setting. Daily totals (no visitor codes) are kept for 400 days.">
             <USelect v-model="form.data_retention_days" aria-label="Data retention" :items="retentionOptions" value-key="value" :disabled="saving" />
-          </div>
-          <p class="admin-field__hint">
-            Anonymous page-view and copy detail rows are always deleted after 14 days, independent of this setting. Daily totals (no visitor codes) are kept for 400 days.
-          </p>
-        </AdminPanel>
-
-        <AdminPanel title="Database" description="Current runtime and backup controls." icon="i-heroicons-circle-stack">
-          <div class="grid gap-3 sm:grid-cols-2">
-            <div v-for="detail in systemDetails" :key="detail.label" class="admin-subpanel">
-              <p class="admin-row__eyebrow">{{ detail.label }}</p>
-              <p class="mt-2 text-sm font-semibold text-slate-950 dark:text-white">{{ detail.value }}</p>
-            </div>
-          </div>
-
-          <div v-if="sysInfo?.database?.tables" class="mt-5 grid gap-3 sm:grid-cols-2">
-            <div v-for="(count, table) in dbTableDisplay" :key="table" class="admin-subpanel">
-              <p class="admin-row__eyebrow">{{ table }}</p>
-              <p class="mt-2 text-xl font-semibold tracking-tight text-slate-950 dark:text-white">{{ count }}</p>
-            </div>
-          </div>
-
-          <template #footer>
-            <UButton variant="subtle" icon="i-heroicons-arrow-down-tray" :loading="downloadingBackup" @click="downloadBackup">
-              Download Backup
-            </UButton>
-          </template>
-        </AdminPanel>
-
-        <AdminPanel title="Reset" description="Only use this if the configuration has drifted too far." icon="i-heroicons-exclamation-triangle">
-          <div class="admin-inline-note">
-            <UIcon name="i-heroicons-exclamation-triangle" class="h-4 w-4 text-red-500" />
-            <span class="text-sm text-slate-600 dark:text-slate-400">
-              Reset restores the defaults locally. You still need to save before anything changes on the server.
-            </span>
-          </div>
-
-          <template #footer>
-            <UButton color="error" variant="subtle" icon="i-heroicons-arrow-path" @click="resetModal = true">
-              Reset to Defaults
-            </UButton>
-          </template>
-        </AdminPanel>
-      </template>
+          </AdminField>
+          <AdminDatabasePanel :info="sysInfo" />
+          <AdminPanel title="Reset" description="Fills this form with the defaults. Nothing changes on the server until you save.">
+            <template #actions><UButton size="sm" color="error" variant="soft" @click="resetOpen = true">Reset to Defaults</UButton></template>
+          </AdminPanel>
+        </template>
       </div>
-    </template>
+    </div>
 
-    <UModal v-model:open="resetModal">
-      <template #content>
-        <div class="p-6">
-          <div class="flex items-start gap-4">
-            <div class="admin-empty-state__icon admin-tone-danger h-10 w-10">
-              <UIcon name="i-heroicons-exclamation-triangle" class="h-5 w-5" />
-            </div>
-
-            <div>
-              <h2 class="text-lg font-semibold text-slate-950 dark:text-white">Reset all settings?</h2>
-              <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                This restores the defaults locally. Save afterwards if you want to apply them.
-              </p>
-            </div>
-          </div>
-
-          <div class="mt-6 flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-white/8">
-            <UButton variant="ghost" color="neutral" @click="resetModal = false">Cancel</UButton>
-            <UButton color="error" icon="i-heroicons-arrow-path" @click="doReset">Reset</UButton>
-          </div>
-        </div>
-      </template>
-    </UModal>
+    <AdminStickyBar :show="hasChanges" :saving="saving" @save="save" />
+    <AdminConfirm v-model:open="resetOpen" title="Reset all settings?" confirm-label="Reset" @confirm="doReset">
+      This fills in the defaults here. Save afterwards if you want to apply them.
+    </AdminConfirm>
   </div>
 </template>
 
 <script setup lang="ts">
+import type { SystemInfo } from '~/components/admin/DatabasePanel.vue'
 import { SITE_SETTINGS_DEFAULTS } from '~/utils/siteSettingsDefaults'
 
 definePageMeta({ layout: "admin" })
@@ -357,45 +87,21 @@ const toast = useToast()
 const { apiFetch } = useApi()
 
 const loading = ref(true)
+const loadError = ref("")
 const saving = ref(false)
-const resetModal = ref(false)
-const downloadingBackup = ref(false)
-interface SysInfo {
-  database?: {
-    sizeBytes?: number
-    sizeFormatted?: string
-    tables?: Record<string, number>
-  }
-  app?: { version?: string, gitSha?: string, shortSha?: string, buildTime?: string, imageTag?: string, versionLabel?: string, nodeVersion?: string, platform?: string, uptime?: number, uptimeFormatted?: string }
-  activeSessions?: number
-}
-const sysInfo = ref<SysInfo | null>(null)
+const resetOpen = ref(false)
+const sysInfo = ref<SystemInfo | null>(null)
 const versionLabel = computed(() => sysInfo.value?.app?.versionLabel || sysInfo.value?.app?.version || '')
 
-
 type TabId = 'general' | 'seo' | 'security' | 'ads' | 'data'
-
-const activeTab = useRouteTab<TabId>(['general', 'seo', 'security', 'ads', 'data'], 'general')
-const tabs: Array<{ id: TabId; label: string; icon: string }> = [
-  { id: 'general', label: 'General', icon: 'i-heroicons-cog-6-tooth' },
-  { id: 'seo', label: 'SEO & Links', icon: 'i-heroicons-globe-alt' },
-  { id: 'security', label: 'Security', icon: 'i-heroicons-shield-check' },
-  { id: 'ads', label: 'Ads', icon: 'i-heroicons-megaphone' },
-  { id: 'data', label: 'Data & Backup', icon: 'i-heroicons-circle-stack' },
+const tabs: Array<{ id: TabId, label: string }> = [
+  { id: 'general', label: 'General' },
+  { id: 'seo', label: 'SEO & Links' },
+  { id: 'security', label: 'Security' },
+  { id: 'ads', label: 'Ads' },
+  { id: 'data', label: 'Data & Backup' },
 ]
-
-const statusCards = computed(() => [
-  { label: "Version", value: versionLabel.value || "-", icon: "i-heroicons-server-stack", tone: "brand" as const, hint: "App version and live image SHA (GIT_SHA)" },
-  { label: "Uptime", value: sysInfo.value?.app?.uptimeFormatted || "-", icon: "i-heroicons-clock", tone: "success" as const, hint: "Server availability" },
-  { label: "Database", value: sysInfo.value?.database?.sizeFormatted || "-", icon: "i-heroicons-circle-stack", tone: "violet" as const, hint: "Current DB size" },
-  { label: "Sessions", value: sysInfo.value?.activeSessions || 0, icon: "i-heroicons-user-group", tone: "warning" as const, hint: "Active admin sessions" },
-])
-
-const systemDetails = computed(() => [
-  { label: "Node.js", value: sysInfo.value?.app?.nodeVersion || "-" },
-  { label: "Platform", value: sysInfo.value?.app?.platform || "-" },
-  { label: "DB Size", value: sysInfo.value?.database?.sizeFormatted || "-" },
-])
+const activeTab = useRouteTab<TabId>(tabs.map(t => t.id), 'general')
 
 const sessionTimeoutOptions = [
   { label: "12 hours", value: "12" },
@@ -432,61 +138,28 @@ const linkFields = [
 ]
 
 const defaults: Record<string, string> = { ...SITE_SETTINGS_DEFAULTS }
+const form = reactive<Record<string, string>>({ ...defaults })
+const original = ref<Record<string, string>>({ ...defaults })
+const hasChanges = computed(() => Object.keys(form).some(key => form[key] !== original.value[key]))
 
-const form = reactive({ ...defaults })
-const original = ref({ ...defaults })
-const hasChanges = computed(() => {
-  const f = form as Record<string, string>
-  const o = original.value as Record<string, string>
-  return Object.keys(form).some(key => f[key] !== o[key])
-})
-
-const dbTableDisplay = computed(() => {
-  if (!sysInfo.value?.database?.tables) return {}
-  const tables = sysInfo.value.database.tables
-  return {
-    Profiles: tables.profiles,
-    WowUp: tables.wowupStrings,
-    Layouts: tables.characterLayouts,
-    Changelogs: tables.changelogs,
-    Users: tables.users,
-    Sessions: tables.sessions,
-    Passkeys: tables.passkeys,
-    Views: tables.pageViews,
-  }
-})
-
-function counterClass(value: number, max: number) {
-  return value > max ? "text-amber-500" : "text-slate-400 dark:text-slate-500"
-}
-
-async function loadSystemInfo() {
-  try {
-    sysInfo.value = await apiFetch("/api/v1/admin/system/info")
-  } catch {
-    sysInfo.value = null
-  }
+/** Settings are stored as text, also the switches. */
+function setFlag(key: string, on: boolean) {
+  form[key] = on ? 'true' : 'false'
 }
 
 async function load() {
   loading.value = true
-
+  loadError.value = ""
+  // The version line is optional, the settings are not.
+  void apiFetch<SystemInfo>("/api/v1/admin/system/info").then((info) => { sysInfo.value = info }, () => { sysInfo.value = null })
   try {
-    const [data] = await Promise.all([
-      apiFetch<Record<string, string>>("/api/v1/admin/settings"),
-      loadSystemInfo(),
-    ])
-
-    if (data) {
-      const f = form as Record<string, string>
-      for (const [key, value] of Object.entries(data)) {
-        if (key in form) f[key] = value
-      }
-
-      original.value = { ...form }
+    const data = await apiFetch<Record<string, string>>("/api/v1/admin/settings")
+    for (const [key, value] of Object.entries(data)) {
+      if (key in form) form[key] = value
     }
-  } catch {
-    // Ignore and keep defaults.
+    original.value = { ...form }
+  } catch (error) {
+    loadError.value = errorMessage(error, "The server did not answer.")
   } finally {
     loading.value = false
   }
@@ -498,9 +171,9 @@ async function save() {
   try {
     await apiFetch("/api/v1/admin/settings", { method: "PUT", body: { ...form } })
     original.value = { ...form }
-    toast.add({ title: "Settings saved", color: "success", icon: "i-heroicons-check-circle" })
+    toast.add({ title: "Settings saved", color: "success" })
   } catch (error: unknown) {
-    toast.add({ title: errorMessage(error, "Error"), color: "error", icon: "i-heroicons-x-circle" })
+    toast.add({ title: errorMessage(error, "Error"), color: "error" })
   } finally {
     saving.value = false
   }
@@ -508,35 +181,8 @@ async function save() {
 
 function doReset() {
   Object.assign(form, { ...defaults })
-  resetModal.value = false
-  toast.add({ title: "Settings reset - save to apply", color: "warning", icon: "i-heroicons-arrow-path" })
-}
-
-async function downloadBackup() {
-  downloadingBackup.value = true
-
-  try {
-    const response = await fetch("/api/v1/admin/system/db-backup", {
-      credentials: "include",
-    })
-
-    if (!response.ok) throw new Error("Download failed")
-
-    const blob = await response.blob()
-    const url = window.URL.createObjectURL(blob)
-    const anchor = document.createElement("a")
-    anchor.href = url
-    anchor.download = response.headers.get("content-disposition")?.match(/filename="(.+)"/)?.[1] || "magguuui-backup.db"
-    document.body.appendChild(anchor)
-    anchor.click()
-    window.URL.revokeObjectURL(url)
-    anchor.remove()
-    toast.add({ title: "Backup downloaded", color: "success", icon: "i-heroicons-arrow-down-tray" })
-  } catch {
-    toast.add({ title: "Backup failed", color: "error", icon: "i-heroicons-x-circle" })
-  } finally {
-    downloadingBackup.value = false
-  }
+  resetOpen.value = false
+  toast.add({ title: "Settings reset - save to apply", color: "warning" })
 }
 
 onMounted(load)

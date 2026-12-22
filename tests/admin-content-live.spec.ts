@@ -128,7 +128,7 @@ test('admin dashboard: site-data overview with drafts, counts and recent changes
     await expect(page.getByTestId('dash-last-change')).not.toContainText('none yet')
 
     // Plain sections: no card boxes on the dashboard.
-    expect(await page.locator('[data-testid="admin-dashboard"] [class*="rounded-xl"], [data-testid="admin-dashboard"] .admin-metric-card').count()).toBe(0)
+    expect(await page.locator('[data-testid="admin-dashboard"] [class*="rounded-xl"], [data-testid="admin-dashboard"] [class*="rounded-lg"]').count()).toBe(0)
   } finally {
     await discardDrafts('about')
     if (faqId) await api.delete(`/api/v1/admin/faqs/${faqId}`)

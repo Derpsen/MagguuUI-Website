@@ -59,11 +59,11 @@ for (const theme of ['dark', 'light'] as const) {
         surface: resolve('background-color', 'var(--mg-surface)'),
         main: css('main.admin-main', 'background-color'),
         bg: resolve('background-color', 'var(--mg-bg)'),
-        label: css('.admin-dash__label', 'color'),
+        label: css('.admin-panel__title', 'color'),
         accentText: resolve('color', 'var(--mg-accent-text)'),
-        title: css('.admin-dash__title', 'color'),
+        title: css('.admin-head__title', 'color'),
         fg: resolve('color', 'var(--mg-fg)'),
-        border: css('.admin-dash__row', 'border-top-color'),
+        border: css('.admin-rows > li:nth-child(2)', 'border-top-color'),
         line: resolve('color', 'var(--mg-line)'),
       }
     })

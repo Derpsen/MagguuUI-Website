@@ -1,157 +1,114 @@
 <template>
-  <div class="space-y-6" data-testid="admin-status-notices">
+  <div class="admin-page" data-testid="admin-status-notices">
     <AdminPageHeader
-      eyebrow="System"
       title="Status notices"
-      description="Maintenance and incident notices shown on the public status page. Text is limited Markdown; raw HTML is shown as text."
+      description="Maintenance and incident notices on the public status page. Resolved notices stay in the public history for 90 days and are deleted after a year."
     >
       <template #actions>
-        <UButton color="neutral" variant="ghost" to="/status" target="_blank" rel="noopener">View public page</UButton>
-        <UButton data-testid="notice-new" @click="openCreate">New notice</UButton>
+        <UButton color="neutral" variant="ghost" icon="i-heroicons-arrow-top-right-on-square" to="/status" target="_blank" rel="noopener">View public page</UButton>
+        <UButton icon="i-heroicons-plus" data-testid="notice-new" @click="openCreate">New notice</UButton>
       </template>
     </AdminPageHeader>
 
-    <AdminPanel title="Notices" description="Open notices first. Resolving keeps a notice in the public history for 90 days; resolved notices are deleted after a year.">
-      <p v-if="loading" class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">Loading...</p>
-
-      <div v-else-if="notices.length" class="admin-list" data-testid="notice-list">
-        <div v-for="n in notices" :key="n.id" class="admin-row" :data-testid="`notice-row-${n.id}`">
-          <div class="admin-row__content">
-            <p class="admin-row__title">{{ n.title }}</p>
-            <p class="admin-row__meta">
-              {{ NOTICE_KIND_LABEL[n.kind] }} · {{ NOTICE_STATUS_LABEL[n.status] }}<template v-if="n.component"> · {{ NOTICE_COMPONENT_LABEL[n.component] }}</template>
-            </p>
-            <p class="admin-row__meta">
-              {{ formatStatusTime(n.startsAt) }}<template v-if="n.endsAt"> to {{ formatStatusTime(n.endsAt) }}</template><template v-if="n.resolvedAt"> · resolved {{ formatStatusTime(n.resolvedAt) }}</template>
-              · {{ n.updates.length }} {{ n.updates.length === 1 ? 'update' : 'updates' }}
-            </p>
-            <p v-if="n.body" class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ plainTextPreview(n.body, 160) }}</p>
-          </div>
-          <div class="admin-row__actions">
+    <p v-if="loading" class="admin-loading">Loading…</p>
+    <table v-else-if="notices.length" class="admin-table" data-testid="notice-list">
+      <thead>
+        <tr><th>Notice</th><th>Status</th><th>Window</th><th class="admin-table__actions">Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr v-for="n in notices" :key="n.id" :data-testid="`notice-row-${n.id}`">
+          <td class="admin-table__main">
+            <button type="button" class="admin-link" @click="openEdit(n)">{{ n.title }}</button>
+            <p v-if="n.body" class="admin-table__sub">{{ plainTextPreview(n.body, 160) }}</p>
+          </td>
+          <td>
+            {{ NOTICE_KIND_LABEL[n.kind] }} · {{ NOTICE_STATUS_LABEL[n.status] }}<template v-if="n.component"> · {{ NOTICE_COMPONENT_LABEL[n.component] }}</template>
+            <p class="admin-table__sub">{{ n.updates.length }} {{ n.updates.length === 1 ? 'update' : 'updates' }}</p>
+          </td>
+          <td>
+            {{ formatStatusTime(n.startsAt) }}<template v-if="n.endsAt"> to {{ formatStatusTime(n.endsAt) }}</template>
+            <p v-if="n.resolvedAt" class="admin-table__sub">resolved {{ formatStatusTime(n.resolvedAt) }}</p>
+          </td>
+          <td class="admin-table__actions">
+            <UButton v-if="n.status !== 'resolved'" size="xs" variant="soft" :data-testid="`notice-resolve-${n.id}`" @click="openUpdate(n, 'resolved')">Resolve</UButton>
             <UButton size="xs" variant="ghost" color="neutral" :data-testid="`notice-update-${n.id}`" @click="openUpdate(n)">Add update</UButton>
-            <UButton v-if="n.status !== 'resolved'" size="xs" variant="ghost" color="neutral" :data-testid="`notice-resolve-${n.id}`" @click="openUpdate(n, 'resolved')">Resolve</UButton>
-            <UButton size="xs" variant="ghost" color="neutral" :data-testid="`notice-edit-${n.id}`" @click="openEdit(n)">Edit</UButton>
-            <UButton size="xs" variant="ghost" color="error" :data-testid="`notice-delete-${n.id}`" @click="confirmDelete(n)">Delete</UButton>
-          </div>
-        </div>
+            <AdminIconButton icon="i-heroicons-pencil-square" :label="`Edit ${n.title}`" :data-testid="`notice-edit-${n.id}`" @click="openEdit(n)" />
+            <AdminIconButton icon="i-heroicons-trash" danger :label="`Delete ${n.title}`" :data-testid="`notice-delete-${n.id}`" @click="removal.ask(n)" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <AdminEmptyState v-else data-testid="notice-empty" title="No notices yet" description="The public page shows none until you create one." />
+
+    <AdminDialog
+      v-model:open="formOpen"
+      :title="editing ? 'Edit notice' : 'New notice'"
+      description="Public text. Do not mention internal hosts, addresses or other services."
+      :submit-label="editing ? 'Save' : 'Create'"
+      :busy="saving"
+      :disabled="!canSave"
+      :error="formError"
+      wide
+      testid="notice-form"
+      submit-testid="notice-save"
+      error-testid="notice-error"
+      @submit="save"
+    >
+      <div class="admin-form-grid">
+        <AdminField label="Type">
+          <select v-model="form.kind" class="admin-select" data-testid="notice-kind">
+            <option v-for="k in NOTICE_KINDS" :key="k" :value="k">{{ NOTICE_KIND_LABEL[k] }}</option>
+          </select>
+        </AdminField>
+        <AdminField label="Affected component">
+          <select v-model="form.component" class="admin-select" data-testid="notice-component">
+            <option value="">None</option>
+            <option v-for="c in NOTICE_COMPONENT_IDS" :key="c" :value="c">{{ NOTICE_COMPONENT_LABEL[c] }}</option>
+          </select>
+        </AdminField>
       </div>
+      <AdminField label="Title"><UInput v-model="form.title" :maxlength="NOTICE_TITLE_MAX" data-testid="notice-title" /></AdminField>
+      <div class="admin-form-grid">
+        <AdminField label="Starts (your local time)"><UInput v-model="form.startsAt" type="datetime-local" data-testid="notice-start" /></AdminField>
+        <AdminField label="Ends (optional)"><UInput v-model="form.endsAt" type="datetime-local" data-testid="notice-end" /></AdminField>
+      </div>
+      <AdminField v-if="!editing" label="Status" hint="Automatic: a maintenance window that starts later is scheduled, everything else is in progress.">
+        <select v-model="form.status" class="admin-select" data-testid="notice-status">
+          <option value="">Automatic</option>
+          <option v-for="s in createStatuses" :key="s" :value="s">{{ NOTICE_STATUS_LABEL[s] }}</option>
+        </select>
+      </AdminField>
+      <AdminField label="Description (Markdown)"><UTextarea v-model="form.body" :rows="5" :maxlength="NOTICE_BODY_MAX" data-testid="notice-body" /></AdminField>
+      <div v-if="bodyPreview" class="admin-preview">
+        <p class="admin-field__label">Preview</p>
+        <SafeHtml :html="bodyPreview" class="status-notice-html" data-testid="notice-preview" />
+      </div>
+    </AdminDialog>
 
-      <p v-else class="py-8 text-center text-sm text-slate-500 dark:text-slate-400" data-testid="notice-empty">
-        No notices yet. The public page shows none until you create one.
-      </p>
-    </AdminPanel>
+    <AdminDialog
+      v-model:open="updateOpen"
+      title="Add update"
+      :description="`${updateTarget?.title}. Timeline entries cannot be edited or removed afterwards.`"
+      submit-label="Post update"
+      :busy="updating"
+      :error="updateError"
+      testid="notice-update-form"
+      submit-testid="update-save"
+      error-testid="update-error"
+      @submit="saveUpdate"
+    >
+      <AdminField label="Status">
+        <select v-model="updateForm.status" class="admin-select" data-testid="update-status">
+          <option v-if="updateTarget" value="">Keep: {{ NOTICE_STATUS_LABEL[updateTarget.status] }}</option>
+          <option v-for="s in updateStatuses" :key="s" :value="s">{{ NOTICE_STATUS_LABEL[s] }}</option>
+        </select>
+      </AdminField>
+      <AdminField label="Text (Markdown)"><UTextarea v-model="updateForm.body" :rows="4" :maxlength="NOTICE_UPDATE_MAX" data-testid="update-body" /></AdminField>
+    </AdminDialog>
 
-    <UModal v-model:open="formOpen">
-      <template #content>
-        <form class="p-6" data-testid="notice-form" @submit.prevent="save">
-          <h2 class="text-lg font-semibold text-slate-950 dark:text-white">{{ editing ? 'Edit notice' : 'New notice' }}</h2>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Public text. Do not mention internal hosts, addresses or other services.</p>
-
-          <div class="mt-5 space-y-4">
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div class="admin-field">
-                <label class="admin-field__label" for="notice-kind">Type</label>
-                <select id="notice-kind" v-model="form.kind" class="admin-native-select" data-testid="notice-kind">
-                  <option v-for="k in NOTICE_KINDS" :key="k" :value="k">{{ NOTICE_KIND_LABEL[k] }}</option>
-                </select>
-              </div>
-              <div class="admin-field">
-                <label class="admin-field__label" for="notice-component">Affected component</label>
-                <select id="notice-component" v-model="form.component" class="admin-native-select" data-testid="notice-component">
-                  <option value="">None</option>
-                  <option v-for="c in NOTICE_COMPONENT_IDS" :key="c" :value="c">{{ NOTICE_COMPONENT_LABEL[c] }}</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="admin-field">
-              <label class="admin-field__label" for="notice-title">Title</label>
-              <input id="notice-title" v-model="form.title" class="admin-native-input" type="text" :maxlength="NOTICE_TITLE_MAX" data-testid="notice-title" required>
-            </div>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-              <div class="admin-field">
-                <label class="admin-field__label" for="notice-start">Starts (your local time)</label>
-                <input id="notice-start" v-model="form.startsAt" class="admin-native-input" type="datetime-local" data-testid="notice-start" required>
-              </div>
-              <div class="admin-field">
-                <label class="admin-field__label" for="notice-end">Ends (optional)</label>
-                <input id="notice-end" v-model="form.endsAt" class="admin-native-input" type="datetime-local" data-testid="notice-end">
-              </div>
-            </div>
-
-            <div v-if="!editing" class="admin-field">
-              <label class="admin-field__label" for="notice-status">Status</label>
-              <select id="notice-status" v-model="form.status" class="admin-native-select" data-testid="notice-status">
-                <option value="">Automatic</option>
-                <option v-for="s in createStatuses" :key="s" :value="s">{{ NOTICE_STATUS_LABEL[s] }}</option>
-              </select>
-              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Automatic: a maintenance window that starts later is scheduled, everything else is in progress.</p>
-            </div>
-
-            <div class="admin-field">
-              <label class="admin-field__label" for="notice-body">Description (Markdown)</label>
-              <textarea id="notice-body" v-model="form.body" class="admin-native-input min-h-28" :maxlength="NOTICE_BODY_MAX" data-testid="notice-body" />
-              <div v-if="bodyPreview" class="mt-2 border-t border-slate-200 pt-2 text-sm dark:border-white/8">
-                <p class="mb-1 text-xs text-slate-500 dark:text-slate-400">Preview</p>
-                <SafeHtml :html="bodyPreview" class="status-notice-html" data-testid="notice-preview" />
-              </div>
-            </div>
-
-            <UAlert v-if="formError" color="error" variant="subtle" :title="formError" data-testid="notice-error" />
-          </div>
-
-          <div class="mt-6 flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-white/8">
-            <UButton variant="ghost" color="neutral" :disabled="saving" @click="formOpen = false">Cancel</UButton>
-            <UButton type="submit" :loading="saving" data-testid="notice-save">{{ editing ? 'Save' : 'Create' }}</UButton>
-          </div>
-        </form>
-      </template>
-    </UModal>
-
-    <UModal v-model:open="updateOpen">
-      <template #content>
-        <form class="p-6" data-testid="notice-update-form" @submit.prevent="saveUpdate">
-          <h2 class="text-lg font-semibold text-slate-950 dark:text-white">Add update</h2>
-          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ updateTarget?.title }}. Timeline entries cannot be edited or removed afterwards.</p>
-
-          <div class="mt-5 space-y-4">
-            <div class="admin-field">
-              <label class="admin-field__label" for="update-status">Status</label>
-              <select id="update-status" v-model="updateForm.status" class="admin-native-select" data-testid="update-status">
-                <option v-if="updateTarget" value="">Keep: {{ NOTICE_STATUS_LABEL[updateTarget.status] }}</option>
-                <option v-for="s in updateStatuses" :key="s" :value="s">{{ NOTICE_STATUS_LABEL[s] }}</option>
-              </select>
-            </div>
-            <div class="admin-field">
-              <label class="admin-field__label" for="update-body">Text (Markdown)</label>
-              <textarea id="update-body" v-model="updateForm.body" class="admin-native-input min-h-24" :maxlength="NOTICE_UPDATE_MAX" data-testid="update-body" />
-            </div>
-            <UAlert v-if="updateError" color="error" variant="subtle" :title="updateError" data-testid="update-error" />
-          </div>
-
-          <div class="mt-6 flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-white/8">
-            <UButton variant="ghost" color="neutral" :disabled="updating" @click="updateOpen = false">Cancel</UButton>
-            <UButton type="submit" :loading="updating" data-testid="update-save">Post update</UButton>
-          </div>
-        </form>
-      </template>
-    </UModal>
-
-    <UModal v-model:open="deleteOpen">
-      <template #content>
-        <div class="p-6">
-          <h2 class="text-lg font-semibold text-slate-950 dark:text-white">Delete notice?</h2>
-          <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-            <strong class="text-slate-950 dark:text-white">{{ deleteTarget?.title }}</strong> and its timeline are removed from the public page. Use Resolve to keep it as history.
-          </p>
-          <div class="mt-6 flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-white/8">
-            <UButton variant="ghost" color="neutral" :disabled="deleting" @click="deleteOpen = false">Cancel</UButton>
-            <UButton color="error" :loading="deleting" data-testid="notice-delete-confirm" @click="doDelete">Delete</UButton>
-          </div>
-        </div>
-      </template>
-    </UModal>
+    <AdminConfirm v-model:open="removal.open" title="Delete notice?" :busy="removal.busy" testid="notice-delete-confirm" @confirm="removal.confirm">
+      <strong>{{ removal.target?.title }}</strong> and its timeline are removed from the public page. Use Resolve to keep it as history.
+    </AdminConfirm>
   </div>
 </template>
 
@@ -221,6 +178,7 @@ const formError = ref('')
 const form = reactive({ kind: 'maintenance' as StatusNoticeKind, title: '', body: '', component: '' as StatusComponentId | '', startsAt: '', endsAt: '', status: '' as StatusNoticeStatus | '' })
 
 const createStatuses = computed(() => NOTICE_STATUSES.filter(s => !(form.kind === 'incident' && s === 'scheduled')))
+const canSave = computed(() => Boolean(form.title.trim() && form.startsAt))
 const bodyPreview = computed(() => renderNoticeMarkdown(form.body))
 
 function openCreate() {
@@ -299,29 +257,9 @@ async function saveUpdate() {
   }
 }
 
-// ─── delete ────────────────────────────────────────────────────────────
-
-const deleteOpen = ref(false)
-const deleteTarget = ref<AdminNotice | null>(null)
-const deleting = ref(false)
-
-function confirmDelete(n: AdminNotice) {
-  deleteTarget.value = n
-  deleteOpen.value = true
-}
-
-async function doDelete() {
-  if (!deleteTarget.value) return
-  deleting.value = true
-  try {
-    await apiFetch(`/api/v1/admin/status-notices/${deleteTarget.value.id}`, { method: 'DELETE' })
-    deleteOpen.value = false
-    toast.add({ title: 'Notice deleted', color: 'success' })
-    await load()
-  } catch (error) {
-    toast.add({ title: errorMessage(error, 'Could not delete the notice'), color: 'error' })
-  } finally {
-    deleting.value = false
-  }
-}
+const removal = useConfirm<AdminNotice>({
+  run: async (notice) => { await apiFetch(`/api/v1/admin/status-notices/${notice.id}`, { method: 'DELETE' }); await load() },
+  done: 'Notice deleted',
+  failed: 'Could not delete the notice',
+})
 </script>

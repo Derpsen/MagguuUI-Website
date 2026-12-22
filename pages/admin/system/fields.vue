@@ -1,169 +1,51 @@
 <template>
-  <div class="space-y-6">
-    <AdminPageHeader
-      icon="i-heroicons-adjustments-horizontal"
-      eyebrow="System"
-      title="Fields"
-      description="Custom fields should stay predictable: a clear label, a stable key and one type."
-    >
-      <template #badge>
-        <UBadge v-if="!loading" color="info" variant="subtle">{{ allFields.length }} total</UBadge>
-      </template>
-
+  <div class="admin-page">
+    <AdminPageHeader title="Fields" description="Extra keys that travel with profile, WowUp and layout JSON on import and export.">
       <template #actions>
-        <UButton icon="i-heroicons-plus" @click="openCreate">
-          New Field
-        </UButton>
+        <UButton icon="i-heroicons-plus" @click="openCreate">New Field</UButton>
       </template>
     </AdminPageHeader>
 
-    <AdminPanel
-      title="Definitions"
-      description="Switch entity type to keep the schema compact and focused."
-      icon="i-heroicons-rectangle-group"
-    >
-      <div class="admin-filterbar">
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            v-for="tab in entityTabs"
-            :key="tab.value"
-            class="admin-segmented__button"
-            :class="activeTab === tab.value ? 'admin-segmented__button--active' : ''"
-            @click="activeTab = tab.value"
-          >
-            {{ tab.label }}
-            <span class="ml-1 text-[11px] opacity-70">{{ getCount(tab.value) }}</span>
-          </button>
-        </div>
+    <div>
+      <AdminTabs v-model="activeTab" :tabs="tabs" label="Entity type" />
+
+      <p v-if="loading && !allFields.length" class="admin-loading">Loading…</p>
+      <table v-else-if="filteredFields.length" class="admin-table">
+        <thead>
+          <tr><th>Label</th><th>Field name</th><th>Type</th><th>Required</th><th class="admin-table__num">Order</th><th class="admin-table__actions">Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="field in filteredFields" :key="field.id">
+            <td class="admin-table__main"><button type="button" class="admin-link" @click="openEdit(field)">{{ field.fieldLabel }}</button></td>
+            <td class="font-mono">{{ field.fieldName }}</td>
+            <td>{{ typeLabel(field.fieldType) }}</td>
+            <td>{{ field.isRequired ? 'Required' : 'Optional' }}</td>
+            <td class="admin-table__num" data-label="Order">{{ field.sortOrder }}</td>
+            <td class="admin-table__actions">
+              <AdminIconButton icon="i-heroicons-pencil-square" :label="`Edit ${field.fieldLabel}`" @click="openEdit(field)" />
+              <AdminIconButton icon="i-heroicons-trash" danger :label="`Delete ${field.fieldLabel}`" @click="removal.ask(field)" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <AdminEmptyState v-else title="No custom fields" :description="`None defined for ${entityTabs.find(tab => tab.value === activeTab)?.label}.`" />
+    </div>
+
+    <AdminDialog v-model:open="modalOpen" :title="editing ? 'Edit Field' : 'New Field'" :submit-label="editing ? 'Save' : 'Create'" :busy="saving" :error="formError" @submit="save">
+      <AdminField label="Entity type"><USelect v-model="form.entityType" :items="entityTabs" value-key="value" :disabled="!!editing || saving" /></AdminField>
+      <div class="admin-form-grid">
+        <AdminField label="Label"><UInput v-model="form.fieldLabel" :disabled="saving" placeholder="e.g. Patch Version" /></AdminField>
+        <AdminField label="Field name" hint="Letters, numbers and underscores only."><UInput v-model="form.fieldName" :disabled="!!editing || saving" placeholder="e.g. patch_version" /></AdminField>
+        <AdminField label="Field type"><USelect v-model="form.fieldType" :items="fieldTypeOptions" value-key="value" :disabled="saving" /></AdminField>
+        <AdminField label="Sort order"><UInput v-model.number="form.sortOrder" type="number" :disabled="saving" /></AdminField>
       </div>
+      <AdminField v-if="form.fieldType === 'select'" label="Options" hint="One per line."><UTextarea v-model="form.optionsText" :disabled="saving" :rows="4" /></AdminField>
+      <AdminSwitch v-model="form.isRequired" label="Required" description="Required fields must be filled when editors save data." :disabled="saving" />
+    </AdminDialog>
 
-      <div v-if="loading" class="py-12 text-center">
-        <UIcon name="i-heroicons-arrow-path" class="mx-auto h-8 w-8 animate-spin text-blue-500" />
-      </div>
-
-      <div v-else-if="filteredFields.length" class="admin-list mt-5">
-        <div v-for="field in filteredFields" :key="field.id" class="admin-row">
-          <div class="admin-row__content">
-            <div class="flex flex-wrap items-center gap-2">
-              <p class="admin-row__title">{{ field.fieldLabel }}</p>
-              <UBadge :color="typeColor(field.fieldType)" variant="subtle" size="xs">{{ typeLabel(field.fieldType) }}</UBadge>
-              <UBadge v-if="field.isRequired" color="warning" variant="subtle" size="xs">Required</UBadge>
-            </div>
-
-            <p class="admin-row__meta font-mono">{{ field.fieldName }}</p>
-            <p class="mt-2 text-xs text-slate-400 dark:text-slate-500">Sort order {{ field.sortOrder }}</p>
-          </div>
-
-          <div class="admin-row__actions">
-            <UButton icon="i-heroicons-pencil-square" variant="ghost" color="neutral" size="xs" @click="openEdit(field)" />
-            <UButton icon="i-heroicons-trash" variant="ghost" color="error" size="xs" @click="confirmDel(field)" />
-          </div>
-        </div>
-      </div>
-
-      <AdminEmptyState
-        v-else
-        icon="i-heroicons-rectangle-group"
-        title="No custom fields"
-        :description="`No custom fields for ${entityTabs.find(tab => tab.value === activeTab)?.label}.`"
-      >
-        <template #actions>
-          <UButton icon="i-heroicons-plus" @click="openCreate">Add field</UButton>
-        </template>
-      </AdminEmptyState>
-    </AdminPanel>
-
-    <UModal v-model:open="modalOpen">
-      <template #content>
-        <div class="p-6">
-          <h2 class="text-lg font-semibold text-slate-950 dark:text-white">
-            {{ editing ? "Edit Field" : "New Field" }}
-          </h2>
-
-          <div class="mt-6 space-y-4">
-            <div class="admin-field">
-              <label class="admin-field__label">Entity type</label>
-              <USelect v-model="form.entityType" :items="entityTabs" value-key="value" :disabled="!!editing || saving" />
-            </div>
-
-            <div class="admin-form-grid admin-form-grid--2">
-              <div class="admin-field">
-                <label class="admin-field__label">Label</label>
-                <UInput v-model="form.fieldLabel" :disabled="saving" placeholder="e.g. Patch Version" />
-              </div>
-
-              <div class="admin-field">
-                <label class="admin-field__label">Field name</label>
-                <UInput v-model="form.fieldName" :disabled="!!editing || saving" placeholder="e.g. patch_version" />
-                <p class="admin-field__hint">Letters, numbers and underscores only.</p>
-              </div>
-            </div>
-
-            <div class="admin-form-grid admin-form-grid--2">
-              <div class="admin-field">
-                <label class="admin-field__label">Field type</label>
-                <USelect v-model="form.fieldType" :items="fieldTypeOptions" value-key="value" :disabled="saving" />
-              </div>
-
-              <div class="admin-field">
-                <label class="admin-field__label">Sort order</label>
-                <UInput v-model.number="form.sortOrder" type="number" :disabled="saving" placeholder="0" />
-              </div>
-            </div>
-
-            <div v-if="form.fieldType === 'select'" class="admin-field">
-              <label class="admin-field__label">Options</label>
-              <UTextarea
-                v-model="form.optionsText"
-                :disabled="saving"
-                :rows="4"
-                placeholder="Option 1&#10;Option 2&#10;Option 3"
-              />
-            </div>
-
-            <div class="admin-switch-row">
-              <div class="admin-switch-row__content">
-                <p class="admin-switch-row__title">Required</p>
-                <p class="admin-switch-row__description">Required fields must be filled when editors save data.</p>
-              </div>
-
-              <USwitch v-model="form.isRequired" :disabled="saving" />
-            </div>
-
-            <UAlert v-if="formError" color="error" variant="subtle" :title="formError" />
-          </div>
-
-          <div class="mt-6 flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-white/8">
-            <UButton variant="ghost" color="neutral" :disabled="saving" @click="modalOpen = false">Cancel</UButton>
-            <UButton :loading="saving" @click="save">{{ editing ? "Save" : "Create" }}</UButton>
-          </div>
-        </div>
-      </template>
-    </UModal>
-
-    <UModal v-model:open="delModal">
-      <template #content>
-        <div class="p-6">
-          <div class="flex items-start gap-4">
-            <div class="admin-empty-state__icon admin-tone-danger h-10 w-10">
-              <UIcon name="i-heroicons-exclamation-triangle" class="h-5 w-5" />
-            </div>
-
-            <div>
-              <h2 class="text-lg font-semibold text-slate-950 dark:text-white">Delete field?</h2>
-              <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                <strong class="text-slate-950 dark:text-white">{{ delItem?.fieldLabel }}</strong> ({{ delItem?.fieldName }}) will be removed from the schema.
-              </p>
-            </div>
-          </div>
-
-          <div class="mt-6 flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-white/8">
-            <UButton variant="ghost" color="neutral" :disabled="deleting" @click="delModal = false">Cancel</UButton>
-            <UButton color="error" :loading="deleting" @click="doDelete">Delete</UButton>
-          </div>
-        </div>
-      </template>
-    </UModal>
+    <AdminConfirm v-model:open="removal.open" title="Delete field?" :busy="removal.busy" @confirm="removal.confirm">
+      <strong>{{ removal.target?.fieldLabel }}</strong> ({{ removal.target?.fieldName }}) will be removed from the schema.
+    </AdminConfirm>
   </div>
 </template>
 
@@ -216,37 +98,10 @@ const form = reactive({
   optionsText: "",
 })
 
-const delModal = ref(false)
-const delItem = ref<Field | null>(null)
-const deleting = ref(false)
-
+const tabs = computed(() => entityTabs.map(t => ({ id: t.value, label: t.label, count: allFields.value.filter(f => f.entityType === t.value).length })))
 const filteredFields = computed(() => allFields.value.filter(field => field.entityType === activeTab.value))
 
-function getCount(type: string) {
-  return allFields.value.filter(field => field.entityType === type).length
-}
-
-function typeColor(type: string) {
-  const colors: Record<string, string> = {
-    text: "info",
-    textarea: "purple",
-    number: "success",
-    toggle: "warning",
-    select: "cyan",
-  }
-  return colors[type] || "neutral"
-}
-
-function typeLabel(type: string) {
-  const labels: Record<string, string> = {
-    text: "Text",
-    textarea: "Textarea",
-    number: "Number",
-    toggle: "Toggle",
-    select: "Dropdown",
-  }
-  return labels[type] || type
-}
+const typeLabel = (type: string) => fieldTypeOptions.find(o => o.value === type)?.label ?? type
 
 async function load() {
   loading.value = true
@@ -341,24 +196,9 @@ async function save() {
   }
 }
 
-function confirmDel(field: Field) {
-  delItem.value = field
-  delModal.value = true
-}
-
-async function doDelete() {
-  if (!delItem.value) return
-  deleting.value = true
-
-  try {
-    await apiFetch(`/api/v1/admin/fields/${delItem.value.id}`, { method: "DELETE" })
-    toast.add({ title: "Field deleted", color: "success" })
-    delModal.value = false
-    await load()
-  } catch {
-    toast.add({ title: "Error", color: "error" })
-  } finally {
-    deleting.value = false
-  }
-}
+const removal = useConfirm<Field>({
+  run: async (field) => { await apiFetch(`/api/v1/admin/fields/${field.id}`, { method: "DELETE" }); await load() },
+  done: "Field deleted",
+  failed: "Error",
+})
 </script>

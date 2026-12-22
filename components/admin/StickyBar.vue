@@ -1,37 +1,34 @@
+<!-- Unsaved edits: always at the bottom of the window, so nothing jumps when it appears. Ctrl/Cmd+S saves. -->
 <template>
-  <Transition
-    enter-active-class="transition duration-200 ease-out"
-    enter-from-class="opacity-0 -translate-y-2"
-    enter-to-class="opacity-100 translate-y-0"
-    leave-active-class="transition duration-150 ease-in"
-    leave-from-class="opacity-100 translate-y-0"
-    leave-to-class="opacity-0 -translate-y-2"
-  >
-    <div v-if="show" class="admin-savebar">
-      <div class="admin-savebar__content">
-        <div class="admin-savebar__status">
-          <span class="admin-savebar__dot" />
-          <div>
-            <p class="admin-savebar__title">{{ title }}</p>
-            <p v-if="description" class="admin-savebar__description">{{ description }}</p>
-          </div>
-        </div>
-
-        <div v-if="$slots.actions" class="admin-savebar__actions">
-          <slot name="actions" />
-        </div>
+  <Transition name="admin-savebar">
+    <div v-if="show" class="admin-savebar" role="region" aria-label="Unsaved changes">
+      <div class="min-w-0">
+        <p class="admin-savebar__title">Unsaved changes</p>
+        <p v-if="description" class="admin-savebar__text">{{ description }}</p>
+      </div>
+      <div class="admin-savebar__actions">
+        <slot name="actions" />
+        <UButton icon="i-heroicons-check" :loading="saving" :data-testid="testid" aria-keyshortcuts="Control+S Meta+S" @click="$emit('save')">{{ label }}</UButton>
       </div>
     </div>
   </Transition>
 </template>
 
 <script setup lang="ts">
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   show: boolean
-  title?: string
+  saving?: boolean
   description?: string
-}>(), {
-  title: 'Unsaved changes',
-  description: '',
-})
+  label?: string
+  testid?: string
+}>(), { label: 'Save', description: undefined, testid: undefined })
+const emit = defineEmits<{ save: [] }>()
+
+function onKeydown(event: KeyboardEvent) {
+  if (event.key.toLowerCase() !== 's' || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return
+  event.preventDefault()
+  if (props.show && !props.saving) emit('save')
+}
+onMounted(() => document.addEventListener('keydown', onKeydown))
+onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 </script>

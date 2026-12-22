@@ -83,7 +83,7 @@ test('caption stays off the marked part at medium widths', async ({ page }) => {
   await hydrated(page)
   const hero = page.locator('section[aria-label="Hero"]')
   const parts = hero.getByRole('group', { name: 'Look closer at one part' }).getByRole('button')
-  for (const [width, height] of [[861, 540], [900, 768], [1024, 768], [1100, 800]] as const) {
+  for (const [width, height] of [[861, 540], [900, 768], [1024, 768], [1100, 800], [1440, 900]] as const) {
     await page.setViewportSize({ width, height })
     const clear = await hero.evaluate((el) => {
       const copy = el.querySelector('.stage__copy')!.getBoundingClientRect()
@@ -91,6 +91,15 @@ test('caption stays off the marked part at medium widths', async ({ page }) => {
       return bar.top - copy.bottom >= -0.5 && document.documentElement.scrollWidth <= window.innerWidth + 1
     })
     expect(clear, `${width}x${height} headline covers the bar or the page overflows`).toBe(true)
+    const veil = await hero.locator('.stage__view').evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      const bg = getComputedStyle(el, '::before').backgroundImage
+      const stops = [...bg.matchAll(/(-?[\d.]+)px/g)].map(match => Number(match[1]))
+      const solidEnd = stops.length > 1 && (stops[0] ?? 0) < 2 ? stops[1]! : (stops[0] ?? box.width)
+      return { height: box.height, width: box.width, solidEnd, bg: bg.slice(0, 180) }
+    })
+    expect(veil.height, `${width}x${height} stage has no height`).toBeGreaterThan(200)
+    expect(veil.solidEnd, `${width}x${height} veil covers the picture (${veil.bg})`).toBeLessThan(veil.width * 0.75)
     for (let index = 0; index < 5; index++) {
       const button = parts.nth(index)
       await button.click()

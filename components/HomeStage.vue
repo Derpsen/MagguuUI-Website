@@ -211,9 +211,10 @@ onBeforeUnmount(() => {
   .stage__view,
   .stage__copy { grid-area: 1 / 1; }
   .stage__copy { position: relative; align-self: start; margin-bottom: 5rem; }
+  /* height: auto makes the size container 0px tall, so --gap becomes the full width and ::before paints over the picture. */
   .stage__view {
-    height: auto;
-    min-height: clamp(max(33rem, min(42vw, 58rem)), 100svh - var(--mg-header-h) - var(--bar), min(76vw, 62rem));
+    height: clamp(max(33rem, min(42vw, 58rem)), 100svh - var(--mg-header-h) - var(--bar), min(76vw, 62rem));
+    min-height: 0;
     max-height: none;
   }
   .stage__caption { top: clamp(0.5rem, 2vh, 1rem); width: 17rem; max-width: 17rem; }

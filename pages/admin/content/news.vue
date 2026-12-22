@@ -106,7 +106,7 @@ import type { NewsArticle } from '~/utils/news'
 import { NEWS_AUTHOR, parseNewsTags } from '~/utils/news'
 import { toIsoDate } from '~/utils/newsDates'
 
-definePageMeta({ layout: 'admin', middleware: 'admin' })
+definePageMeta({ layout: 'admin' })
 
 const isDark = useIsDark()
 const toast = useToast()

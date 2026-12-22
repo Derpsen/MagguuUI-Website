@@ -1,0 +1,235 @@
+/**
+ * Admin pages: what every page has to keep doing whatever it looks like. Written before the admin refactor of 2026-12 and
+ * run against the old markup first, so it locates rows, fields and dialogs by role, text and placeholder only.
+ */
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+
+const ADMIN_USER = process.env.E2E_ADMIN_USER || 'admin'
+const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || process.env.NUXT_ADMIN_PASSWORD || 'playwright-admin'
+const tag = `ap${Date.now().toString(36)}`
+
+const ROUTES: Array<[path: string, heading: RegExp]> = [
+  ['/admin', /./],
+  ['/admin/content', /^Content$/],
+  ['/admin/content/home', /^Homepage$/],
+  ['/admin/content/guide', /^Guide$/],
+  ['/admin/content/faq', /^FAQ$/],
+  ['/admin/content/news', /^News$/],
+  ['/admin/content/changelog', /^Changelog$/],
+  ['/admin/content/pages', /^Pages$/],
+  ['/admin/strings/profiles', /^Addon Profiles$/],
+  ['/admin/strings/wowup', /^WowUp Strings$/],
+  ['/admin/strings/layouts', /^Character Layouts$/],
+  ['/admin/strings/community', /^Community presets$/],
+  ['/admin/data/addons', /^Addon Catalogue$/],
+  ['/admin/system/settings', /^Settings$/],
+  ['/admin/system/stats', /^Analytics$/],
+  ['/admin/system/visitors', /^Visitors$/],
+  ['/admin/system/vitals', /^Web Vitals$/],
+  ['/admin/system/users', /^Users$/],
+  ['/admin/system/github', /^GitHub Sync$/],
+  ['/admin/system/fields', /^Fields$/],
+  ['/admin/system/activity', /^Activity$/],
+  ['/admin/system/status', /^Status notices$/],
+  ['/admin/system/audit', /^Audit log$/],
+]
+
+let context: BrowserContext
+
+test.beforeAll(async ({ browser }) => {
+  context = await browser.newContext()
+  const res = await context.request.post('/api/v1/auth/login', { data: { username: ADMIN_USER, password: ADMIN_PASSWORD } })
+  expect(res.ok(), `admin login → ${res.status()}`).toBe(true)
+})
+test.afterAll(async () => {
+  await context?.close()
+})
+
+const get = async <T>(url: string): Promise<T> => ((await (await context.request.get(url)).json()) as { data: T }).data
+const row = (page: Page, text: string) => page.locator('main').locator('tr, .admin-row').filter({ hasText: text })
+const dialog = (page: Page) => page.getByRole('dialog')
+
+async function open(path: string, heading: RegExp): Promise<Page> {
+  const page = await context.newPage()
+  await page.goto(path)
+  // By tag, not by role: an open dialog (?action=create) hides the page behind it from the accessibility tree.
+  await expect(page.locator('h1').filter({ hasText: heading })).toBeVisible({ timeout: 30_000 })
+  await page.waitForLoadState('networkidle')
+  return page
+}
+
+test('every admin route renders its heading without a page error', async () => {
+  test.setTimeout(180_000)
+  const page = await context.newPage()
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(`${page.url()}: ${e.message}`))
+  for (const [path, heading] of ROUTES) {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1, name: heading }), path).toBeVisible({ timeout: 30_000 })
+    await page.waitForLoadState('networkidle')
+  }
+  expect(errors).toEqual([])
+  await page.close()
+})
+
+test('users: create, cancel the delete, then delete', async () => {
+  const name = `${tag}user`
+  const page = await open('/admin/system/users', /^Users$/)
+  await page.getByRole('button', { name: 'New User' }).click()
+  await dialog(page).getByPlaceholder('admin').fill(name)
+  await dialog(page).locator('input[type="password"]').fill('Test-Password-1')
+  await dialog(page).getByRole('button', { name: 'Create' }).click()
+  await expect(row(page, name)).toBeVisible()
+
+  await row(page, name).getByRole('button', { name: 'Delete' }).click()
+  await expect(dialog(page)).toContainText(name)
+  await dialog(page).getByRole('button', { name: 'Cancel' }).click()
+  await expect(dialog(page)).toHaveCount(0)
+  await expect(row(page, name)).toBeVisible()
+
+  await row(page, name).getByRole('button', { name: 'Delete' }).click()
+  await dialog(page).getByRole('button', { name: 'Delete' }).click()
+  await expect(row(page, name)).toHaveCount(0)
+  expect((await get<Array<{ username: string }>>('/api/v1/admin/users')).some(u => u.username === name)).toBe(false)
+  await page.close()
+})
+
+test('changelog: an incomplete entry is refused, then create, publish and delete', async () => {
+  const version = `0.0.1-${tag}`
+  const stored = async () => (await get<Array<{ version: string, isPublished: boolean }>>('/api/v1/admin/changelogs')).find(c => c.version === version)
+  const page = await open('/admin/content/changelog', /^Changelog$/)
+  await page.getByRole('button', { name: 'New Entry' }).click()
+  await dialog(page).getByPlaceholder('e.g. 2.1.0 or auto').fill(version)
+  await dialog(page).getByRole('button', { name: 'Create Entry' }).click()
+  await expect(dialog(page)).toContainText('Version and content are required')
+  await dialog(page).locator('[contenteditable="true"]').click()
+  await page.keyboard.type('First line of the note')
+  await dialog(page).getByRole('button', { name: 'Create Entry' }).click()
+  await expect(dialog(page)).toHaveCount(0)
+
+  await page.getByPlaceholder('Search...').fill(version)
+  await expect(row(page, version)).toContainText('Draft')
+  expect((await stored())?.isPublished).toBe(false)
+  await row(page, version).getByRole('button').nth(1).click()
+  await expect(row(page, version)).toContainText('Live')
+  expect((await stored())?.isPublished).toBe(true)
+
+  await row(page, version).getByRole('button').nth(2).click()
+  await dialog(page).getByRole('button', { name: 'Delete' }).click()
+  await expect(row(page, version)).toHaveCount(0)
+  expect(await stored()).toBeUndefined()
+  await page.close()
+})
+
+test('addons: manual entry, hide, edit and delete', async () => {
+  const slug = `${tag}-addon`
+  const stored = async () => (await get<Array<{ slug: string, isVisible: boolean, name: string }>>('/api/v1/admin/addons')).find(a => a.slug === slug)
+  const page = await open('/admin/data/addons', /^Addon Catalogue$/)
+  await page.getByRole('button', { name: 'Manual entry' }).click()
+  await expect(dialog(page).getByRole('button', { name: 'Save' })).toBeDisabled()
+  await dialog(page).getByPlaceholder('lowercase-kebab-case').fill(slug)
+  await dialog(page).locator('input').nth(2).fill(`Addon ${tag}`)
+  await dialog(page).getByRole('button', { name: 'Save' }).click()
+  await expect(row(page, `Addon ${tag}`)).toBeVisible()
+
+  await row(page, `Addon ${tag}`).getByRole('button', { name: `Hide Addon ${tag}` }).click()
+  // The default filter only lists addons that are on the site.
+  await expect(row(page, `Addon ${tag}`)).toHaveCount(0)
+  expect((await stored())?.isVisible).toBe(false)
+  await page.getByRole('combobox', { name: 'Filter by state' }).click()
+  await page.getByRole('option', { name: 'All rows' }).click()
+  await row(page, `Addon ${tag}`).getByRole('button', { name: `Edit Addon ${tag}` }).click()
+  await expect(dialog(page).getByPlaceholder('lowercase-kebab-case')).toBeDisabled()
+  await dialog(page).locator('input').nth(2).fill(`Renamed ${tag}`)
+  await dialog(page).getByRole('button', { name: 'Save' }).click()
+  await expect(row(page, `Renamed ${tag}`)).toBeVisible()
+
+  await row(page, `Renamed ${tag}`).getByRole('button', { name: `Delete Renamed ${tag}` }).click()
+  await expect(dialog(page)).toContainText('the next sync will recreate it')
+  await dialog(page).getByRole('button', { name: 'Delete' }).click()
+  await expect(row(page, `Renamed ${tag}`)).toHaveCount(0)
+  expect(await stored()).toBeUndefined()
+  await page.close()
+})
+
+test('custom fields: required values, create and delete', async () => {
+  const page = await open('/admin/system/fields', /^Fields$/)
+  await page.getByRole('button', { name: 'New Field' }).click()
+  await dialog(page).getByRole('button', { name: 'Create' }).click()
+  await expect(dialog(page)).toContainText('Label and field name are required')
+  await dialog(page).getByPlaceholder('e.g. Patch Version').fill(`Field ${tag}`)
+  await dialog(page).getByPlaceholder('e.g. patch_version').fill(`f_${tag}`)
+  await dialog(page).getByRole('button', { name: 'Create' }).click()
+  await expect(row(page, `f_${tag}`)).toContainText(`Field ${tag}`)
+  await row(page, `f_${tag}`).getByRole('button').last().click()
+  await dialog(page).getByRole('button', { name: 'Delete' }).click()
+  await expect(row(page, `f_${tag}`)).toHaveCount(0)
+  await page.close()
+})
+
+test('strings: create, copy, hide, delete one and delete a selection', async () => {
+  test.setTimeout(60_000)
+  const stored = async () => (await get<Array<{ id: number, addon: string, profile: string, isVisible: boolean }>>('/api/v1/admin/profiles')).filter(p => p.addon === tag)
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const page = await open('/admin/strings/profiles?action=create', /^Addon Profiles$/)
+  await dialog(page).getByPlaceholder('e.g. EllesmereUI, BigWigs').fill(tag)
+  await dialog(page).getByPlaceholder('e.g. MagguuUI Default').fill('One')
+  await dialog(page).getByPlaceholder('Import string...').fill(`STRING-${tag}`)
+  await dialog(page).getByRole('button', { name: 'Save' }).click()
+  await expect(dialog(page)).toHaveCount(0)
+  for (const profile of ['Two', 'Three']) {
+    const res = await context.request.post('/api/v1/admin/profiles', { data: { addon: tag, profile, string: 'x', sortOrder: 0, isVisible: true } })
+    expect(res.ok()).toBe(true)
+  }
+  // Not reload(): the URL may still carry ?action=create, which opens the dialog again.
+  await page.goto('/admin/strings/profiles')
+  await page.getByPlaceholder('Search addon or profile').fill(tag)
+  await expect(row(page, tag)).toHaveCount(3)
+
+  const [one] = (await stored()).filter(p => p.profile === 'One')
+  await row(page, 'One').getByRole('button', { name: `Copy entry ${one!.id}` }).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(`STRING-${tag}`)
+  await row(page, 'One').getByRole('switch').click()
+  await expect.poll(async () => (await stored()).find(p => p.profile === 'One')?.isVisible).toBe(false)
+
+  await row(page, 'One').getByRole('button', { name: `Delete entry ${one!.id}` }).click()
+  await dialog(page).getByRole('button', { name: 'Delete' }).click()
+  await expect(row(page, tag)).toHaveCount(2)
+
+  for (const name of ['Two', 'Three']) await row(page, name).locator('input[type="checkbox"]').check()
+  await expect(page.locator('main')).toContainText('2 selected')
+  await page.locator('main').getByRole('button', { name: 'Delete 2' }).click()
+  await expect(dialog(page)).toContainText('Delete 2 profiles?')
+  await dialog(page).getByRole('button', { name: 'Delete 2' }).click()
+  await expect(row(page, tag)).toHaveCount(0)
+  expect(await stored()).toEqual([])
+  await page.close()
+})
+
+test('settings: edits show the save bar, Save stores them, Reset only touches the form', async () => {
+  const before = await get<Record<string, string>>('/api/v1/admin/settings')
+  const page = await open('/admin/system/settings', /^Settings$/)
+  try {
+    await expect(page.getByText('Unsaved changes')).toHaveCount(0)
+    await page.getByPlaceholder('New update is live').fill(`Banner ${tag}`)
+    await expect(page.getByText('Unsaved changes')).toBeVisible()
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(page.getByText('Settings saved').first()).toBeVisible()
+    await expect(page.getByText('Unsaved changes')).toHaveCount(0)
+    expect((await get<Record<string, string>>('/api/v1/admin/settings')).banner_text).toBe(`Banner ${tag}`)
+
+    await page.getByRole('tab', { name: 'Data & Backup' }).click()
+    await page.getByRole('button', { name: 'Reset to Defaults' }).click()
+    await dialog(page).getByRole('button', { name: 'Reset' }).click()
+    await expect(page.getByText('Unsaved changes')).toBeVisible()
+    expect((await get<Record<string, string>>('/api/v1/admin/settings')).banner_text).toBe(`Banner ${tag}`)
+
+    // Leaving with unsaved edits asks first; dismissing keeps the page.
+    page.once('dialog', d => d.dismiss())
+    await page.locator('aside').getByRole('link', { name: 'Dashboard', exact: true }).click()
+    await expect(page).toHaveURL(/\/admin\/system\/settings/)
+  } finally {
+    await context.request.put('/api/v1/admin/settings', { data: before })
+    await page.close()
+  }
+})

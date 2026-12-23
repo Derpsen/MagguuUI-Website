@@ -10,7 +10,7 @@ import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { initializeDatabase } from '../../server/database/bootstrap'
 import { CURRENT_ADDON_CHANGELOG } from '../../server/database/defaultAddonChangelog'
 import * as schema from '../../server/database/schema'
-import { STALE_CURRENT_CHANGELOG_MARKERS } from '../../server/utils/bootSeed'
+import { STALE_CURRENT_CHANGELOG_MARKERS } from '../../server/utils/bootContentMarkers'
 import { applyAddonChangelog, settleUnreleasedChangelog } from '../../server/utils/changelogRelease'
 import { runWebsiteBoot } from '../../server/utils/websiteBoot'
 
@@ -226,6 +226,6 @@ describe('a start without changes writes nothing', () => {
   })
 
   it('no marker for outdated notes matches the current text, or every start would rewrite it', () => {
-    for (const marker of STALE_CURRENT_CHANGELOG_MARKERS) assert.ok(!shipped.content.includes(marker), marker)
+    for (const { marker } of STALE_CURRENT_CHANGELOG_MARKERS) assert.ok(!shipped.content.includes(marker), marker)
   })
 })

@@ -10,7 +10,7 @@ import { UNRELEASED_CHANGELOG_VERSION, isUnreleasedAddonVersion } from '~/server
 import { isSiteWrittenChangelog, releasedAddonVersion, rememberUnreleasedChangelog, rememberWrittenChangelog, settleUnreleasedChangelog } from '~/server/utils/changelogRelease'
 import { siteContent, faqs, settings, changelogs } from '~/server/database/schema'
 import { SITE_SETTINGS_DEFAULTS } from '~/utils/siteSettingsDefaults'
-import { LEGACY_FAQ_MARKERS } from './bootContentMarkers'
+import { LEGACY_FAQ_MARKERS, STALE_CURRENT_CHANGELOG_MARKERS } from './bootContentMarkers'
 import type { WebsiteBootDb, WebsiteBootSetting } from './websiteBootTypes'
 
 type SeedContentEntry = typeof DEFAULT_SITE_CONTENT[number]
@@ -186,48 +186,6 @@ export function seedAndRepairFaqs(db: WebsiteBootDb, shouldSyncSeededContent: bo
   }
 }
 
-/** Wording of outdated notes for the current release. No marker may occur in the current text (unit-tested). */
-export const STALE_CURRENT_CHANGELOG_MARKERS = [
-  'three tabs',
-  'Four tabs',
-  'profile and alerts',
-  'individual profiles, presets',
-  'Giant options panel, and 4K scale in one click',
-  'copies an Edit Mode',
-  'TOC interfaces',
-  'UI strings for every Blizzard client locale',
-  'accepts the Magguu consent popup automatically',
-  'Ellesmere QoL/Shifter defaults',
-  '7.9.5',
-  'Set scale only',
-  'one folder',
-  'All Bosses merge',
-  'Dual ring/trinket',
-  'Premade Groups Filter, KeystoneLoot.',
-  'KeystoneLoot, Auctionator',
-  'third-party KeystoneLoot',
-  'KeystoneLoot Best in Slot',
-  'Archon Best in Slot',
-  'KeystoneLoot',
-  'split EXBoss names',
-  'Ellesmere 9.0.7',
-  'bake 9.0.8',
-  'Ellesmere 9.0.8',
-  'Gold Setup is **Install All**',
-  '### Setup',
-  'Magguu Look',
-  'TopBar, Hearth-Picker',
-  'Fresh Magguu bake **2026-09-09**',
-  'Fresh Magguu bake **2026-09-11**',
-  'no Magguu profile bake yet',
-  'reimport the bake',
-  'dump addons',
-  '**Tools → Exports**',
-  'EllesmereUI (full), BigWigs, Northern Sky, EXBoss, WIM, and Waypoint UI',
-  'Ellesmere WIM Skin',
-  'LittleWigs, Northern Sky Raid Tools. Optional',
-]
-
 export function seedAndRepairChangelogs(db: WebsiteBootDb): void {
   try {
     const currentRelease = db.select().from(changelogs)
@@ -245,7 +203,7 @@ export function seedAndRepairChangelogs(db: WebsiteBootDb): void {
     } else if (
       (currentRelease.content !== CURRENT_ADDON_CHANGELOG.content || currentRelease.contentEn !== CURRENT_ADDON_CHANGELOG.content)
       && (isSiteWrittenChangelog(db, CURRENT_ADDON_CHANGELOG.version, currentRelease)
-        || STALE_CURRENT_CHANGELOG_MARKERS.some(marker => currentRelease.content.includes(marker)))
+        || STALE_CURRENT_CHANGELOG_MARKERS.some(({ marker }) => currentRelease.content.includes(marker)))
     ) {
       db.update(changelogs)
         .set({

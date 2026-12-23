@@ -8,7 +8,6 @@ server/database/addonMetadata.ts	WIM is retired|^\s*.(elvui-windtools|wim|wim-el
 server/database/defaultAddonChangelog.ts	EXBoss, WIM, and Waypoint UI|KeystoneLoot is no longer part
 server/plugins/init.ts	SWR-cached HTML
 server/utils/bootContentMarkers.ts	marker:
-server/utils/bootSeed.ts	currentRelease\.content\.includes
 server/utils/addonProfileLua.ts	.WIM\.lua.
 server/utils/addonProfileSync.ts	WIM
 utils/addonChipMeta.ts	wim

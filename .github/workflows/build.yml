@@ -36,6 +36,21 @@ jobs:
           node-version: 26
           cache: npm
 
+      # `npm ci` accepts a package the lock places outside the requested range: it fetches the newest match
+      # instead and only fails once a newer release appears. Reads the lock only, so it runs before the install.
+      # Versions covered by an override count as valid.
+      - name: Lockfile dependency ranges
+        run: |
+          tree="${RUNNER_TEMP}/npm-ls.txt"
+          if npm ls --all --package-lock-only > "$tree"; then
+            echo "package-lock.json: every dependency range is met"
+          else
+            echo "::error file=package-lock.json::A locked package does not match the range its consumer asks for"
+            # UNMET OPTIONAL lines are normal, so only these two.
+            grep -oE '[^ ]+ (deduped )?invalid: .*|UNMET DEPENDENCY .*' "$tree" | sort -u || true
+            exit 1
+          fi
+
       - run: npm ci
 
       - name: Production dependency audit

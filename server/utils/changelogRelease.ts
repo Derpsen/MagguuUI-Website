@@ -32,6 +32,14 @@ const RELEASED_NOTES_BY_HASH: Record<string, string> = {
   '5b89153a4509b167a6d5cf9e728592c977966916be16232ce4d1bda3f1a5dd3a': 'v12.1.10',
 }
 
+/**
+ * Release entries the old sync overwrote with the raw GitHub notes: version -> SHA-256 of that exact text. The start puts
+ * the notes shipped with the website back; afterwards the hash no longer matches, and any other wording is left alone.
+ */
+const RAW_RELEASE_NOTES_HASH: Record<string, string> = {
+  'v12.1.9': 'c9789a542092bd11eb630882a8bc8614f0d762695c297a319d01ffc26403aa5a',
+}
+
 interface ChangelogState {
   /** The "Unreleased" row this site wrote, the heading it came from, and its text at that time. */
   unreleased?: { id: number, version: string, text: string }
@@ -51,6 +59,11 @@ const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
 
 function fingerprint(row: ChangelogText): string {
   return sha256(`${scrubPublishedChangelog(row.content)}\0${scrubPublishedChangelog(row.contentEn ?? row.content)}`)
+}
+
+/** True when a release entry still holds the raw GitHub notes the old sync wrote over ours, in both language fields. */
+export function isRawReleaseChangelog(version: string, row: ChangelogText): boolean {
+  return (row.contentEn === null || row.contentEn === row.content) && RAW_RELEASE_NOTES_HASH[version] === sha256(row.content)
 }
 
 function readState(db: WebsiteBootDb): ChangelogState {

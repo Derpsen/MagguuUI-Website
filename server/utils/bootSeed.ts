@@ -7,7 +7,7 @@ import { count, eq } from 'drizzle-orm'
 import { DEFAULT_FAQS, DEFAULT_GUIDE_CONTENT, DEFAULT_HOME_CONTENT, DEFAULT_SITE_CONTENT } from '~/server/database/defaultContent'
 import { CURRENT_ADDON_CHANGELOG, PREVIOUS_ADDON_CHANGELOGS, scrubPublishedChangelog } from '~/server/database/defaultAddonChangelog'
 import { UNRELEASED_CHANGELOG_VERSION, isUnreleasedAddonVersion } from '~/server/utils/parseAddonChangelog'
-import { isSiteWrittenChangelog, releasedAddonVersion, rememberUnreleasedChangelog, rememberWrittenChangelog, settleUnreleasedChangelog } from '~/server/utils/changelogRelease'
+import { isRawReleaseChangelog, isSiteWrittenChangelog, releasedAddonVersion, rememberUnreleasedChangelog, rememberWrittenChangelog, settleUnreleasedChangelog } from '~/server/utils/changelogRelease'
 import { siteContent, faqs, settings, changelogs } from '~/server/database/schema'
 import { SITE_SETTINGS_DEFAULTS } from '~/utils/siteSettingsDefaults'
 import { LEGACY_FAQ_MARKERS, STALE_CURRENT_CHANGELOG_MARKERS } from './bootContentMarkers'
@@ -250,6 +250,12 @@ export function seedAndRepairChangelogs(db: WebsiteBootDb): void {
           .where(eq(changelogs.id, older.id))
           .run()
         console.log(`[Init] Updated addon changelog ${entry.version}`)
+      } else if (isRawReleaseChangelog(entry.version, older)) {
+        db.update(changelogs)
+          .set({ content: entry.content, contentEn: entry.content, updatedAt: new Date() })
+          .where(eq(changelogs.id, older.id))
+          .run()
+        console.log(`[Init] Restored addon changelog ${entry.version}`)
       }
     }
 

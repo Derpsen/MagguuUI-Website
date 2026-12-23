@@ -8,9 +8,10 @@ import { afterEach, describe, it } from 'node:test'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { initializeDatabase } from '../../server/database/bootstrap'
-import { CURRENT_ADDON_CHANGELOG } from '../../server/database/defaultAddonChangelog'
+import { CURRENT_ADDON_CHANGELOG, PREVIOUS_ADDON_CHANGELOGS } from '../../server/database/defaultAddonChangelog'
 import * as schema from '../../server/database/schema'
 import { STALE_CURRENT_CHANGELOG_MARKERS } from '../../server/utils/bootContentMarkers'
+import { parseAddonChangelog } from '../../server/utils/parseAddonChangelog'
 import { applyAddonChangelog, settleUnreleasedChangelog } from '../../server/utils/changelogRelease'
 import { runWebsiteBoot } from '../../server/utils/websiteBoot'
 
@@ -204,6 +205,42 @@ describe('texts edited in the admin are not overwritten', () => {
     s.deploy(NEXT)
     s.push(file())
     assert.equal(s.row(shipped.version)?.content, shipped.content)
+  })
+})
+
+describe('v12.1.9 overwritten by the old sync with the raw GitHub notes', () => {
+  const VERSION = 'v12.1.9'
+  const ours = PREVIOUS_ADDON_CHANGELOGS.find(entry => entry.version === VERSION)!.content
+  const section = readFileSync(new URL('./fixtures/addon-changelog-v12.1.9.md', import.meta.url), 'utf8')
+  const raw = parseAddonChangelog(section)[0]!.content
+
+  it('gets the shipped notes back once; date, other entries and the second start stay untouched', () => {
+    const s = site()
+    s.edit(VERSION, raw)
+    s.age()
+    const before = s.rows()
+    s.start()
+    const after = s.rows()
+    const row = after.find(entry => entry.version === VERSION)!
+    assert.equal(row.content, ours)
+    assert.equal(row.publishedAt, before.find(entry => entry.version === VERSION)!.publishedAt)
+    assert.notEqual(row.updatedAt, OLD_STAMP)
+    assert.deepEqual(after.filter(entry => entry.version !== VERSION), before.filter(entry => entry.version !== VERSION))
+
+    s.age()
+    const settled = s.rows()
+    s.start()
+    assert.deepEqual(s.rows(), settled)
+  })
+
+  it('keeps any other wording, also the raw text in another version', () => {
+    const s = site()
+    s.edit(VERSION, `${raw}\n- Added in the admin.`)
+    s.edit('v12.1.7', raw)
+    s.age()
+    const before = s.rows()
+    s.start()
+    assert.deepEqual(s.rows(), before)
   })
 })
 

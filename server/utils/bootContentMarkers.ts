@@ -4,7 +4,7 @@
  */
 import { and, eq } from 'drizzle-orm'
 import { DEFAULT_SITE_CONTENT } from '~/server/database/defaultContent'
-import { siteContent, settings } from '~/server/database/schema'
+import { newsSeedMarkers, siteContent, settings } from '~/server/database/schema'
 import { DEFAULT_CONTENT_LOCALE } from '~/server/utils/contentLocales'
 import { SITE_SETTINGS_DEFAULTS } from '~/utils/siteSettingsDefaults'
 import { isPrivateRepoUrl, rewritePrivateRepoLinks } from '~/utils/privateRepoLinks'
@@ -612,6 +612,44 @@ export function rewritePrivateRepoLinksInDb(sqlite: WebsiteBootSqlite): number {
     }
   }
   return changed
+}
+
+/** Search texts of the home page as set in the admin before WoW Forever was named (Marco's decision, 2026-12-23). */
+export const FOREVER_SEARCH_COPY_MARKER = 'settings-search-copy-forever'
+export const FOREVER_SEARCH_COPY = [
+  {
+    key: 'meta_title',
+    value: 'MagguuUI – EllesmereUI setup for WoW Retail',
+    replacement: 'MagguuUI – EllesmereUI setup for WoW Retail & WoW Forever',
+  },
+  {
+    key: 'meta_description',
+    value: 'MagguuUI is a native EllesmereUI companion for WoW Retail with curated profiles, class layouts and one-click setup.',
+    replacement: 'MagguuUI is a native EllesmereUI companion for WoW Retail and WoW Forever with curated profiles, class layouts and one-click setup.',
+  },
+  {
+    key: 'site_description',
+    value: 'Native EllesmereUI companion for WoW Retail.',
+    replacement: 'Native EllesmereUI companion for WoW Retail and WoW Forever.',
+  },
+] as const
+
+/**
+ * Names WoW Forever in those texts, each only if it still equals the old one. Runs once per database: afterwards the
+ * texts belong to the admin, even if the old wording is entered again.
+ */
+export function nameForeverInSearchCopyOnce(db: WebsiteBootDb): number {
+  return db.transaction(() => {
+    if (db.select().from(newsSeedMarkers).where(eq(newsSeedMarkers.slug, FOREVER_SEARCH_COPY_MARKER)).get()) return 0
+    let changed = 0
+    for (const { key, value, replacement } of FOREVER_SEARCH_COPY) {
+      changed += db.update(settings).set({ value: replacement, updatedAt: new Date() })
+        .where(and(eq(settings.key, key), eq(settings.value, value)))
+        .run().changes
+    }
+    db.insert(newsSeedMarkers).values({ slug: FOREVER_SEARCH_COPY_MARKER }).onConflictDoNothing().run()
+    return changed
+  })
 }
 
 export function repairLegacySettingValues(db: WebsiteBootDb, existingSettings: WebsiteBootSetting[]): number {

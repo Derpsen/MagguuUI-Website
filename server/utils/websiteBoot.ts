@@ -21,6 +21,7 @@ import { unpublishRetiredProfilesOnce } from './bootProfiles'
 import {
   applyLegacyContentMarkers,
   clearPrivateGithubSetting,
+  nameForeverInSearchCopyOnce,
   repairLegacySettingValues,
   repairRetiredContactEmail,
   rewritePrivateRepoLinksInDb,
@@ -50,6 +51,7 @@ export function runWebsiteBootContent(db: WebsiteBootDb, sqlite: WebsiteBootSqli
 
     let repairedSettings = repairLegacySettingValues(db, existingSettings)
     repairedSettings += clearPrivateGithubSetting(db, existingSettings)
+    repairedSettings += nameForeverInSearchCopyOnce(db)
     const repoLinkRewrites = rewritePrivateRepoLinksInDb(sqlite)
     if (repoLinkRewrites > 0) {
       console.log(`[Init] Rewrote ${repoLinkRewrites} private MagguuUI repo links`)

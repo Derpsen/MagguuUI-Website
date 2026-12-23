@@ -19,7 +19,7 @@ import { CURRENT_ADDON_CHANGELOG, PREVIOUS_ADDON_CHANGELOGS } from '../../server
 import { SITE_SETTINGS_DEFAULTS } from '../../utils/siteSettingsDefaults'
 import { DEFAULT_CONTENT_LOCALE } from '../../server/utils/contentLocales'
 import { BOOT_INDEX_STATEMENTS } from '../../server/utils/bootMigrations'
-import { LEGACY_CONTENT_MARKERS, LEGACY_FAQ_MARKERS } from '../../server/utils/bootContentMarkers'
+import { FOREVER_SEARCH_COPY, FOREVER_SEARCH_COPY_MARKER, LEGACY_CONTENT_MARKERS, LEGACY_FAQ_MARKERS } from '../../server/utils/bootContentMarkers'
 import { runWebsiteBoot } from '../../server/utils/websiteBoot'
 import { CHANGELOG_STATE_KEY } from '../../server/utils/changelogRelease'
 import { NEWS_REVISED_SEED_HASHES, loadNewsSeedArticles, newsTextHash } from '../../server/utils/bootNews'
@@ -430,6 +430,45 @@ describe('website boot characterization', () => {
     assert.ok(!again.some(line => line === '[Init] Updated retired contact email'))
     const kept = sqlite.prepare("SELECT value FROM settings WHERE key = 'contact_email'").get() as { value: string }
     assert.equal(kept.value, 'other@example.com')
+  })
+
+  it('names WoW Forever in the three search texts once, only where the old text is unchanged', () => {
+    // The state of the live database: old texts stored, this step never ran.
+    const prepare = () => {
+      const site = fresh()
+      boot(site.db, site.sqlite)
+      site.sqlite.prepare('DELETE FROM news_seed_markers WHERE slug = ?').run(FOREVER_SEARCH_COPY_MARKER)
+      const set = (key: string, value: string) => site.sqlite.prepare('UPDATE settings SET value = ?, updated_at = 1700000000 WHERE key = ?').run(value, key)
+      const all = () => site.sqlite.prepare('SELECT key, value, updated_at FROM settings ORDER BY key').all() as Array<{ key: string, value: string }>
+      for (const { key, value } of FOREVER_SEARCH_COPY) set(key, value)
+      return { ...site, set, all, get: (key: string) => all().find(row => row.key === key)?.value }
+    }
+
+    const live = prepare()
+    const others = () => live.all().filter(row => !FOREVER_SEARCH_COPY.some(({ key }) => key === row.key))
+    const othersBefore = others()
+    boot(live.db, live.sqlite)
+    assert.equal(live.get('meta_title'), 'MagguuUI – EllesmereUI setup for WoW Retail & WoW Forever')
+    assert.equal(live.get('meta_description'), 'MagguuUI is a native EllesmereUI companion for WoW Retail and WoW Forever with curated profiles, class layouts and one-click setup.')
+    assert.equal(live.get('site_description'), 'Native EllesmereUI companion for WoW Retail and WoW Forever.')
+    assert.deepEqual(others(), othersBefore)
+    const settled = live.all()
+    boot(live.db, live.sqlite)
+    assert.deepEqual(live.all(), settled)
+    // Entered again on purpose later: it stays.
+    for (const { key, value } of FOREVER_SEARCH_COPY) live.set(key, value)
+    boot(live.db, live.sqlite)
+    for (const { key, value } of FOREVER_SEARCH_COPY) assert.equal(live.get(key), value)
+
+    // A different text stays, also when it only differs by one character; the other two are still replaced.
+    for (const edited of FOREVER_SEARCH_COPY) {
+      const site = prepare()
+      site.set(edited.key, `${edited.value} `)
+      boot(site.db, site.sqlite)
+      for (const { key, replacement } of FOREVER_SEARCH_COPY) {
+        assert.equal(site.get(key), key === edited.key ? `${edited.value} ` : replacement)
+      }
+    }
   })
 
   it('fills a blank CurseForge setting from the default and leaves a custom URL alone', () => {

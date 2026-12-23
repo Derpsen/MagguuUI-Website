@@ -22,6 +22,7 @@ Retail and Forever stay separate. One Curse/Wago/WoWI package via Camelot / `All
 
 ## Architecture
 
+- Home search texts (`meta_title`, `meta_description`, `site_description`) are admin values, not the defaults. `nameForeverInSearchCopyOnce` replaced them once (marker in `news_seed_markers`); for one-time replacements of admin values use that pattern, not `BOOT_LEGACY_SETTING_VALUES`, which compares on every start.
 - Seeds: `defaultContent.ts`. `db:seed` calls `initializeDatabase`. `contentLocales.ts` merges `en`, then legacy `de`. `usePublicPageSeo` and `siteSettingsDefaults.ts` are the SEO and origin source. Playwright matches `*.spec.ts`.
 
 ## Security / privacy

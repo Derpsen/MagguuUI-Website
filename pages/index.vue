@@ -23,7 +23,7 @@
           :class="index === 0 ? 'mg-btn mg-btn--primary mg-btn--lg' : 'mg-link'"
         >{{ index === 0 ? `Get it on ${item.label}` : item.label }}</a>
       </nav>
-      <p class="home-fine" data-testid="home-trust-line">{{ heroEyebrow }}. {{ releaseLine }}</p>
+      <p class="home-fine" data-testid="home-trust-line"><span>{{ keepUnits(`${heroEyebrow}.`) }}</span> <span>{{ keepUnits(releaseLine) }}</span></p>
     </HomeStage>
 
     <HomeClasses />
@@ -332,6 +332,12 @@ const latest = computed(() => {
 })
 
 /** Version, date and patch of the newest release: only what the changelog says. */
+/** No-break spaces inside "3 December 2026", "for WoW 12.1.7" and "WoW Forever". Not after "Version": a phone needs that break to stay at two lines. */
+function keepUnits(text: string): string {
+  return text
+    .replace(/(\d{1,2}) (\p{L}+) (\d{4})/gu, '$1\u00A0$2\u00A0$3')
+    .replace(/\b(for|WoW) (?=WoW|Retail|Forever|\d)/g, '$1\u00A0')
+}
 const releaseLine = computed(() => {
   if (!latest.value) return ''
   const parts = [`Version ${latest.value.version}`]
@@ -358,7 +364,9 @@ const features = computed(() => [1, 2, 3].map((n) => {
 .home-get { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.5rem; }
 .home-get .mg-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--mg-fg); }
 @media (max-width: 479px) { .home-get .mg-btn { flex: 1 1 100%; } }
-.home-fine { margin-top: 0.875rem; font-size: var(--mg-fs-small); color: var(--mg-fg-muted); }
+.home-fine { margin-top: 0.875rem; font-size: var(--mg-fs-small); color: var(--mg-fg-muted); text-wrap: balance; }
+/* One sentence per line when both do not fit in one. Narrower than this the second would need a third line and push the bar down. */
+@media (min-width: 480px) { .home-fine span { display: inline-block; } }
 
 .home-install { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem clamp(2rem, 5vw, 5.5rem); align-items: center; }
 @media (min-width: 1024px) { .home-install { grid-template-columns: minmax(19rem, 1fr) minmax(0, 1.75fr); } }

@@ -131,6 +131,37 @@ test('caption stays off the marked part at medium widths', async ({ page }) => {
   }
 })
 
+test('the version line leaves no word or version number alone in a line', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [width, height] of [[360, 740], [390, 844], [768, 1024], [861, 540], [1024, 768], [1280, 800], [1440, 900], [1920, 1080]] as const) {
+    await openHome(page, width, height)
+    // Pin the text: the changelog in the test database is not the published one, and the line breaks depend on it.
+    const lines = await page.getByTestId('home-trust-line').evaluate((el) => {
+      const spans = el.querySelectorAll('span')
+      spans[0]!.textContent = 'Free for\u00A0WoW\u00A0Retail and WoW\u00A0Forever.'
+      spans[1]!.textContent = 'Version 12.1.10, 3\u00A0December\u00A02026, ready for\u00A0WoW\u00A012.1.7.'
+      const found: { bottom: number, text: string }[] = []
+      for (const span of spans) {
+        const node = span.firstChild as Text
+        for (let i = 0; i < node.data.length; i++) {
+          const range = document.createRange()
+          range.setStart(node, i)
+          range.setEnd(node, i + 1)
+          const rect = range.getBoundingClientRect()
+          if (!rect.width) continue
+          let line = found.find(entry => Math.abs(entry.bottom - rect.bottom) < 4)
+          if (!line) found.push(line = { bottom: rect.bottom, text: '' })
+          line.text += node.data[i]
+        }
+      }
+      return found.map(line => line.text.trim())
+    })
+    // The number of lines is not asserted: the dev server renders a wider fallback font than the build.
+    for (const line of lines) expect(line.split(/\s+/).length, `${width}: ${lines.join(' | ')}`).toBeGreaterThan(2)
+    if (width >= 861) expect(lines[0], String(width)).toMatch(/Forever\.$/)
+  }
+})
+
 test('the bar never moves: the caption lies over the picture, on the text edge', async ({ page }) => {
   test.slow()
   await page.emulateMedia({ reducedMotion: 'reduce' })

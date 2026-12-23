@@ -863,3 +863,7 @@ Shipped 2026-11-09: addon chip thumbs (22ac182), configurator API swr (4474533),
 ## 2026-12-03 MagguuUI v12.1.10 release
 
 - MagguuUI addon live **v12.1.10** (tagged 2026-12-03; was v12.1.9 from 2026-11-08). CURRENT_ADDON_CHANGELOG is v12.1.10 (Ready for WoW 12.1.7, EllesmereUI 10); v12.1.9 moved to PREVIOUS_ADDON_CHANGELOGS. Retail WowUp Optional without Premade Groups Filter, Forever Optional without HandyNotes.
+
+## 2026-12-23 Removed from MEMORY.md (verbatim)
+
+Basis 4ce2496, Stand 2026-12-21. Abgehakt: SWR-Cache-Grenze (3aa18e9), Passkey-Fehlertexte (9608f9d), Zahlen-Settings (4e2f358), DB-Snapshot (bd469fc), tote Exporte (ef01024), Consent-Banner im Server-HTML (2026-12-22; LCP Erstbesuch mobil, 4x CPU, 1,6 Mbit: `/` 2952 → 1116 ms, `/guide` 2776 → 1060, `/changelog` 2736 → 1068), Admin-API-Keys entfernt (2026-12-22; nie geprüft. Tabelle `api_keys` und ihre Drizzle-Definition bleiben, sonst löscht `db:push` sie).

@@ -32,6 +32,9 @@ interface SessionResponse {
   } | null
 }
 
+/** The session request that is under way (browser only). Everybody who asks meanwhile gets its answer, not a premature "logged out". */
+let pendingRestore: Promise<boolean> | null = null
+
 export function useAuth() {
   const user = useState<AuthUser | null>('auth-user', () => null)
   const sessionId = useState<number | null>('auth-session-id', () => null)
@@ -58,9 +61,11 @@ export function useAuth() {
   const isLoggedIn = computed(() => !!user.value)
 
   async function restoreSession(force = false) {
-    if (import.meta.server || restoring.value) {
+    if (import.meta.server) {
       return !!user.value
     }
+
+    if (pendingRestore) return pendingRestore
 
     if (!force && user.value) {
       return true
@@ -70,6 +75,12 @@ export function useAuth() {
       return !!user.value
     }
 
+    pendingRestore = requestSession().finally(() => { pendingRestore = null })
+    return pendingRestore
+  }
+
+  async function requestSession() {
+    const before = user.value
     restoring.value = true
 
     try {
@@ -77,6 +88,8 @@ export function useAuth() {
         credentials: 'include',
       })
 
+      // Logged in while the request was under way: that newer session stands.
+      if (user.value !== before) return !!user.value
       if (!response?.data?.user) return false
 
       setSession({
@@ -85,6 +98,7 @@ export function useAuth() {
       })
       return true
     } catch {
+      if (user.value !== before) return !!user.value
       clearSession()
       return false
     } finally {

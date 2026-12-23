@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import Database from 'better-sqlite3'
 import { expect, request as playwrightRequest, test } from '@playwright/test'
 import type { APIRequestContext, BrowserContext, Page } from '@playwright/test'
+import { hydrationMismatches } from './support/hydrated'
 
 /**
  * Admin edit → public page shows it on the next request (SWR route cache is
@@ -20,6 +21,7 @@ test.describe.configure({ mode: 'serial' })
 
 let context: BrowserContext
 let page: Page
+let mismatches: string[] = []
 let api: APIRequestContext
 
 const stamp = () => `E2E ${Date.now().toString(36)}`
@@ -77,10 +79,12 @@ test.beforeEach(async ({ browser }) => {
   context = await browser.newContext()
   await context.addCookies(authCookies)
   page = await context.newPage()
+  mismatches = hydrationMismatches(page)
 })
 
 test.afterEach(async () => {
   await context?.close()
+  expect(mismatches, 'server HTML and first client render differ').toEqual([])
 })
 
 test.afterAll(async () => {

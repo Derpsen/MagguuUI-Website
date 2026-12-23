@@ -3,6 +3,7 @@
  * run against the old markup first, so it locates rows, fields and dialogs by role, text and placeholder only.
  */
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { hydrated, hydrationMismatches } from './support/hydrated'
 
 const ADMIN_USER = process.env.E2E_ADMIN_USER || 'admin'
 const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD || process.env.NUXT_ADMIN_PASSWORD || 'playwright-admin'
@@ -69,6 +70,46 @@ test('every admin route renders its heading without a page error', async () => {
     await page.waitForLoadState('networkidle')
   }
   expect(errors).toEqual([])
+  await page.close()
+})
+
+// The public HTML is cached and anonymous. A session known before hydration made the admin bar, the header link and the
+// edit links appear in the first client render only.
+test('public pages hydrate without a mismatch for a logged-in admin, then show the admin links', async () => {
+  test.setTimeout(240_000)
+  const [article] = await get<Array<{ slug: string }>>('/api/v1/news')
+  const page = await context.newPage()
+  const mismatches = hydrationMismatches(page)
+  const paths = ['/', '/guide', '/faq', '/news', `/news/${article!.slug}`, '/changelog', '/strings', '/addons', '/about', '/imprint', '/privacy',
+    '/status', '/submit-preset', '/configurator', '/forever', '/forever/guide', '/forever/download', '/forever/strings', '/no-such-page']
+  for (const path of paths) {
+    await page.goto(path)
+    await hydrated(page)
+    await expect(page.getByText(`Logged in as ${ADMIN_USER}`), path).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Admin', exact: true }), path).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Admin login' }), path).toHaveCount(0)
+  }
+  await page.goto('/faq')
+  await expect(page.getByRole('link', { name: 'Edit FAQ' })).toBeVisible()
+  expect(mismatches).toEqual([])
+  await page.close()
+})
+
+test('a click on Admin login while the session is still being checked ends in the admin, not at the login form', async () => {
+  const page = await context.newPage()
+  let release = () => {}
+  const held = new Promise<void>((resolve) => { release = resolve })
+  let requests = 0
+  await page.route('**/api/v1/auth/session', async (route) => { requests++; await held; await route.continue() })
+  await page.goto('/about')
+  const login = page.getByRole('link', { name: 'Admin login' })
+  await expect.poll(() => requests).toBe(1)
+  await login.click()
+  await expect(page).toHaveURL(/\/admin\/login$/)
+  await expect(page.getByRole('button', { name: /sign in/i }).first()).toBeVisible()
+  release()
+  await expect(page).toHaveURL(/\/admin$/)
+  expect(requests).toBe(1)
   await page.close()
 })
 

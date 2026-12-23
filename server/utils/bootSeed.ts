@@ -7,6 +7,7 @@ import { count, eq } from 'drizzle-orm'
 import { DEFAULT_FAQS, DEFAULT_GUIDE_CONTENT, DEFAULT_HOME_CONTENT, DEFAULT_SITE_CONTENT } from '~/server/database/defaultContent'
 import { CURRENT_ADDON_CHANGELOG, PREVIOUS_ADDON_CHANGELOGS, scrubPublishedChangelog } from '~/server/database/defaultAddonChangelog'
 import { UNRELEASED_CHANGELOG_VERSION, isUnreleasedAddonVersion } from '~/server/utils/parseAddonChangelog'
+import { isSiteWrittenChangelog, releasedAddonVersion, rememberUnreleasedChangelog, rememberWrittenChangelog, settleUnreleasedChangelog } from '~/server/utils/changelogRelease'
 import { siteContent, faqs, settings, changelogs } from '~/server/database/schema'
 import { SITE_SETTINGS_DEFAULTS } from '~/utils/siteSettingsDefaults'
 import { LEGACY_FAQ_MARKERS } from './bootContentMarkers'
@@ -185,6 +186,48 @@ export function seedAndRepairFaqs(db: WebsiteBootDb, shouldSyncSeededContent: bo
   }
 }
 
+/** Wording of outdated notes for the current release. No marker may occur in the current text (unit-tested). */
+export const STALE_CURRENT_CHANGELOG_MARKERS = [
+  'three tabs',
+  'Four tabs',
+  'profile and alerts',
+  'individual profiles, presets',
+  'Giant options panel, and 4K scale in one click',
+  'copies an Edit Mode',
+  'TOC interfaces',
+  'UI strings for every Blizzard client locale',
+  'accepts the Magguu consent popup automatically',
+  'Ellesmere QoL/Shifter defaults',
+  '7.9.5',
+  'Set scale only',
+  'one folder',
+  'All Bosses merge',
+  'Dual ring/trinket',
+  'Premade Groups Filter, KeystoneLoot.',
+  'KeystoneLoot, Auctionator',
+  'third-party KeystoneLoot',
+  'KeystoneLoot Best in Slot',
+  'Archon Best in Slot',
+  'KeystoneLoot',
+  'split EXBoss names',
+  'Ellesmere 9.0.7',
+  'bake 9.0.8',
+  'Ellesmere 9.0.8',
+  'Gold Setup is **Install All**',
+  '### Setup',
+  'Magguu Look',
+  'TopBar, Hearth-Picker',
+  'Fresh Magguu bake **2026-09-09**',
+  'Fresh Magguu bake **2026-09-11**',
+  'no Magguu profile bake yet',
+  'reimport the bake',
+  'dump addons',
+  '**Tools → Exports**',
+  'EllesmereUI (full), BigWigs, Northern Sky, EXBoss, WIM, and Waypoint UI',
+  'Ellesmere WIM Skin',
+  'LittleWigs, Northern Sky Raid Tools. Optional',
+]
+
 export function seedAndRepairChangelogs(db: WebsiteBootDb): void {
   try {
     const currentRelease = db.select().from(changelogs)
@@ -200,47 +243,9 @@ export function seedAndRepairChangelogs(db: WebsiteBootDb): void {
       }).run()
       console.log(`[Init] Added current addon changelog ${CURRENT_ADDON_CHANGELOG.version}`)
     } else if (
-      currentRelease.content.includes('three tabs')
-      || currentRelease.content.includes('Four tabs')
-      || currentRelease.content.includes('profile and alerts')
-      || currentRelease.content.includes('individual profiles, presets')
-      || currentRelease.content.includes('Giant options panel, and 4K scale in one click')
-      || currentRelease.content.includes('copies an Edit Mode')
-      || currentRelease.content.includes('TOC interfaces')
-      || currentRelease.content.includes('UI strings for every Blizzard client locale')
-      || currentRelease.content.includes('accepts the Magguu consent popup automatically')
-      || currentRelease.content.includes('Ellesmere QoL/Shifter defaults')
-      || currentRelease.content.includes('7.9.5')
-      || currentRelease.content.includes('Set scale only')
-      || currentRelease.content.includes('one folder')
-      || currentRelease.content.includes('All Bosses merge')
-      || currentRelease.content.includes('Dual ring/trinket')
-      || currentRelease.content.includes('Premade Groups Filter, KeystoneLoot.')
-      || currentRelease.content.includes('KeystoneLoot, Auctionator')
-      || currentRelease.content.includes('third-party KeystoneLoot')
-      || currentRelease.content.includes('KeystoneLoot Best in Slot')
-      || currentRelease.content.includes('Archon Best in Slot')
-      || currentRelease.content.includes('KeystoneLoot')
-      || currentRelease.content.includes('split EXBoss names')
-      || currentRelease.content.includes('Ellesmere 9.0.7')
-      || currentRelease.content.includes('bake 9.0.8')
-      || currentRelease.content.includes('Ellesmere 9.0.8')
-      || currentRelease.content.includes('Gold Setup is **Install All**')
-      || currentRelease.content.includes('### Setup')
-      || currentRelease.content.includes('Magguu Look')
-      || currentRelease.content.includes('TopBar, Hearth-Picker')
-      || currentRelease.content.includes('Fresh Magguu bake **2026-09-09**')
-      || currentRelease.content.includes('Fresh Magguu bake **2026-09-11**')
-      || currentRelease.content.includes('no Magguu profile bake yet')
-      || currentRelease.content.includes('reimport the bake')
-      || currentRelease.content.includes('dump addons')
-      || currentRelease.content.includes('**Tools → Exports**')
-      || currentRelease.content.includes('EllesmereUI (full), BigWigs, Northern Sky, EXBoss, WIM, and Waypoint UI')
-      || currentRelease.content.includes('Ellesmere WIM Skin')
-      || currentRelease.content.includes('LittleWigs, Northern Sky Raid Tools. Optional')
-      || !currentRelease.content.includes('HandyNotes')
-      || !currentRelease.content.includes('HandyNotes MapNotes')
-      || !currentRelease.content.includes('keystone viewer')
+      (currentRelease.content !== CURRENT_ADDON_CHANGELOG.content || currentRelease.contentEn !== CURRENT_ADDON_CHANGELOG.content)
+      && (isSiteWrittenChangelog(db, CURRENT_ADDON_CHANGELOG.version, currentRelease)
+        || STALE_CURRENT_CHANGELOG_MARKERS.some(marker => currentRelease.content.includes(marker)))
     ) {
       db.update(changelogs)
         .set({
@@ -252,6 +257,10 @@ export function seedAndRepairChangelogs(db: WebsiteBootDb): void {
         .where(eq(changelogs.id, currentRelease.id))
         .run()
       console.log(`[Init] Updated current addon changelog ${CURRENT_ADDON_CHANGELOG.version}`)
+    }
+    const current = db.select().from(changelogs).where(eq(changelogs.version, CURRENT_ADDON_CHANGELOG.version)).get()
+    if (current?.content === CURRENT_ADDON_CHANGELOG.content && current.contentEn === current.content) {
+      rememberWrittenChangelog(db, CURRENT_ADDON_CHANGELOG.version, current)
     }
 
     for (const entry of PREVIOUS_ADDON_CHANGELOGS) {
@@ -288,14 +297,16 @@ export function seedAndRepairChangelogs(db: WebsiteBootDb): void {
 
     // Rows synced from a not-yet-released heading (v12.1.9, v12.1.9-Dev) become
     // "Unreleased"; the newest of them wins if there are several.
+    const released = releasedAddonVersion(db)
     const pending = db.select().from(changelogs).all()
-      .filter(row => row.version.startsWith('v') && isUnreleasedAddonVersion(row.version, CURRENT_ADDON_CHANGELOG.version))
+      .filter(row => row.version.startsWith('v') && isUnreleasedAddonVersion(row.version, released))
       .sort((a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0))
     if (pending.length) {
       const hasUnreleased = db.select().from(changelogs).where(eq(changelogs.version, UNRELEASED_CHANGELOG_VERSION)).get()
       pending.forEach((row, index) => {
         if (index === 0 && !hasUnreleased) {
           db.update(changelogs).set({ version: UNRELEASED_CHANGELOG_VERSION, updatedAt: new Date() }).where(eq(changelogs.id, row.id)).run()
+          rememberUnreleasedChangelog(db, row.id, row.version)
           console.log(`[Init] Renamed changelog ${row.version} to ${UNRELEASED_CHANGELOG_VERSION}`)
         }
         else {
@@ -304,6 +315,9 @@ export function seedAndRepairChangelogs(db: WebsiteBootDb): void {
         }
       })
     }
+
+    const settled = settleUnreleasedChangelog(db)
+    if (settled) console.log(`[Init] Unreleased changelog settled: ${settled} is out`)
 
     const publishedNotes = db.select().from(changelogs).all()
     for (const note of publishedNotes) {

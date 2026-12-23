@@ -85,7 +85,7 @@ export default defineEventHandler(async (event) => {
           token,
           maxBytes: MAX_CHANGELOG_BYTES,
         })
-        addonChangelog = syncAddonChangelog(markdown)
+        addonChangelog = syncAddonChangelog(markdown, 'release')
       }
     } catch {
       // Release metadata is independent from profile data and remains optional.

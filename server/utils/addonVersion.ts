@@ -7,6 +7,7 @@ import { eq } from 'drizzle-orm'
 import { db } from '~/server/database'
 import { settings } from '~/server/database/schema'
 import { CURRENT_ADDON_CHANGELOG } from '~/server/database/defaultAddonChangelog'
+import { settleUnreleasedChangelog } from '~/server/utils/changelogRelease'
 import { upsertSetting } from '~/server/utils/settings'
 import { applyLatestRelease, normalizeAddonVersion, type AppliedRelease } from '~/server/utils/addonRelease'
 
@@ -14,9 +15,14 @@ function readSetting(key: string): string | null {
   return db.select().from(settings).where(eq(settings.key, key)).get()?.value ?? null
 }
 
-/** Record the newest release tag as latest and local (see addonRelease.ts). */
+/**
+ * Record the newest release tag as latest and local (see addonRelease.ts). Release webhook, nightly run, version check
+ * and pull all come through here, so this is also where notes of that release stop being "Unreleased".
+ */
 export function recordLatestRelease(tag: string | null | undefined): AppliedRelease | null {
-  return applyLatestRelease({ get: readSetting, set: upsertSetting }, tag)
+  const applied = applyLatestRelease({ get: readSetting, set: upsertSetting }, tag)
+  if (applied) settleUnreleasedChangelog(db)
+  return applied
 }
 
 /** Known MagguuUI release shipped with this website (from defaultAddonChangelog). */

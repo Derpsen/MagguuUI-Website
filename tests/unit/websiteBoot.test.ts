@@ -21,6 +21,7 @@ import { DEFAULT_CONTENT_LOCALE } from '../../server/utils/contentLocales'
 import { BOOT_INDEX_STATEMENTS } from '../../server/utils/bootMigrations'
 import { LEGACY_CONTENT_MARKERS, LEGACY_FAQ_MARKERS } from '../../server/utils/bootContentMarkers'
 import { runWebsiteBoot } from '../../server/utils/websiteBoot'
+import { CHANGELOG_STATE_KEY } from '../../server/utils/changelogRelease'
 import { NEWS_REVISED_SEED_HASHES, loadNewsSeedArticles, newsTextHash } from '../../server/utils/bootNews'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -91,7 +92,7 @@ function firstBootLogs(logs: string[]) {
 describe('website boot characterization', () => {
   it('boot helpers do not import the process database module', () => {
     const dir = join(repoRoot, 'server/utils')
-    for (const name of ['websiteBoot.ts', 'bootSeed.ts', 'bootNews.ts', 'bootMigrations.ts', 'bootContentMarkers.ts', 'websiteBootTypes.ts']) {
+    for (const name of ['websiteBoot.ts', 'bootSeed.ts', 'bootNews.ts', 'bootMigrations.ts', 'bootContentMarkers.ts', 'changelogRelease.ts', 'websiteBootTypes.ts']) {
       const src = readFileSync(join(dir, name), 'utf8')
       assert.doesNotMatch(src, /from ['"]~\/server\/database['"]/)
       assert.doesNotMatch(src, /from ['"]\.\.\/database['"]/)
@@ -111,7 +112,7 @@ describe('website boot characterization', () => {
     assert.equal(n("SELECT count(*) AS n FROM news_articles WHERE slug = 'pouch-of-violet-dust-launch-celebration' AND is_published = 0"), 1)
     assert.equal(n('SELECT count(*) AS n FROM news_articles WHERE is_published = 1'), newsSeeds.filter(article => article.isPublished).length)
     const settingKeys = (sqlite.prepare('SELECT key FROM settings').all() as Array<{ key: string }>).map(row => row.key).sort()
-    assert.deepEqual(settingKeys, Object.keys(SITE_SETTINGS_DEFAULTS).sort())
+    assert.deepEqual(settingKeys, [...Object.keys(SITE_SETTINGS_DEFAULTS), CHANGELOG_STATE_KEY].sort())
 
     const present = (sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%'").all() as Array<{ name: string }>).map(row => row.name)
     for (const name of indexNames()) {

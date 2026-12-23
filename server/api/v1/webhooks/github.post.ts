@@ -218,7 +218,7 @@ export default defineEventHandler(async (event) => {
         ref: tag,
         maxBytes: MAX_CHANGELOG_BYTES,
       })
-      changelog = syncAddonChangelog(markdown)
+      changelog = syncAddonChangelog(markdown, 'release')
     } catch (error: unknown) {
       db.insert(syncHistory).values({
         triggerSource: 'webhook-release-changelog',
@@ -324,7 +324,7 @@ export default defineEventHandler(async (event) => {
           ref: snapshotSha,
           maxBytes: MAX_CHANGELOG_BYTES,
         })
-        changelogResult = syncAddonChangelog(markdown)
+        changelogResult = syncAddonChangelog(markdown, 'main')
         db.insert(syncHistory).values({
           triggerSource: 'github-changelog',
           status: 'success',

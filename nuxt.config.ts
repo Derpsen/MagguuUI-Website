@@ -205,11 +205,6 @@ export default defineNuxtConfig({
     // disable the subdomain-injection hardening in production.
     authCookieName: process.env.NUXT_AUTH_COOKIE_NAME || '',
     adminPassword: process.env.NUXT_ADMIN_PASSWORD || '',
-    // Shared bearer token for the canonical, server-to-server
-    // /api/v1/sync/* contract. It is never exposed to the browser. Set it on
-    // the host as API_BEARER_TOKEN and mirror it as WEBSITE_API_KEY in the
-    // AddOn repository.
-    apiBearerToken: process.env.API_BEARER_TOKEN || '',
     githubToken: process.env.NUXT_GITHUB_TOKEN || '',
     githubRepo: process.env.NUXT_GITHUB_REPO || 'Derpsen/MagguuUI',
     // MagguuUI x Forever release source (server/utils/foreverReleaseSource.ts); "off" disables the lookup.

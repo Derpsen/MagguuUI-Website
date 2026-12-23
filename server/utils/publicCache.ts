@@ -11,7 +11,6 @@ export function isPublicContentWrite(method: string, path: string): boolean {
   if (!WRITE_METHODS.has(method.toUpperCase())) return false
   const pathname = path.split('?')[0] || ''
   return pathname.startsWith('/api/v1/admin/')
-    || pathname.startsWith('/api/v1/sync/')
     || pathname.startsWith('/api/v1/webhooks/')
 }
 
@@ -38,7 +37,7 @@ export function browserCacheControl(value: string): string {
 /**
  * Edge (Cloudflare) cache window for public HTML and /api/v1/catalog-summary.
  * Browsers ignore CDN-Cache-Control, so they keep revalidating every visit
- * (BROWSER_REVALIDATE_CACHE_CONTROL). Admin/sync/webhook writes purge the edge
+ * (BROWSER_REVALIDATE_CACHE_CONTROL). Admin/webhook writes purge the edge
  * via server/utils/cloudflarePurge.ts when the Cloudflare envs are set.
  */
 export const CDN_MAX_AGE_SECONDS = 120

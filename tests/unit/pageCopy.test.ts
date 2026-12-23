@@ -27,7 +27,7 @@ describe('editable page copy', () => {
 })
 
 describe('public route cache invalidation scope', () => {
-  it('matches successful admin/sync/webhook writes only', () => {
+  it('matches successful admin/webhook writes only', () => {
     assert.equal(isPublicContentWrite('POST', '/api/v1/admin/content/bulk'), true)
     assert.equal(isPublicContentWrite('patch', '/api/v1/admin/addons/3?x=1'), true)
     assert.equal(isPublicContentWrite('POST', '/api/v1/webhooks/github'), true)

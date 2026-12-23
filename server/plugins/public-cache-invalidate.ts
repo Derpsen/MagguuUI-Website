@@ -2,7 +2,7 @@
  * Public pages and content APIs stay SWR-cached on the server (routeRules,
  * 120s), but admin edits must be live on the next request:
  *
- * 1. A successful admin/sync/webhook write clears the Nitro route cache
+ * 1. A successful admin/webhook write clears the Nitro route cache
  *    (beforeResponse, so the cache is empty before the client sees "saved").
  * 2. Browsers must not keep a stale copy. Nitro's SWR headers
  *    (`s-maxage=120, stale-while-revalidate`, and `max-age=120` on its 304s)

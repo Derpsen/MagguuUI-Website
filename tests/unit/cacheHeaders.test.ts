@@ -11,7 +11,7 @@ describe('edge cache headers', () => {
     }
   })
 
-  it('never edge-caches admin, auth, sync, writes, errors, or query variants', () => {
+  it('never edge-caches admin, auth, writes, errors, or query variants', () => {
     assert.equal(isCdnCacheable('GET', '/admin', 200), false)
     assert.equal(isCdnCacheable('GET', '/admin/login', 200), false)
     assert.equal(isCdnCacheable('GET', '/api/v1/admin/stats', 200), false)

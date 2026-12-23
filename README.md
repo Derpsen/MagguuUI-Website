@@ -121,7 +121,6 @@ Important values include:
 - `NUXT_JWT_SECRET`
 - `NUXT_AUTH_COOKIE_NAME`
 - `NUXT_ADMIN_PASSWORD`
-- `API_BEARER_TOKEN`
 - `NUXT_GITHUB_TOKEN`
 - `NUXT_ADS` (optional, default off: no reserved AdSlot markup; `on`/`true`/`1`/`yes` to enable the reserved boxes. AdSense itself is a later PR.)
 - `NUXT_GITHUB_REPO`
@@ -130,7 +129,7 @@ Important values include:
 - `NUXT_WEBAUTHN_RP_ID`
 - `NUXT_WEBAUTHN_ORIGIN`
 - `NUXT_OG_IMAGE_SECRET`
-- `CLOUDFLARE_ZONE_ID` / `CLOUDFLARE_API_TOKEN` (optional: purge the Cloudflare edge cache on admin/sync/webhook writes; see `docs/env-vars.md`)
+- `CLOUDFLARE_ZONE_ID` / `CLOUDFLARE_API_TOKEN` (optional: purge the Cloudflare edge cache on admin/webhook writes; see `docs/env-vars.md`)
 - `GIT_SHA` / `BUILD_TIME` (set by the Docker build; shown in the admin, fallback `dev`)
 
 Generate `NUXT_OG_IMAGE_SECRET` outside the repo with `npx nuxt-og-image generate-secret` when dynamic OG images are enabled in production.
@@ -202,7 +201,7 @@ Known outdated default claims, such as the former ElvUI installer and MagguuUI_D
 
 MagguuUI ships four sibling addons. GitHub profile sync reads lua from `MagguuUI_Data/AddOns/` and class layouts from `MagguuUI_Data/Classes/`; `MagguuUI.toc` and `CHANGELOG.md` stay at the repository root. Published releases refresh the public changelog as a fallback when a push event was missed.
 
-The browser-facing profile, WowUp, and layout projections remain public. Repository automation consumes the transactionally consistent `/api/v1/sync/snapshot`; component projections remain available at `/api/v1/sync/profiles`, `/api/v1/sync/wowup`, and `/api/v1/sync/layouts/grouped`. These routes include hidden synchronization state and always require `API_BEARER_TOKEN` (mirrored as `WEBSITE_API_KEY` in the AddOn repository).
+The profile, WowUp, and layout read APIs are public and only return published entries.
 
 ## Security Notes
 

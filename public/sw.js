@@ -4,7 +4,7 @@
  * - Network-first for pages and public read APIs: online visitors always get
  *   the live (SWR/Cloudflare-purged) response; the cache is only an offline
  *   fallback. Hashed /_nuxt assets are cache-first (immutable file names).
- * - Never touches /admin, admin/auth/sync/webhook APIs, non-GET requests or
+ * - Never touches /admin, admin/auth/webhook APIs, non-GET requests or
  *   anything cross-origin.
  * - Update-safe: a new sw.js activates at once and drops old caches.
  */
@@ -37,7 +37,6 @@ function isPrivate(path) {
   return path.startsWith('/admin')
     || path.startsWith('/api/v1/admin')
     || path.startsWith('/api/v1/auth')
-    || path.startsWith('/api/v1/sync')
     || path.startsWith('/api/v1/webhooks')
 }
 

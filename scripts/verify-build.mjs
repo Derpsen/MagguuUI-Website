@@ -22,10 +22,6 @@ const endpoints = [
   { path: '/api/v1/settings', expectedStatus: 200, mustInclude: '"site_name"' },
 ]
 
-// The browser-facing projections remain public. API_BEARER_TOKEN protects
-// only the canonical server-to-server /api/v1/sync/* contract.
-const bearerToken = process.env.API_BEARER_TOKEN || ''
-
 if (!existsSync(serverEntrypoint)) {
   throw new Error(`Smoke test requires a built server at ${serverEntrypoint}. Run "npm run build" or "npm run verify" first.`)
 }
@@ -409,35 +405,16 @@ async function verifyPublicApiFlows() {
   console.log('[verify] /api/v1/addons -> ' + publicAddonsResponse.status + ' (total: ' + addonData.total + ')')
 }
 
-async function verifySyncApiFlow() {
-  const unauthorized = await fetch(`${baseUrl}/api/v1/sync/profiles`)
-  const expectedUnauthorizedStatus = bearerToken ? 401 : 503
-  if (unauthorized.status !== expectedUnauthorizedStatus) {
-    fail(`Expected unauthenticated sync API to return ${expectedUnauthorizedStatus}, got ${unauthorized.status}`)
+/** The former sync API is gone. Unknown API paths have to answer 404 and must never be stored by a shared cache. */
+async function verifyUnknownApiPath() {
+  const path = '/api/v1/sync/snapshot'
+  const response = await fetch(`${baseUrl}${path}`)
+  if (response.status !== 404) fail(`Expected ${path} to return 404, got ${response.status}`)
+  const cacheControl = response.headers.get('cache-control') || ''
+  if (!/no-cache|no-store/.test(cacheControl) || /public|s-maxage/.test(cacheControl) || response.headers.get('cdn-cache-control')) {
+    fail(`Expected ${path} not to be publicly cacheable, got cache-control "${cacheControl}"`)
   }
-  assertPrivateApiHeaders(unauthorized, '/api/v1/sync/profiles')
-
-  if (!bearerToken) {
-    console.log('[verify] /api/v1/sync/profiles -> 503 (API_BEARER_TOKEN unset)')
-    return
-  }
-
-  const headers = { Authorization: `Bearer ${bearerToken}` }
-  const endpoints = [
-    { path: '/api/v1/sync/snapshot', shape: 'object' },
-    { path: '/api/v1/sync/profiles', shape: 'object' },
-    { path: '/api/v1/sync/wowup', shape: 'object' },
-    { path: '/api/v1/sync/layouts/grouped', shape: 'object' },
-  ]
-  for (const endpoint of endpoints) {
-    const response = await fetch(`${baseUrl}${endpoint.path}`, { headers })
-    const body = await response.json()
-    if (!response.ok || !body?.success || typeof body?.data !== endpoint.shape) {
-      fail(`Expected authenticated ${endpoint.path} lookup to succeed, got ${response.status}`)
-    }
-    assertPrivateApiHeaders(response, endpoint.path)
-    console.log(`[verify] ${endpoint.path} -> ${response.status}`)
-  }
+  console.log(`[verify] ${path} -> ${response.status}`)
 }
 
 function readCookieHeader(response) {
@@ -1008,7 +985,7 @@ try {
   await verifyHotlinkLogos()
   await verifyConsentBarInCachedHtml()
   await verifyPublicApiFlows()
-  await verifySyncApiFlow()
+  await verifyUnknownApiPath()
   await verifyAdminAuthFlow()
   console.log('[verify] Smoke test passed')
 } catch (error) {

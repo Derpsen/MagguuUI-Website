@@ -329,6 +329,37 @@ test('users: the second role is one the API accepts', async () => {
   await page.close()
 })
 
+// The layout was rendered with the default settings while the browser already had the real ones: with a notice set, every
+// visitor got a page without it in the HTML and a hydration mismatch.
+test('a site notice is in the server HTML and hydrates without a mismatch, for visitors and for an admin', async ({ browser }) => {
+  test.setTimeout(120_000)
+  const before = await get<Record<string, string>>('/api/v1/admin/settings')
+  const notice = `Notice ${tag}`
+  const visitor = await browser.newContext()
+  try {
+    expect((await context.request.put('/api/v1/admin/settings', { data: { ...before, banner_text: notice } })).ok()).toBe(true)
+    for (const path of ['/', '/news', '/privacy', '/forever', '/no-such-page']) {
+      const html = (await (await visitor.request.get(path, { headers: { accept: 'text/html' } })).text()).replace(/<script[\s\S]*?<\/script>/g, '')
+      expect(html, path).toContain(notice)
+    }
+    for (const who of [visitor, context]) {
+      const page = await who.newPage()
+      const mismatches = hydrationMismatches(page)
+      for (const path of ['/about', '/']) {
+        await page.goto(path)
+        await hydrated(page)
+        await expect(page.locator('.mg-notice', { hasText: notice }), path).toBeVisible()
+        await expect(page.getByText(`Logged in as ${ADMIN_USER}`), path).toHaveCount(who === context ? 1 : 0)
+      }
+      expect(mismatches).toEqual([])
+      await page.close()
+    }
+  } finally {
+    await context.request.put('/api/v1/admin/settings', { data: before })
+    await visitor.close()
+  }
+})
+
 test('settings: Ctrl+S saves the edit, and nothing is sent without one', async () => {
   const banner = async () => (await get<Record<string, string>>('/api/v1/admin/settings')).banner_text ?? ''
   const before = await banner()

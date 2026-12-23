@@ -795,9 +795,16 @@ test.describe('anonymous counting (/privacy, admin Routes view)', () => {
     for (const path of ['/admin/users', '/nope', '/api/v1/health']) {
       expect((await post(anon, path, 'skip')).status()).toBe(204)
     }
-    // Control: a normal visitor is counted, nothing before it was.
-    expect((await post(anon, '/about', 'skip')).status()).toBe(204)
-    await expect.poll(() => viaHost('skip')).toBe(1)
+    await settle(page)
+    expect(await viaHost('skip')).toBe(0)
+    // Control: a normal visitor is counted, nothing before it was. 204 is also the answer when the 5 s visitor+path
+    // dedup drops the write (a retry comes from the same visitor), so re-POST only while the count is still 0.
+    await expect.poll(async () => {
+      const seen = await viaHost('skip')
+      if (seen > 0) return seen
+      expect((await post(anon, '/about', 'skip')).status()).toBe(204)
+      return viaHost('skip')
+    }, { timeout: 15_000 }).toBe(1)
     await settle(page)
     expect(await viaHost('skip')).toBe(1)
   })

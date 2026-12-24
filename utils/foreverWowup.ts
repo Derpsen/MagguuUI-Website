@@ -12,13 +12,14 @@ export const FOREVER_WOWUP_PATH = 'Game/Camelot/Modules/Data/AddOns/WowUp.lua'
 export const FOREVER_WOWUP_PATH_LEGACY = 'MagguuUI_Forever/Data/WowUp.lua'
 
 /**
- * Forever Starter pack (4), verified against MagguuUI Camelot WowUp.lua at 099ab09 (decoded `D.WowUpForever`).
- * Northern Sky left the Starter on 2026-12-19; its Setup import stays while it is installed.
+ * Forever Starter pack (5), verified against MagguuUI Camelot WowUp.lua at f4db0f6 (decoded `D.WowUpForever`).
+ * Northern Sky left the Starter on 2026-12-19; its Setup import stays while it is installed. BigWigs Forever joined on 2026-12-25.
  */
 export const FOREVER_STARTER_ADDONS = [
   'EllesmereUI',
   'MagguuUI',
   'BigWigs',
+  'BigWigs Forever',
   'LittleWigs',
 ] as const
 
@@ -36,7 +37,7 @@ export const FOREVER_OPTIONAL_ADDONS = [
   'Layer-Swap',
 ] as const
 
-/** Starter then Optional (14). Shown even while a live string cannot be read. */
+/** Starter then Optional (15). Shown even while a live string cannot be read. */
 export const FOREVER_PACK_ADDONS = [
   ...FOREVER_STARTER_ADDONS,
   ...FOREVER_OPTIONAL_ADDONS,

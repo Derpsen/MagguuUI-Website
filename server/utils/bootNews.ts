@@ -132,7 +132,11 @@ export function seedNewsArticlesIfMissing(db: WebsiteBootDb, dir?: string): numb
 export const NEWS_REVISED_SEED_HASHES: Readonly<Record<string, readonly string[]>> = {
   'magguuui-ellesmereui-10-0-7-check': ['0122fad88d1bf3935336bb290e14faa842ef499c6b5b72280a5d35bbba5b35f9'],
   'magguuui-wow-12-1-7-interface-120107': ['6badb1884263a8472a77bbad7d7c8b1d8ff459cf832f7bf601a622c385d38555'],
-  'forever-wowup-optional-drops-handynotes': ['ecbbf09077c372c87a525316d812a2c6efac47f42aabeb718db49a52e108b9da'],
+  'forever-wowup-optional-drops-handynotes': [
+    'ecbbf09077c372c87a525316d812a2c6efac47f42aabeb718db49a52e108b9da',
+    '0a0ecfc6b1e4626a452891d41176b70b03155bcf74fd597a9cc6ad65ca588dd2',
+  ],
+  'forever-wowup-packs-december-2026': ['e0b70725e0247297bfd6fe2ad91a7d2fa00dafbd84b1ef3e953ab919e57845b2'],
   'retail-wowup-optional-drops-premade-groups-filter': ['9a7a1419e7a015041ba2cc07c5338a3a88569f403da01114aa3c9cc824ee40b4'],
   'magguuui-12-1-9-release': ['91661e59d09e8058ad4650452ef48c9a14058e698b131b01f9f437f11ae5f708'],
 }

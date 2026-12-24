@@ -31,13 +31,14 @@ test('release API answers null while the Forever repo lookup is off', async ({ r
   expect((await res.json()).data).toBeNull()
 })
 
-test('wowup endpoint is null offline; strings page lists 14 addons and the WowUp hint', async ({ page, request }) => {
+test('wowup endpoint is null offline; strings page lists 15 addons and the WowUp hint', async ({ page, request }) => {
   const res = await request.get('/api/v1/forever/wowup')
   expect(res.status()).toBe(200)
   expect((await res.json()).data).toBeNull()
   await page.goto('/forever/strings')
-  await expect(page.getByTestId('forever-addons').locator('li')).toHaveCount(14)
+  await expect(page.getByTestId('forever-addons').locator('li')).toHaveCount(15)
   await expect(page.getByTestId('forever-addons')).toContainText('MagguuUI')
+  await expect(page.getByTestId('forever-addons-starter')).toContainText('BigWigs Forever')
   await expect(page.getByTestId('forever-addons')).toContainText('LittleWigs')
   await expect(page.getByTestId('forever-addons')).toContainText('Polestar Guides')
   await expect(page.getByTestId('forever-addons')).toContainText('OneForAll - Forever')
@@ -46,7 +47,7 @@ test('wowup endpoint is null offline; strings page lists 14 addons and the WowUp
   await expect(page.getByTestId('forever-addons')).not.toContainText(/\bWIM\b/)
   await expect(page.getByTestId('forever-addons')).not.toContainText('HandyNotes')
   await expect(page.getByTestId('forever-wowup-hint')).toContainText('WowUp 2.24.1')
-  await expect(page.getByTestId('forever-addons-starter').locator('li')).toHaveCount(4)
+  await expect(page.getByTestId('forever-addons-starter').locator('li')).toHaveCount(5)
   await expect(page.getByTestId('forever-addons-optional').locator('li')).toHaveCount(10)
   await expect(page.getByTestId('forever-wowup-string')).toHaveCount(0)
 })

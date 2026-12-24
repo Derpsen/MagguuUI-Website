@@ -20,6 +20,7 @@ import { SITE_SETTINGS_DEFAULTS } from '../../utils/siteSettingsDefaults'
 import { DEFAULT_CONTENT_LOCALE } from '../../server/utils/contentLocales'
 import { BOOT_INDEX_STATEMENTS } from '../../server/utils/bootMigrations'
 import { FOREVER_SEARCH_COPY, FOREVER_SEARCH_COPY_MARKER, LEGACY_CONTENT_MARKERS, LEGACY_FAQ_MARKERS } from '../../server/utils/bootContentMarkers'
+import { rewriteNewsPrivateLinks } from '../../utils/news'
 import { runWebsiteBoot } from '../../server/utils/websiteBoot'
 import { CHANGELOG_STATE_KEY } from '../../server/utils/changelogRelease'
 import { NEWS_REVISED_SEED_HASHES, loadNewsSeedArticles, newsTextHash } from '../../server/utils/bootNews'
@@ -294,7 +295,46 @@ describe('website boot characterization', () => {
     assert.ok(logs.some(line => line === `[Init] Updated current addon changelog ${CURRENT_ADDON_CHANGELOG.version}`), logs.join('\n'))
     const row = sqlite.prepare('SELECT content FROM changelogs WHERE version = ?').get(CURRENT_ADDON_CHANGELOG.version) as { content: string }
     assert.equal(row.content, CURRENT_ADDON_CHANGELOG.content)
-    assert.match(row.content, /Starter EllesmereUI, MagguuUI, BigWigs, LittleWigs\. Optional Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever, Layer-Swap\./)
+    assert.match(row.content, /Starter EllesmereUI, MagguuUI, BigWigs, BigWigs Forever, LittleWigs\. Optional Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever, Layer-Swap\./)
+  })
+
+  it('updates the stored 4-addon Forever Starter line, but not in notes edited in the admin', () => {
+    const line = 'BigWigs, BigWigs Forever, LittleWigs. Optional'
+    const now = CURRENT_ADDON_CHANGELOG.content
+    assert.ok(now.includes(line))
+    assert.match(now, /the copy buttons in v12\.1\.10 still have the older lists/)
+    const old = now.replace(line, 'BigWigs, LittleWigs. Optional').replace(' These are the current packs on this site; the copy buttons in v12.1.10 still have the older lists.', '')
+    for (const edit of ['', '\n- Added in the admin.']) {
+      const { sqlite, db } = fresh()
+      const get = () => (sqlite.prepare('SELECT content FROM changelogs WHERE version = ?').get(CURRENT_ADDON_CHANGELOG.version) as { content: string }).content
+      const current = CURRENT_ADDON_CHANGELOG as { content: string }
+      try {
+        current.content = old
+        boot(db, sqlite)
+      }
+      finally { current.content = now }
+      assert.equal(get(), old)
+      if (edit) sqlite.prepare('UPDATE changelogs SET content = ?, content_en = ? WHERE version = ?').run(old + edit, old + edit, CURRENT_ADDON_CHANGELOG.version)
+      boot(db, sqlite)
+      assert.equal(get(), edit ? old + edit : now)
+    }
+  })
+
+  it('corrects both stored Forever pack news to 5 Starter addons, only while unedited', () => {
+    const old = JSON.parse(readFileSync(join(repoRoot, 'tests/fixtures/news-seed-before-2026-12-25.json'), 'utf8')) as Record<string, { title: string, summary: string, body: string }>
+    assert.equal(Object.keys(old).length, 2)
+    const { sqlite, db } = fresh()
+    boot(db, sqlite)
+    const get = (slug: string) => (sqlite.prepare('SELECT body FROM news_articles WHERE slug = ?').get(slug) as { body: string }).body
+    for (const [slug, text] of Object.entries(old)) {
+      const set = sqlite.prepare('UPDATE news_articles SET title = ?, summary = ?, body = ? WHERE slug = ?')
+      set.run(text.title, text.summary, `${text.body} Edited.`, slug)
+      boot(db, sqlite)
+      assert.equal(get(slug), rewriteNewsPrivateLinks(`${text.body} Edited.`))
+      set.run(text.title, text.summary, text.body, slug)
+      boot(db, sqlite)
+      assert.match(get(slug), /BigWigs, BigWigs Forever and LittleWigs\./)
+    }
   })
 
   it('no substring marker matches the current default, or an admin edit would be reset on every start', () => {

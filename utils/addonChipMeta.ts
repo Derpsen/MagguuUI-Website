@@ -91,6 +91,7 @@ export function emojiForAddonName(name: string): string {
 export function displayAddonName(raw: string): string {
   return raw
     .replace(/\s*\(Boss Timers & Tools\)/i, '')
+    .replace(/^BigWigs_Forever\b.*/i, 'BigWigs Forever')
     .replace(/\s*\(WhisperMessenger\)/i, '')
     .replace(/^Naowh Smart Reminders$/i, 'Smart Reminders')
     .replace(/^EXBOSS$/i, 'EXBoss')

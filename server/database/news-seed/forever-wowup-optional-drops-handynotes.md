@@ -12,7 +12,7 @@ sources:
   - https://github.com/Derpsen/MagguuUI/commit/61191ee03e5cdeff4ce0f329d52068bd5caa13e4
 ---
 
-**Update, December 22, 2026:** The change is part of MagguuUI v12.1.10, released on December 3, 2026. The Forever packs changed again on December 19, and today's list is below.
+**Update, December 25, 2026:** The change is part of MagguuUI v12.1.10, released on December 3, 2026. The Forever packs changed again on December 19 and December 25, and today's list is below.
 
 On November 30, 2026, MagguuUI removed HandyNotes and HandyNotes: MapNotes from its **WoW Forever** setup, because HandyNotes is not supported on Forever.
 
@@ -25,7 +25,7 @@ On November 30, 2026, MagguuUI removed HandyNotes and HandyNotes: MapNotes from 
 ## The Forever packs on this site today
 
 - **Optional, 10 addons:** Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever and Layer-Swap.
-- **Starter, 4 addons:** EllesmereUI, MagguuUI, BigWigs and LittleWigs.
+- **Starter, 5 addons:** EllesmereUI, MagguuUI, BigWigs, BigWigs Forever and LittleWigs.
 
 ## Retail
 

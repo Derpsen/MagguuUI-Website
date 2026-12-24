@@ -61,7 +61,7 @@ def run_packs(files, env_dir=None):
 
 
 FOREVER_GUIDE = (
-    "<p>Copy the packs (WowUp 2.24.1 or newer). Starter: EllesmereUI, MagguuUI, BigWigs, LittleWigs.\n"
+    "<p>Copy the packs (WowUp 2.24.1 or newer). Starter: EllesmereUI, MagguuUI, BigWigs, BigWigs Forever, LittleWigs.\n"
     "  Optional: Auctionator, Whisper Messenger, Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, "
     "Polestar Guides, OneForAll - Forever, Layer-Swap.\n</p>"
 )
@@ -80,13 +80,19 @@ out = run_packs({"pages/forever/guide.vue": FOREVER_GUIDE.replace("LittleWigs.",
 check("forever starter with Northern Sky is an error",
       any(f[2] == "ERROR" and "Forever starter" in f[4] and "northernsky" in f[4] for f in out), out)
 
+# 2b. BigWigs Forever is its own addon: missing, or replaced by a second BigWigs, is an error that names it.
+for label, text in (("missing", "BigWigs, LittleWigs."), ("replaced by a second BigWigs", "BigWigs, BigWigs, LittleWigs.")):
+    out = run_packs({"pages/forever/guide.vue": FOREVER_GUIDE.replace("BigWigs, BigWigs Forever, LittleWigs.", text)})
+    check(f"forever starter with BigWigs Forever {label} is an error",
+          any(f[2] == "ERROR" and "Forever starter" in f[4] and "bigwigsforever" in f[4] for f in out), out)
+
 # 3. A Forever optional list missing Layer-Swap is an error (exact set, not a subset).
 out = run_packs({"pages/forever/guide.vue": FOREVER_GUIDE.replace(", Layer-Swap", "")})
 check("forever optional missing Layer-Swap is an error",
       any(f[2] == "ERROR" and "Forever optional" in f[4] and "layerswap" in f[4] for f in out), out)
 
 # 4. "Forever" earlier on the line marks a list as Forever outside pages/forever.
-line = "- **WoW Forever WowUp:** Starter: EllesmereUI, MagguuUI, BigWigs, LittleWigs. Optional: Auctionator, Whisper Messenger, " \
+line = "- **WoW Forever WowUp:** Starter: EllesmereUI, MagguuUI, BigWigs, BigWigs Forever, LittleWigs. Optional: Auctionator, Whisper Messenger, " \
        "Waypoint UI, Talent Tree Tweaks, GTFO, BugSack, BugGrabber, Polestar Guides, OneForAll - Forever, Layer-Swap.\n"
 out = run_packs({"docs/notes.md": line})
 check("a Forever-labelled line outside pages/forever uses the Forever packs", out == [], out)
@@ -117,7 +123,8 @@ def coll(names):
 with tempfile.TemporaryDirectory() as tmp:
     lua = Path(tmp) / FOREVER_LUA
     lua.parent.mkdir(parents=True)
-    starter = ["EllesmereUI", "MagguuUI", "BigWigs (Boss Timers & Tools)", "LittleWigs"]
+    starter = ["EllesmereUI", "MagguuUI", "BigWigs (Boss Timers & Tools)",
+               "BigWigs_Forever - The Forever content pack for BigWigs", "LittleWigs"]
     optional = ["Auctionator", "Whisper Messenger (WhisperMessenger)", "Waypoint UI", "Talent Tree Tweaks", "GTFO", "BugSack",
                 "BugGrabber", "Polestar Guides", "OneForAll - Forever", "Layer-Swap"]
     lua.write_text(f'D.WowUpForever = "{coll(starter)}"\n\nD.WowUpForeverOptional = "{coll(optional)}"\n')

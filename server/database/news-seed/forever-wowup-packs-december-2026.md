@@ -3,20 +3,23 @@ title: "WoW Forever: New Starter and Optional Packs for WowUp"
 slug: forever-wowup-packs-december-2026
 date: 2026-12-19
 author: Magguu
-summary: "WoW Forever only: Northern Sky leaves the Starter pack, and the Optional pack gains Polestar Guides, OneForAll and Layer-Swap. Copy the new packs here."
+summary: "WoW Forever only: BigWigs Forever joins the Starter pack, Northern Sky leaves, and the Optional pack gains Polestar Guides, OneForAll and Layer-Swap."
 tags:
   - magguuui
   - wow-forever
   - wowup
 sources:
   - https://ui.magguu.xyz/forever/strings
+  - https://www.curseforge.com/wow/addons/bigwigs-forever
 ---
+
+**Update, December 25, 2026:** BigWigs Forever joined the Starter pack. It is the BigWigs plugin for the WoW Forever raids: Hyjal Summit, Onyxia's Lair and The Barrow Deeps.
 
 The MagguuUI packs for **WoW Forever** changed on December 19, 2026. The new packs are already on this site. They are **not in a MagguuUI release yet**, so the copy buttons in MagguuUI v12.1.10 still give you the older lists.
 
-## Starter: 4 addons
+## Starter: 5 addons
 
-EllesmereUI, MagguuUI, BigWigs and LittleWigs.
+EllesmereUI, MagguuUI, BigWigs, BigWigs Forever and LittleWigs.
 
 Northern Sky Raid Tools is no longer in the Starter pack. If you have it installed, you can keep it: MagguuUI still offers its import in Setup.
 

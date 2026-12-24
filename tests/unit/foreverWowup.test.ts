@@ -6,6 +6,7 @@ import {
   FOREVER_STARTER_ADDONS,
   parseForeverWowupLua,
 } from '../../utils/foreverWowup.ts'
+import { displayAddonName } from '../../utils/addonChipMeta.ts'
 
 const enc = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64')
 const coll = { collection_name: 'MagguuUI Forever', client_type: 'Forever', addons: [{ id: '1', name: 'EllesmereUI' }, { id: '2', name: 'GTFO' }] }
@@ -43,11 +44,11 @@ test('rejects other client types, empty addons, bad base64 and non-strings', () 
   assert.equal(parseForeverWowupLua(lua('A'.repeat(20_001))), null)
 })
 
-test('the fixed pack lists match Forever Starter 4 + Optional 10 (no Northern Sky, no HandyNotes)', () => {
-  assert.equal(FOREVER_STARTER_ADDONS.length, 4)
+test('the fixed pack lists match Forever Starter 5 + Optional 10 (no Northern Sky, no HandyNotes)', () => {
+  assert.equal(FOREVER_STARTER_ADDONS.length, 5)
   assert.equal(FOREVER_OPTIONAL_ADDONS.length, 10)
-  assert.equal(FOREVER_PACK_ADDONS.length, 14)
-  assert.deepEqual([...FOREVER_STARTER_ADDONS], ['EllesmereUI', 'MagguuUI', 'BigWigs', 'LittleWigs'])
+  assert.equal(FOREVER_PACK_ADDONS.length, 15)
+  assert.deepEqual([...FOREVER_STARTER_ADDONS], ['EllesmereUI', 'MagguuUI', 'BigWigs', 'BigWigs Forever', 'LittleWigs'])
   assert.deepEqual([...FOREVER_OPTIONAL_ADDONS], [
     'Auctionator', 'Whisper Messenger', 'Waypoint UI', 'Talent Tree Tweaks', 'GTFO', 'BugSack', 'BugGrabber',
     'Polestar Guides', 'OneForAll - Forever', 'Layer-Swap',
@@ -56,4 +57,9 @@ test('the fixed pack lists match Forever Starter 4 + Optional 10 (no Northern Sk
   assert.ok(FOREVER_PACK_ADDONS.includes('Whisper Messenger'))
   assert.ok(!FOREVER_PACK_ADDONS.includes('HandyNotes' as never))
   assert.ok(!FOREVER_PACK_ADDONS.includes('WIM' as never))
+})
+
+test('the long CurseForge names in the string are shown like the fixed Starter list', () => {
+  const inString = ['EllesmereUI', 'MagguuUI', 'BigWigs (Boss Timers & Tools)', 'BigWigs_Forever - The Forever content pack for BigWigs', 'LittleWigs']
+  assert.deepEqual(inString.map(displayAddonName), [...FOREVER_STARTER_ADDONS])
 })

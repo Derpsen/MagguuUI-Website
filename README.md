@@ -139,7 +139,7 @@ Do not commit `.env`, runtime database files, or uploads.
 
 ## Deployment (Unraid via GHCR)
 
-Images are built by GitHub Actions (`.github/workflows/docker.yml`) and published to GitHub Container Registry as `ghcr.io/derpsen/magguuui-website:latest` on every push to `main`. Semver tags (`v1.2.3`) are also published automatically.
+Images are built by GitHub Actions (`.github/workflows/docker.yml`) and published to GitHub Container Registry as `ghcr.io/derpsen/magguuui-website:latest` for every push to `main` that changes the image, after all tests and the Cosign signature. Semver tags (`v1.2.3`) are published the same way.
 
 **Install on Unraid (first time):**
 

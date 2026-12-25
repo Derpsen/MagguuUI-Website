@@ -1,0 +1,116 @@
+name: tests
+
+# The one definition of the test suite, called by build.yml (pull requests) and docker.yml (main, tags, dispatch), so
+# every commit is tested once and both sides run the same thing. No secrets, no write permissions.
+on:
+  workflow_call:
+    inputs:
+      cache:
+        description: "npm and Playwright caches: pull requests only, never on the path that publishes the image"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: checks (audit, lint, unit, typecheck, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NUXT_OG_IMAGE_SECRET: ci-dummy-og-image-secret
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: ${{ inputs.cache && 'npm' || '' }}
+          package-manager-cache: ${{ inputs.cache }}
+
+      # `npm ci` accepts a package the lock places outside the requested range: it fetches the newest match
+      # instead and only fails once a newer release appears. Reads the lock only, so it runs before the install.
+      # Versions covered by an override count as valid.
+      - name: Lockfile dependency ranges
+        run: |
+          tree="${RUNNER_TEMP}/npm-ls.txt"
+          if npm ls --all --package-lock-only > "$tree"; then
+            echo "package-lock.json: every dependency range is met"
+          else
+            echo "::error file=package-lock.json::A locked package does not match the range its consumer asks for"
+            # UNMET OPTIONAL lines are normal, so only these two.
+            grep -oE '[^ ]+ (deduped )?invalid: .*|UNMET DEPENDENCY .*' "$tree" | sort -u || true
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - name: Production dependency audit
+        run: npm run audit:prod
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm run test:unit
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+        env:
+          NUXT_JWT_SECRET: ci-dummy-secret-must-be-32-chars-long-XXXXXXXXXX
+          NUXT_ADMIN_PASSWORD: ci-dummy
+
+      - run: npm run verify:smoke
+
+  e2e:
+    # Playwright split with --shard, by spec file. The serial admin-content-live.spec.ts is the longest single piece
+    # (about 4 minutes), so more shards than this do not make the run shorter.
+    name: e2e (${{ matrix.shard }}/${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      NUXT_OG_IMAGE_SECRET: ci-dummy-og-image-secret
+      SHARD: ${{ matrix.shard }}
+      SHARDS: ${{ strategy.job-total }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: ${{ inputs.cache && 'npm' || '' }}
+          package-manager-cache: ${{ inputs.cache }}
+
+      - run: npm ci
+
+      - name: Cache Playwright browser
+        if: inputs.cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright browser
+        run: npm run test:install
+
+      - name: Playwright smoke tests (shard ${{ matrix.shard }}/${{ strategy.job-total }})
+        run: npm test -- --shard="${SHARD}/${SHARDS}"

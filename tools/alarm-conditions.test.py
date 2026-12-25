@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dry-run of the `if:` conditions and wiring of the six failure-alarm callers (no network, no webhook).
+"""Dry-run of the `if:` conditions and wiring of the five failure-alarm callers (no network, no webhook).
 
 For every workflow that has an `alarm` job: evaluates its `if:` for a set of (event, ref, upstream-failed)
 scenarios with a tiny evaluator for the subset of GitHub expressions used here, and checks that
@@ -17,7 +17,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-WORKFLOWS = ["build", "codeql", "docker", "drift", "post-deploy-smoke", "quality"]
+WORKFLOWS = ["codeql", "docker", "drift", "post-deploy-smoke", "quality"]
 fails = 0
 
 
@@ -76,6 +76,10 @@ for name in WORKFLOWS:
     check(f"{name}: both secrets passed explicitly", set(secrets) == {"ESCALATION_WEBHOOK_URL", "ESCALATION_BEARER"})
     if name == "post-deploy-smoke":
         check("post-deploy-smoke: passes the docker run's head_sha", "workflow_run.head_sha" in str((alarm.get("with") or {}).get("commit_sha", "")))
+
+# build.yml has no alarm because it never runs on main pushes: docker.yml tests those and alarms.
+build = yaml.safe_load((ROOT / ".github/workflows/build.yml").read_text())
+check("build: no push trigger, so nothing can fail on main without an alarm", "push" not in (build.get(True) or build.get("on")))
 
 reusable = yaml.safe_load((ROOT / ".github/workflows/failure-alarm.yml").read_text())
 rperms = reusable["jobs"]["alarm"]["permissions"]

@@ -1,7 +1,7 @@
 name: Failure alarm
 
 # Reusable workflow (workflow_call only), same template as MagguuUI/failure-alarm.yml and MagguuBot/ci-alarm.yml.
-# Build, docker, CodeQL, Quality, Drift and Post-deploy smoke call it from an `alarm` job with `if: failure()`
+# docker, CodeQL, Quality, Drift and Post-deploy smoke call it from an `alarm` job with `if: failure()`
 # on main. It posts ONE JSON alarm to the escalation webhook; it never fails the calling run and never logs a
 # secret or the response body. NOT wired into the advisory zizmor / osv-scanner workflows.
 # Log redaction: tools/redact-log.sh (ported from Derpsen/MagguuUI; tested by tools/redact-log.test.sh).

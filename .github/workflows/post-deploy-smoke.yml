@@ -14,15 +14,38 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: post-deploy-smoke
-  cancel-in-progress: true
-
 jobs:
+  published:
+    # A docs- or test-only run of `docker` publishes nothing: then there is no new sha to wait for.
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      deployed: ${{ steps.check.outputs.deployed }}
+    steps:
+      - name: Did the docker run publish floating tags
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${REPO}/actions/runs/${RUN_ID}/jobs?per_page=100" > jobs.json
+          n=$(jq '[.jobs[].steps[]? | select((.name | startswith("Publish floating tags")) and .conclusion == "success")] | length' jobs.json)
+          echo "deployed=$([ "$n" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   smoke:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    needs: [published]
+    if: ${{ !cancelled() && (github.event_name != 'workflow_run' || needs.published.outputs.deployed == 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Per job, not per workflow: a run that publishes nothing must not cancel the wait for the last deploy.
+    concurrency:
+      group: post-deploy-smoke
+      cancel-in-progress: true
     env:
       BASE: https://ui.magguu.xyz
       UA: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 MagguuUI-smoke"
@@ -77,7 +100,7 @@ jobs:
     # Failure alarm to the escalation webhook (main only; silent without secrets; never fails the run).
     # Template: failure-alarm.yml. Dedupe: one per run, none if the same workflow already failed on this commit.
     name: failure alarm
-    needs: [smoke]
+    needs: [published, smoke]
     if: ${{ failure() && github.ref == 'refs/heads/main' }}
     permissions:
       actions: read

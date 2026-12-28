@@ -68,9 +68,10 @@ test('robots.txt points at the sitemap and carries no module credit', async ({ r
 })
 
 test('the unfiltered changelog is indexable, filtered views are noindex', async ({ page, request }) => {
-  const plain = await request.get('/changelog')
+  // ?mockProductionEnv: the dev server answers with the production robots rules (robots 7.2+ marks every page noindex in dev).
+  const plain = await request.get('/changelog?mockProductionEnv')
   expect(plain.headers()['x-robots-tag'] ?? '').not.toContain('noindex')
-  const filtered = await request.get('/changelog?since=0.9.1')
+  const filtered = await request.get('/changelog?since=0.9.1&mockProductionEnv')
   expect(filtered.headers()['x-robots-tag']).toContain('noindex')
   await page.goto('/changelog?since=0.9.1')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)

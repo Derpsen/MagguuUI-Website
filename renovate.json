@@ -165,7 +165,9 @@
     }
   ],
   "constraintsFiltering": "strict",
+  "npmrc": "allow-remote=all",
   "description": [
-    "Renovate config for MagguuUI-Website, same shape as MagguuBot. Minor/patch automerge as PR only after ALL checks are green (required checks on main: \"build (26, false)\" and \"Analyze (javascript-typescript)\"); majors and 0.x minors are never merged automatically. Locks are packageRules with a reason. Never run `npm audit fix --force`."
+    "Renovate config for MagguuUI-Website, same shape as MagguuBot. Minor/patch automerge as PR only after ALL checks are green (required checks on main: \"build (26, false)\" and \"Analyze (javascript-typescript)\"); majors and 0.x minors are never merged automatically. Locks are packageRules with a reason. Never run `npm audit fix --force`.",
+    "npmrc: Renovate's npm 12 refuses bundled tarball packages such as @tailwindcss/oxide-wasm32-wasi (EALLOWREMOTE) and cannot update package-lock.json; allow-remote=all is the npm 11 default, which the lock is built with (https://github.com/npm/cli/issues/9800). The string replaces the repo .npmrc for Renovate only (that file holds comments); the Dockerfile and CI keep using .npmrc."
   ]
 }

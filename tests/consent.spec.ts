@@ -96,7 +96,8 @@ for (const [name, viewport] of [['desktop 1280x800', { width: 1280, height: 800 
     await page.goto('/')
     await hydrated(page)
     await expect(banner(page)).toBeVisible()
-    expect(await page.evaluate(() => [navigator.doNotTrack, (navigator as unknown as { globalPrivacyControl?: boolean }).globalPrivacyControl])).toEqual([null, undefined])
+    // No signal: DNT unset, GPC not true (newer Chromium reports `false` instead of leaving it undefined).
+    expect(await page.evaluate(() => [navigator.doNotTrack, (navigator as unknown as { globalPrivacyControl?: boolean }).globalPrivacyControl === true])).toEqual([null, false])
     const box = await banner(page).boundingBox()
     expect(box!.y).toBeGreaterThanOrEqual(0)
     expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1)

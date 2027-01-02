@@ -357,7 +357,7 @@ describe('website boot characterization', () => {
     const content = LEGACY_CONTENT_MARKERS.filter(item => 'exact' in item && item.exact)
     const answers = LEGACY_FAQ_MARKERS.filter(item => 'exact' in item && item.exact)
     for (const key of ['badge', 'text', 'step_1', 'step_5']) assert.ok(content.some(item => item.key === key), key)
-    assert.equal(answers.length, 9)
+    assert.equal(answers.length, 10)
     const setContent = sqlite.prepare('UPDATE site_content SET value = ? WHERE page = ? AND section = ? AND key = ? AND locale = ?')
     const getContent = sqlite.prepare('SELECT value FROM site_content WHERE page = ? AND section = ? AND key = ? AND locale = ?')
     const setFaq = sqlite.prepare('UPDATE faqs SET answer = ? WHERE category = ? AND sort_order = ?')

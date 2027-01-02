@@ -34,6 +34,22 @@ export const RETIRED_ADDON_LUA_FILES = [
   'PremadeGroupsFilter.lua',
 ] as const
 
+/**
+ * Explicit ignore list: guide settings (private), carried by the addon repo for the addon
+ * only. Never imported, never a profile, addon entry, slug or public row. Only the files
+ * named here are skipped; any other unknown file still fails the snapshot and shows up in
+ * the activity log (UNSUPPORTED_SNAPSHOT).
+ */
+export const ADDON_ONLY_LUA_FILES = [
+  'GuideSettings.lua',
+] as const
+
+/** The AddOns/*.lua files of a listing that are imported: retired and addon-only files are dropped. */
+export function importableAddonLuaFileNames(fileNames: Iterable<string>): string[] {
+  const skipped = new Set<string>([...RETIRED_ADDON_LUA_FILES, ...ADDON_ONLY_LUA_FILES])
+  return [...fileNames].filter(name => name.endsWith('.lua') && !skipped.has(name))
+}
+
 const SAFE_ADDON_PATH_RE = /^MagguuUI_Data\/AddOns\/([A-Za-z][A-Za-z0-9_]*)\.lua$/
 const LUA_IDENTIFIER_RE = /[A-Za-z0-9_]/
 const UI_SCALE_PROFILE = 'uiscale'
@@ -130,6 +146,7 @@ export function assertCompleteAddonLuaSnapshot(fileNames: Iterable<string>) {
     ...REQUIRED_ADDON_LUA_FILES,
     ...OPTIONAL_ADDON_LUA_FILES,
     ...RETIRED_ADDON_LUA_FILES,
+    ...ADDON_ONLY_LUA_FILES,
   ])
   const unexpected = [...available].filter(fileName => !supported.has(fileName)).sort()
   if (unexpected.length) {

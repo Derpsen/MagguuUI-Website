@@ -10,7 +10,7 @@ import {
   MAX_ADDON_LUA_SOURCE_BYTES,
   assertCompleteAddonLuaSnapshot,
   parseSafeAddonLuaPath,
-  RETIRED_ADDON_LUA_FILES,
+  importableAddonLuaFileNames,
 } from '~/server/utils/addonProfileLua'
 import {
   purgeRetiredAddonProfiles,
@@ -127,9 +127,9 @@ export async function fetchAddonLuaSnapshot(
     token: options.token,
     maxEntries: options.maxEntries,
   })
-  const retired = new Set<string>(RETIRED_ADDON_LUA_FILES)
+  const importable = new Set(importableAddonLuaFileNames(files.map(file => file.name)))
   const luaFiles = files
-    .filter(file => file.name.endsWith('.lua') && !retired.has(file.name))
+    .filter(file => importable.has(file.name))
     .sort((a, b) => a.path.localeCompare(b.path))
   assertCompleteAddonLuaSnapshot(luaFiles.map(file => file.name))
 

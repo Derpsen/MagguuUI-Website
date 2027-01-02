@@ -15,11 +15,11 @@ import {
 } from '../../utils/addonRequirements'
 import { ABOUT_DEFAULTS, HOME_HERO_EXTRA_DEFAULTS } from '../../utils/pageCopyDefaults'
 
-describe('requirements shown on the site (values from Derpsen/MagguuUI main `d380428`, 2026-12-22)', () => {
+describe('requirements shown on the site (values from Derpsen/MagguuUI main `2ad857e`, 2027-01-02)', () => {
   it('pins the values the addon repo states', () => {
     assert.equal(EUI_MIN_VERSION, '9.0.6')
-    assert.equal(EUI_TESTED_RETAIL, '10.2.3')
-    assert.equal(EUI_TESTED_FOREVER, '10.2.2')
+    assert.equal(EUI_TESTED_RETAIL, '10.3')
+    assert.equal(EUI_TESTED_FOREVER, '10.2.9')
     assert.equal(WOW_INTERFACE_RETAIL, '120107')
     assert.equal(WOW_PATCH_RETAIL, '12.1.7')
     assert.equal(WOW_INTERFACE_FOREVER, '16001')
@@ -36,6 +36,13 @@ describe('requirements shown on the site (values from Derpsen/MagguuUI main `d38
     assert.doesNotMatch(faq.answer, /Classic and other flavors are not supported/)
     assert.ok(LEGACY_FAQ_MARKERS.some(m => m.category === 'general' && m.sortOrder === faq.sortOrder
       && m.marker === 'Classic and other flavors are not supported'))
+  })
+
+  it('replaces the previously shipped WoW version answer only when it is verbatim', () => {
+    const faq = DEFAULT_FAQS.find(entry => entry.question === 'Which WoW version does MagguuUI support?')!
+    const old = LEGACY_FAQ_MARKERS.filter(m => m.category === 'general' && m.sortOrder === faq.sortOrder && 'exact' in m && m.exact && m.marker.includes('tested with EllesmereUI 10.2.3, the Forever profiles with EllesmereUI 10.2.2'))
+    assert.equal(old.length, 1)
+    assert.equal(old[0]!.marker, faq.answer.replace(`EllesmereUI ${EUI_TESTED_RETAIL},`, 'EllesmereUI 10.2.3,').replace(`EllesmereUI ${EUI_TESTED_FOREVER}.`, 'EllesmereUI 10.2.2.'))
   })
 
   it('home and Forever pages read the constants instead of hardcoding versions', () => {

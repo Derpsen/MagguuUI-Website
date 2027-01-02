@@ -474,6 +474,8 @@ There is no paid tier, no premium content, and no ads.` },
   { category: 'general', sortOrder: 4, exact: true, marker: `MagguuUI targets **WoW Retail 12.1**. The newest build in its TOC is Interface 120107 (WoW 12.1.7), and it still loads on Midnight 12.0. The same download also covers [WoW Forever](/forever).
 
 It needs **EllesmereUI 9.0.6 or newer**. The Retail profiles are currently tested with EllesmereUI 10.2.3. The Forever profiles are currently tested with EllesmereUI 10.2.2. Other Classic clients are not supported.` },
+  // 2027-01-02: tested versions follow MagguuUI main (10.3 Retail, 10.2.9 Forever); exact = the full answer as shipped before.
+  { category: 'general', sortOrder: 4, exact: true, marker: `MagguuUI targets **WoW Retail 12.1**. The newest build in its TOC is Interface 120107 (WoW 12.1.7), and it still loads on Midnight 12.0. The same download also covers [WoW Forever](/forever).\n\nInstall the **latest EllesmereUI** and keep it up to date. The Retail profiles are currently tested with EllesmereUI 10.2.3, the Forever profiles with EllesmereUI 10.2.2. The technical minimum is EllesmereUI 9.0.6. Other Classic clients are not supported.` },
   { category: 'installation', sortOrder: 0, exact: true, marker: `Four steps:
 
 1. Install **EllesmereUI 9.0.6+** and leave it enabled

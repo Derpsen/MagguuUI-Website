@@ -4,6 +4,8 @@ import {
   AddonProfileLuaError,
   MAX_ADDON_LUA_SOURCE_BYTES,
   MAX_IMPORT_STRING_BYTES,
+  ADDON_ONLY_LUA_FILES,
+  importableAddonLuaFileNames,
   OPTIONAL_ADDON_LUA_FILES,
   REQUIRED_ADDON_LUA_FILES,
   assertCompleteAddonLuaSnapshot,
@@ -53,6 +55,27 @@ test('accepts the current Ellesmere data files and optional WowUp', () => {
     () => assertCompleteAddonLuaSnapshot([...REQUIRED_ADDON_LUA_FILES, 'Plater.lua']),
     expectCode('UNSUPPORTED_SNAPSHOT'),
   )
+})
+
+test('accepts the file list of MagguuUI main, addon-only files are skipped, not imported', () => {
+  // AddOns/ listing of MagguuUI main (2ad857e); GuideSettings.lua once made every sync fail.
+  const listing = [
+    ...REQUIRED_ADDON_LUA_FILES,
+    ...OPTIONAL_ADDON_LUA_FILES,
+    'GuideSettings.lua',
+  ]
+  assert.deepEqual([...ADDON_ONLY_LUA_FILES], ['GuideSettings.lua'])
+  // What the sync fetches: the guide settings file is taken out before anything is parsed or stored.
+  const imported = importableAddonLuaFileNames(['!load.xml', ...listing])
+  assert.ok(!imported.includes('GuideSettings.lua'))
+  assert.equal(imported.length, listing.length - 1)
+  assert.doesNotThrow(() => assertCompleteAddonLuaSnapshot(imported))
+  // Any other unknown file is not skipped and still fails the snapshot.
+  const withOther = importableAddonLuaFileNames([...listing, 'Plater.lua'])
+  assert.ok(withOther.includes('Plater.lua'))
+  assert.throws(() => assertCompleteAddonLuaSnapshot(withOther), expectCode('UNSUPPORTED_SNAPSHOT'))
+  // The unfiltered listing is still tolerated by the completeness check itself (old snapshots).
+  assert.doesNotThrow(() => assertCompleteAddonLuaSnapshot(listing))
 })
 
 test('rejects paths outside the exact addon data contract', () => {
